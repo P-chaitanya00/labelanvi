@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Truck,
   Sparkles,
+  Eye,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
@@ -54,6 +55,9 @@ export function StorefrontClient({
   const [searching, setSearching] = useState(false);
   const [exactMatchNotice, setExactMatchNotice] = useState<string | null>(null);
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(
+    null
+  );
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -430,6 +434,61 @@ export function StorefrontClient({
         </div>
       </section>
 
+      {/* Editorial 3-Category Showcase Band */}
+      <section className="w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-8 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {[
+            {
+              title: config.navCategories[0] || "Sarees",
+              subtitle: "Banarasi Silks, Chanderi & Organza",
+              image: "/products/anv-103.jpg",
+            },
+            {
+              title: config.navCategories[1] || "Dress materials",
+              subtitle: "Unstitched Three-Piece Sets",
+              image: "/products/anv-104.jpg",
+            },
+            {
+              title: config.navCategories[2] || "Ready to wear blouses",
+              subtitle: "Tailored Festive & Silk Blouses",
+              image: "/products/anv-108.jpg",
+            },
+          ].map((catCard) => (
+            <button
+              key={catCard.title}
+              type="button"
+              onClick={() => {
+                setActiveCategory(catCard.title);
+                document
+                  .getElementById("catalog")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="group relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-left"
+            >
+              <img
+                src={catCard.image}
+                alt={catCard.title}
+                className="anvi-interactive aspect-[16/10] w-full object-cover object-top group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+              <div className="absolute right-0 bottom-0 left-0 flex items-end justify-between p-4 text-white">
+                <div>
+                  <p className="font-serif text-xl font-semibold sm:text-2xl">
+                    {catCard.title}
+                  </p>
+                  <p className="text-[11px] text-white/80">
+                    {catCard.subtitle}
+                  </p>
+                </div>
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
       {/* Libas-Style Full-Screen Faceted Collection Layout */}
       <main id="catalog" className="w-full px-4 py-8 sm:px-6 lg:px-10">
         {/* Top Toolbar */}
@@ -564,26 +623,36 @@ export function StorefrontClient({
                           </span>
                         )}
 
-                        <button
-                          type="button"
-                          disabled={isOut}
-                          onClick={() => handleQuickAdd(product)}
-                          className="anvi-interactive absolute right-2.5 bottom-2.5 left-2.5 hidden h-9 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-dark)]/90 text-xs font-medium text-white opacity-0 backdrop-blur-sm hover:bg-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:flex sm:translate-y-1 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
-                        >
-                          {isOut ? (
-                            <span>Sold Out</span>
-                          ) : isAdded ? (
-                            <>
-                              <Check className="h-3.5 w-3.5" />
-                              <span>Added to Bag</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-3.5 w-3.5" />
-                              <span>Quick Add</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="absolute right-2.5 bottom-2.5 left-2.5 hidden gap-1.5 sm:flex sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 anvi-interactive">
+                          <button
+                            type="button"
+                            disabled={isOut}
+                            onClick={() => handleQuickAdd(product)}
+                            className="anvi-interactive flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-dark)]/90 text-xs font-medium text-white backdrop-blur-sm hover:bg-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {isOut ? (
+                              <span>Sold Out</span>
+                            ) : isAdded ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                <span>Added</span>
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="h-3.5 w-3.5" />
+                                <span>Quick Add</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickViewProduct(product)}
+                            aria-label={`Quick view ${product.name}`}
+                            className="anvi-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/95 text-[var(--text-primary)] backdrop-blur-sm hover:bg-[var(--accent-gold)] hover:text-white"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                        </div>
                       </div>
 
                       <div className="mt-3">
@@ -678,6 +747,98 @@ export function StorefrontClient({
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">{filterPanelContent}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick View Product Modal */}
+      {quickViewProduct && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={quickViewProduct.name}
+        >
+          <div className="relative grid w-full max-w-2xl grid-cols-1 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] sm:grid-cols-12">
+            <button
+              type="button"
+              onClick={() => setQuickViewProduct(null)}
+              aria-label="Close quick view"
+              className="anvi-interactive absolute top-3 right-3 z-10 rounded-full bg-white/90 p-1.5 text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="bg-[var(--bg-subtle)] sm:col-span-5">
+              <img
+                src={quickViewProduct.imageUrl}
+                alt={quickViewProduct.name}
+                className="aspect-[3/4] h-full w-full object-cover object-top"
+              />
+            </div>
+
+            <div className="flex flex-col justify-between p-6 sm:col-span-7">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-medium text-[var(--accent-gold)]">
+                    {quickViewProduct.itemCode}
+                  </span>
+                  <span className="text-xs text-[var(--text-secondary)]">
+                    &middot; {quickViewProduct.category}
+                  </span>
+                </div>
+
+                <h3 className="mt-2 font-serif text-2xl font-semibold text-[var(--text-primary)]">
+                  {quickViewProduct.name}
+                </h3>
+
+                <div className="mt-3 flex items-baseline gap-2.5">
+                  <span className="text-xl font-semibold">
+                    {formatINR(quickViewProduct.pricePaise)}
+                  </span>
+                  {quickViewProduct.mrpPaise > quickViewProduct.pricePaise && (
+                    <span className="text-sm text-[var(--text-secondary)] line-through">
+                      {formatINR(quickViewProduct.mrpPaise)}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                  Inclusive of {quickViewProduct.gstRate}% GST &middot;{" "}
+                  {quickViewProduct.stock > 0
+                    ? `${quickViewProduct.stock} in stock`
+                    : "Out of stock"}
+                </p>
+
+                <p className="mt-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {quickViewProduct.description}
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  disabled={quickViewProduct.stock <= 0}
+                  onClick={() => {
+                    handleQuickAdd(quickViewProduct);
+                    setQuickViewProduct(null);
+                  }}
+                  className="anvi-interactive h-11 w-full rounded-full bg-[var(--accent-primary)] text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                >
+                  {quickViewProduct.stock <= 0
+                    ? "Sold Out"
+                    : `Add to Bag — ${formatINR(quickViewProduct.pricePaise)}`}
+                </button>
+                <Link
+                  href={`/products/${encodeURIComponent(
+                    quickViewProduct.itemCode
+                  )}`}
+                  className="anvi-interactive flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                >
+                  <span>View Full Details</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       )}
