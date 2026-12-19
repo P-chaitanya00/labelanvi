@@ -334,31 +334,17 @@ export function StorefrontClient({
               </button>
             </form>
 
-            <div className="hero-reveal mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
-              <span>Try code:</span>
-              {config.sampleCodes.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => {
-                    setQuery(code);
-                    handleSearch(undefined, code);
-                  }}
-                  className="anvi-interactive rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
-                >
-                  {code}
-                </button>
-              ))}
-              {query && (
+            {query && (
+              <div className="mt-3">
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="ml-1 text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
+                  className="text-xs text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
                 >
-                  Reset
+                  Clear search
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="hero-reveal lg:col-span-5">
