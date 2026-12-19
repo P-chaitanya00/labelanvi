@@ -2,6 +2,9 @@ import { prisma } from "./prisma";
 import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
 
 export async function getStoreConfig(): Promise<StoreConfig> {
+  if (!process.env.DATABASE_URL) {
+    return DEFAULT_STORE_CONFIG;
+  }
   try {
     const row = await prisma.storeSettings.findUnique({
       where: { id: "default" },

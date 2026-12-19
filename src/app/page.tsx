@@ -7,6 +7,14 @@ import { StorefrontClient } from "@/components/StorefrontClient";
 async function StorefrontLoader() {
   await connection();
 
+  if (!process.env.DATABASE_URL) {
+    const fallbackProducts = INITIAL_PRODUCTS.map((p) => ({
+      ...p,
+      id: p.itemCode,
+    }));
+    return <StorefrontClient initialProducts={fallbackProducts} />;
+  }
+
   try {
     await ensureSeeded();
     const products = await prisma.product.findMany({
