@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/prisma-setup.mjs && prisma generate && next build",
+    "build": "node scripts/prisma-setup.mjs && prisma generate && node scripts/prisma-push.mjs && next build",
     "build:serverless": "prisma generate --schema=prisma/schema.postgresql.prisma && next build",
     "start": "next start",
     "lint": "eslint",
