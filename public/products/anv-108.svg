@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 600" width="450" height="600">
+  <rect width="450" height="600" fill="#F5F0EB"/>
+  <rect x="18" y="18" width="414" height="564" fill="none" stroke="#141311" stroke-opacity="0.07" stroke-width="1"/>
+  <path d="M190 95 L260 95 L265 170 L185 170 Z" fill="#6E2E3A"/>
+          <path d="M180 195 L270 195 L350 490 L100 490 Z" fill="#823745"/>
+          <path d="M110 445 L340 445 L350 490 L100 490 Z" fill="#D4B178"/>
+          <line x1="225" y1="195" x2="155" y2="490" stroke="#D4B178" stroke-opacity="0.4" stroke-width="1.5"/>
+          <line x1="225" y1="195" x2="295" y2="490" stroke="#D4B178" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="225" y="555" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="3" fill="#141311" opacity="0.6">LABEL ANVI · ANV-108</text>
+</svg>

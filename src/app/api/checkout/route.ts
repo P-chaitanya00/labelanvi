@@ -1,0 +1,166 @@
+import { NextResponse } from "next/server";
+import Razorpay from "razorpay";
+import { prisma } from "@/lib/prisma";
+import { CheckoutSchema } from "@/lib/validation";
+import { generateOrderNumber } from "@/lib/format";
+
+const FREE_SHIPPING_THRESHOLD_PAISE = 99900; // ₹999
+const STANDARD_SHIPPING_PAISE = 9900; // ₹99
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const parsed = CheckoutSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid checkout input" },
+        { status: 400 }
+      );
+    }
+
+    const input = parsed.data;
+
+    // Idempotency: return existing order if the client retries the exact checkout request
+    const existingOrder = await prisma.order.findUnique({
+      where: { idempotencyKey: input.idempotencyKey },
+      include: { items: true },
+    });
+
+    if (existingOrder) {
+      return NextResponse.json({
+        order: existingOrder,
+        mode:
+          process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+            ? "RAZORPAY"
+            : "SIMULATED_TEST",
+        razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
+      });
+    }
+
+    // Fetch all requested products from DB — never trust prices from the client
+    const productIds = input.items.map((i) => i.productId);
+    const dbProducts = await prisma.product.findMany({
+      where: { id: { in: productIds }, isActive: true },
+    });
+    const productMap = new Map(dbProducts.map((p) => [p.id, p]));
+
+    let subtotalPaise = 0;
+    let gstPaise = 0;
+
+    const orderItemsData: {
+      productId: string;
+      itemCode: string;
+      productName: string;
+      unitPricePaise: number;
+      gstRate: number;
+      quantity: number;
+      lineTotalPaise: number;
+    }[] = [];
+
+    for (const reqItem of input.items) {
+      const prod = productMap.get(reqItem.productId);
+      if (!prod) {
+        return NextResponse.json(
+          { error: "One or more items in your cart are no longer available." },
+          { status: 400 }
+        );
+      }
+      if (prod.stock < reqItem.quantity) {
+        return NextResponse.json(
+          {
+            error: `Only ${prod.stock} unit(s) left for ${prod.name} (${prod.itemCode}).`,
+          },
+          { status: 409 }
+        );
+      }
+
+      const lineTotalPaise = prod.pricePaise * reqItem.quantity;
+      // Extract inclusive GST component for transparent tax breakdown
+      const lineGstPaise = Math.round(
+        lineTotalPaise - lineTotalPaise / (1 + prod.gstRate / 100)
+      );
+
+      subtotalPaise += lineTotalPaise;
+      gstPaise += lineGstPaise;
+
+      orderItemsData.push({
+        productId: prod.id,
+        itemCode: prod.itemCode,
+        productName: prod.name,
+        unitPricePaise: prod.pricePaise,
+        gstRate: prod.gstRate,
+        quantity: reqItem.quantity,
+        lineTotalPaise,
+      });
+    }
+
+    const shippingPaise =
+      subtotalPaise >= FREE_SHIPPING_THRESHOLD_PAISE ? 0 : STANDARD_SHIPPING_PAISE;
+    const totalPaise = subtotalPaise + shippingPaise;
+    const orderNumber = generateOrderNumber();
+
+    const hasRazorpay =
+      Boolean(process.env.RAZORPAY_KEY_ID) &&
+      Boolean(process.env.RAZORPAY_KEY_SECRET);
+
+    let razorpayOrderId: string | null = null;
+
+    if (hasRazorpay) {
+      const razorpay = new Razorpay({
+        key_id: process.env.RAZORPAY_KEY_ID!,
+        key_secret: process.env.RAZORPAY_KEY_SECRET!,
+      });
+      const rpOrder = await razorpay.orders.create({
+        amount: totalPaise,
+        currency: "INR",
+        receipt: orderNumber,
+        notes: {
+          orderNumber,
+          customerEmail: input.customerEmail,
+        },
+      });
+      razorpayOrderId = rpOrder.id;
+    }
+
+    const order = await prisma.order.create({
+      data: {
+        orderNumber,
+        status: "PENDING",
+        paymentMethod: hasRazorpay ? "RAZORPAY" : "SIMULATED_TEST",
+        razorpayOrderId,
+        idempotencyKey: input.idempotencyKey,
+        customerName: input.customerName,
+        customerEmail: input.customerEmail,
+        customerPhone: input.customerPhone,
+        shippingAddress: input.shippingAddress,
+        city: input.city,
+        state: input.state,
+        pincode: input.pincode,
+        subtotalPaise,
+        gstPaise,
+        shippingPaise,
+        totalPaise,
+        items: {
+          create: orderItemsData,
+        },
+      },
+      include: { items: true },
+    });
+
+    return NextResponse.json(
+      {
+        order,
+        mode: hasRazorpay ? "RAZORPAY" : "SIMULATED_TEST",
+        razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("Checkout error:", err);
+    return NextResponse.json(
+      { error: "Unable to create order. Please try again." },
+      { status: 500 }
+    );
+  }
+}

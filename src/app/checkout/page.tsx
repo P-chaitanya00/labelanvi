@@ -1,0 +1,520 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
+import { Navbar } from "@/components/Navbar";
+import { CartDrawer } from "@/components/CartDrawer";
+import { useCart } from "@/components/CartProvider";
+import { formatINR } from "@/lib/format";
+
+interface ConfirmedOrder {
+  id: string;
+  orderNumber: string;
+  razorpayPaymentId: string | null;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  shippingAddress: string;
+  city: string;
+  state: string;
+  pincode: string;
+  subtotalPaise: number;
+  gstPaise: number;
+  shippingPaise: number;
+  totalPaise: number;
+  items: {
+    id: string;
+    itemCode: string;
+    productName: string;
+    quantity: number;
+    unitPricePaise: number;
+    lineTotalPaise: number;
+  }[];
+}
+
+export default function CheckoutPage() {
+  const { items, subtotalPaise, clearCart } = useCart();
+
+  const [form, setForm] = useState({
+    customerName: "",
+    customerEmail: "",
+    customerPhone: "",
+    shippingAddress: "",
+    city: "",
+    state: "",
+    pincode: "",
+  });
+
+  const [idempotencyKey, setIdempotencyKey] = useState("");
+
+  useEffect(() => {
+    setIdempotencyKey(
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `idemp-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    );
+  }, []);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<{
+    id: string;
+    orderNumber: string;
+    totalPaise: number;
+  } | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(
+    null
+  );
+
+  const shippingPaise = useMemo(
+    () => (subtotalPaise >= 99900 || subtotalPaise === 0 ? 0 : 9900),
+    [subtotalPaise]
+  );
+  const totalPaise = subtotalPaise + shippingPaise;
+
+  async function handleCreateOrder(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          idempotencyKey,
+          items: items.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+          })),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to initiate checkout.");
+        return;
+      }
+
+      if (data.mode === "SIMULATED_TEST") {
+        setPendingOrder({
+          id: data.order.id,
+          orderNumber: data.order.orderNumber,
+          totalPaise: data.order.totalPaise,
+        });
+      } else {
+        setError(
+          "Live Razorpay keys detected. Connect Razorpay Checkout script in production."
+        );
+      }
+    } catch {
+      setError("Network error while creating order.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCompleteSimulatedPayment() {
+    if (!pendingOrder) return;
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/checkout/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: pendingOrder.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Payment verification failed.");
+        return;
+      }
+      setConfirmedOrder(data.order);
+      clearCart();
+    } catch {
+      setError("Network error during payment confirmation.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (confirmedOrder) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+        <Navbar />
+        <main className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
+          <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8">
+            <div className="flex items-center gap-3 text-[var(--status-success)]">
+              <CheckCircle2 className="h-7 w-7" />
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider">
+                  Payment Verified · Order Confirmed
+                </p>
+                <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
+                  Thank you, {confirmedOrder.customerName}
+                </h1>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-5 py-4 text-xs">
+              <div>
+                <p className="text-[var(--text-secondary)]">Unique Order ID</p>
+                <p className="font-mono text-sm font-semibold text-[var(--text-primary)]">
+                  {confirmedOrder.orderNumber}
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--text-secondary)]">Payment Reference</p>
+                <p className="font-mono text-sm font-medium text-[var(--text-primary)]">
+                  {confirmedOrder.razorpayPaymentId}
+                </p>
+              </div>
+              <div>
+                <p className="text-[var(--text-secondary)]">Total Paid</p>
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
+                  {formatINR(confirmedOrder.totalPaise)}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-start gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+              <div>
+                <p className="font-medium text-[var(--text-primary)]">
+                  Dual Confirmation Emails Dispatched
+                </p>
+                <p className="mt-0.5">
+                  A complete pin-to-pin receipt has been generated for{" "}
+                  <span className="font-medium text-[var(--text-primary)]">
+                    {confirmedOrder.customerEmail}
+                  </span>{" "}
+                  and the store owner. You can inspect both emails inside{" "}
+                  <Link
+                    href="/admin"
+                    className="font-medium text-[var(--accent-primary)] underline underline-offset-4"
+                  >
+                    Admin &rarr; Orders &amp; Emails
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-[var(--border-hairline)] pt-6">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                Items Confirmed
+              </h2>
+              <ul className="mt-3 divide-y divide-[var(--border-hairline)] text-sm">
+                {confirmedOrder.items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between py-3"
+                  >
+                    <div>
+                      <p className="font-medium text-[var(--text-primary)]">
+                        {item.productName}
+                      </p>
+                      <p className="font-mono text-xs text-[var(--text-secondary)]">
+                        {item.itemCode} &times; {item.quantity}
+                      </p>
+                    </div>
+                    <span className="font-semibold">
+                      {formatINR(item.lineTotalPaise)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-[var(--border-hairline)] pt-6">
+              <Link
+                href="/"
+                className="anvi-interactive rounded-full bg-[var(--bg-dark)] px-6 py-3 text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
+              >
+                Continue Shopping
+              </Link>
+              <Link
+                href="/admin"
+                className="anvi-interactive rounded-full border border-[var(--border-strong)] px-6 py-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                View Order in Admin
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Navbar />
+      <CartDrawer />
+
+      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <Link
+          href="/"
+          className="anvi-interactive inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Store</span>
+        </Link>
+
+        <h1 className="mt-4 font-serif text-3xl font-semibold text-[var(--text-primary)]">
+          Secure Checkout
+        </h1>
+
+        {items.length === 0 && !pendingOrder ? (
+          <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center">
+            <p className="text-sm text-[var(--text-secondary)]">
+              Your shopping bag is empty. Add items from the catalog first.
+            </p>
+            <Link
+              href="/"
+              className="anvi-interactive mt-5 inline-block rounded-full bg-[var(--bg-dark)] px-6 py-2.5 text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
+            >
+              Browse Catalog
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            {/* Shipping Form or Payment Verification */}
+            <div className="lg:col-span-7">
+              {error && (
+                <div className="mb-5 rounded-xl border border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10 px-4 py-3 text-xs font-medium text-[var(--status-danger)]">
+                  {error}
+                </div>
+              )}
+
+              {pendingOrder ? (
+                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-primary)]">
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>Order Created · Awaiting Payment Verification</span>
+                  </div>
+                  <p className="mt-2 font-mono text-sm text-[var(--text-primary)]">
+                    Order ID: {pendingOrder.orderNumber}
+                  </p>
+                  <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                    Running in local Test Mode (no live Razorpay keys set). Click
+                    below to simulate a verified payment webhook—this atomically
+                    updates stock and dispatches both Customer and Owner emails.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleCompleteSimulatedPayment}
+                    className="anvi-interactive mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 text-sm font-medium text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                  >
+                    <Lock className="h-4 w-4" />
+                    <span>
+                      {loading
+                        ? "Verifying Payment & Sending Emails..."
+                        : `Pay ${formatINR(pendingOrder.totalPaise)} (Verified Test)`}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleCreateOrder}
+                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
+                >
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                    Delivery &amp; Receipt Details
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    Your unique Order ID and GST receipt will be sent to this email.
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        Full Name
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        value={form.customerName}
+                        onChange={(e) =>
+                          setForm({ ...form, customerName: e.target.value })
+                        }
+                        placeholder="Aarav Sharma"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        Email Address
+                      </label>
+                      <input
+                        required
+                        type="email"
+                        value={form.customerEmail}
+                        onChange={(e) =>
+                          setForm({ ...form, customerEmail: e.target.value })
+                        }
+                        placeholder="aarav@example.in"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        10-Digit Mobile
+                      </label>
+                      <input
+                        required
+                        type="tel"
+                        pattern="[6-9][0-9]{9}"
+                        value={form.customerPhone}
+                        onChange={(e) =>
+                          setForm({ ...form, customerPhone: e.target.value })
+                        }
+                        placeholder="9876543210"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        Street Address
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        value={form.shippingAddress}
+                        onChange={(e) =>
+                          setForm({ ...form, shippingAddress: e.target.value })
+                        }
+                        placeholder="42 Indiranagar 100ft Road"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        City
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        value={form.city}
+                        onChange={(e) =>
+                          setForm({ ...form, city: e.target.value })
+                        }
+                        placeholder="Bengaluru"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        State
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        value={form.state}
+                        onChange={(e) =>
+                          setForm({ ...form, state: e.target.value })
+                        }
+                        placeholder="Karnataka"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        PIN Code
+                      </label>
+                      <input
+                        required
+                        type="text"
+                        pattern="\d{6}"
+                        value={form.pincode}
+                        onChange={(e) =>
+                          setForm({ ...form, pincode: e.target.value })
+                        }
+                        placeholder="560038"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 font-mono text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="anvi-interactive mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--bg-dark)] px-6 text-sm font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)] disabled:opacity-50"
+                  >
+                    <Lock className="h-4 w-4" />
+                    <span>
+                      {loading
+                        ? "Calculating Server Total..."
+                        : `Continue to Payment — ${formatINR(totalPaise)}`}
+                    </span>
+                  </button>
+                </form>
+              )}
+            </div>
+
+            {/* Order Summary */}
+            <aside className="lg:col-span-5">
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                  Order Summary
+                </h2>
+                <ul className="mt-4 divide-y divide-[var(--border-hairline)]">
+                  {items.map((item) => (
+                    <li
+                      key={item.productId}
+                      className="flex items-center justify-between gap-3 py-3 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-[var(--text-primary)]">
+                          {item.name}
+                        </p>
+                        <p className="font-mono text-xs text-[var(--text-secondary)]">
+                          {item.itemCode} &times; {item.quantity}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-semibold">
+                        {formatINR(item.pricePaise * item.quantity)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 space-y-2 border-t border-[var(--border-hairline)] pt-4 text-sm">
+                  <div className="flex justify-between text-[var(--text-secondary)]">
+                    <span>Subtotal (incl. GST)</span>
+                    <span>{formatINR(subtotalPaise)}</span>
+                  </div>
+                  <div className="flex justify-between text-[var(--text-secondary)]">
+                    <span>Shipping</span>
+                    <span>
+                      {shippingPaise === 0 ? "FREE" : formatINR(shippingPaise)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-[var(--border-hairline)] pt-3 text-base font-semibold text-[var(--text-primary)]">
+                    <span>Total Payable</span>
+                    <span>{formatINR(totalPaise)}</span>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

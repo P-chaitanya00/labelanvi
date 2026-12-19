@@ -1,0 +1,665 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import {
+  Search,
+  ArrowRight,
+  Plus,
+  Check,
+  Barcode,
+  PackageCheck,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { Navbar } from "./Navbar";
+import { CartDrawer } from "./CartDrawer";
+import { useCart } from "./CartProvider";
+import { formatINR } from "@/lib/format";
+
+export interface StoreProduct {
+  id: string;
+  itemCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  category: string;
+  mrpPaise: number;
+  pricePaise: number;
+  gstRate: number;
+  stock: number;
+  imageUrl: string;
+}
+
+type PriceFilter = "ALL" | "UNDER_3000" | "3000_5000" | "ABOVE_5000";
+type SortOption = "FEATURED" | "PRICE_ASC" | "PRICE_DESC" | "DISCOUNT_DESC";
+
+export function StorefrontClient({
+  initialProducts,
+}: {
+  initialProducts: StoreProduct[];
+}) {
+  const [products, setProducts] = useState<StoreProduct[]>(initialProducts);
+  const [query, setQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [priceFilter, setPriceFilter] = useState<PriceFilter>("ALL");
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>("FEATURED");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [exactMatchNotice, setExactMatchNotice] = useState<string | null>(null);
+  const [addedId, setAddedId] = useState<string | null>(null);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { addItem } = useCart();
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const ctx = gsap.context(() => {
+      gsap.from(".hero-reveal", {
+        y: 14,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: "power3.out",
+      });
+    }, heroRef);
+    return () => ctx.revert();
+  }, []);
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(initialProducts.map((p) => p.category)));
+    return ["All", ...unique];
+  }, [initialProducts]);
+
+  async function handleSearch(e?: React.FormEvent, overrideQuery?: string) {
+    if (e) e.preventDefault();
+    const term = (overrideQuery ?? query).trim();
+    if (!term) {
+      setProducts(initialProducts);
+      setExactMatchNotice(null);
+      return;
+    }
+
+    setSearching(true);
+    try {
+      const looksLikeCode = /^[A-Za-z0-9-]+$/.test(term) && term.length <= 24;
+      const endpoint = looksLikeCode
+        ? `/api/products?code=${encodeURIComponent(term)}`
+        : `/api/products?q=${encodeURIComponent(term)}`;
+      const res = await fetch(endpoint);
+      const data = (await res.json()) as {
+        products: StoreProduct[];
+        exactMatch: boolean;
+      };
+      setProducts(data.products || []);
+      setActiveCategory("All");
+      if (data.exactMatch && data.products[0]) {
+        setExactMatchNotice(
+          `Direct billbook match for code ${data.products[0].itemCode}`
+        );
+      } else {
+        setExactMatchNotice(null);
+      }
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  function clearAllFilters() {
+    setQuery("");
+    setActiveCategory("All");
+    setPriceFilter("ALL");
+    setInStockOnly(false);
+    setSortBy("FEATURED");
+    setExactMatchNotice(null);
+    setProducts(initialProducts);
+  }
+
+  const displayedProducts = useMemo(() => {
+    let list = [...products];
+
+    if (activeCategory !== "All") {
+      list = list.filter((p) => p.category === activeCategory);
+    }
+    if (inStockOnly) {
+      list = list.filter((p) => p.stock > 0);
+    }
+    if (priceFilter === "UNDER_3000") {
+      list = list.filter((p) => p.pricePaise < 300000);
+    } else if (priceFilter === "3000_5000") {
+      list = list.filter(
+        (p) => p.pricePaise >= 300000 && p.pricePaise <= 500000
+      );
+    } else if (priceFilter === "ABOVE_5000") {
+      list = list.filter((p) => p.pricePaise > 500000);
+    }
+
+    if (sortBy === "PRICE_ASC") {
+      list.sort((a, b) => a.pricePaise - b.pricePaise);
+    } else if (sortBy === "PRICE_DESC") {
+      list.sort((a, b) => b.pricePaise - a.pricePaise);
+    } else if (sortBy === "DISCOUNT_DESC") {
+      list.sort((a, b) => {
+        const discA = (a.mrpPaise - a.pricePaise) / (a.mrpPaise || 1);
+        const discB = (b.mrpPaise - b.pricePaise) / (b.mrpPaise || 1);
+        return discB - discA;
+      });
+    }
+
+    return list;
+  }, [products, activeCategory, priceFilter, inStockOnly, sortBy]);
+
+  function handleQuickAdd(product: StoreProduct) {
+    addItem(
+      {
+        productId: product.id,
+        itemCode: product.itemCode,
+        name: product.name,
+        pricePaise: product.pricePaise,
+        mrpPaise: product.mrpPaise,
+        gstRate: product.gstRate,
+        stock: product.stock,
+        imageUrl: product.imageUrl,
+      },
+      1
+    );
+    setAddedId(product.id);
+    setTimeout(
+      () => setAddedId((prev) => (prev === product.id ? null : prev)),
+      1400
+    );
+  }
+
+  const filterPanelContent = (
+    <div className="space-y-7 text-xs">
+      <div>
+        <h3 className="border-b border-[var(--border-hairline)] pb-2.5 text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+          Category
+        </h3>
+        <ul className="mt-3 space-y-2">
+          {categories.map((cat) => {
+            const active = activeCategory === cat;
+            return (
+              <li key={cat}>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`anvi-interactive flex w-full items-center justify-between py-1 text-left ${
+                    active
+                      ? "font-semibold text-[var(--accent-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span>{cat}</span>
+                  {active && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="border-b border-[var(--border-hairline)] pb-2.5 text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+          Price
+        </h3>
+        <ul className="mt-3 space-y-2">
+          {(
+            [
+              ["ALL", "All Prices"],
+              ["UNDER_3000", "Under ₹3,000"],
+              ["3000_5000", "₹3,000 – ₹5,000"],
+              ["ABOVE_5000", "Above ₹5,000"],
+            ] as [PriceFilter, string][]
+          ).map(([val, label]) => {
+            const active = priceFilter === val;
+            return (
+              <li key={val}>
+                <button
+                  type="button"
+                  onClick={() => setPriceFilter(val)}
+                  className={`anvi-interactive flex w-full items-center justify-between py-1 text-left ${
+                    active
+                      ? "font-semibold text-[var(--accent-primary)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span>{label}</span>
+                  {active && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="border-b border-[var(--border-hairline)] pb-2.5 text-[11px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+          Availability
+        </h3>
+        <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-[var(--text-primary)]">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => setInStockOnly(e.target.checked)}
+            className="h-4 w-4 accent-[var(--accent-primary)]"
+          />
+          <span>Ready to Ship (In Stock)</span>
+        </label>
+      </div>
+
+      <button
+        type="button"
+        onClick={clearAllFilters}
+        className="anvi-interactive w-full rounded-full border border-[var(--border-strong)] py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+      >
+        Clear All Filters
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Navbar
+        onSelectCategory={(cat) => setActiveCategory(cat)}
+        onFocusSearch={() => {
+          searchInputRef.current?.focus();
+          searchInputRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+        }}
+      />
+      <CartDrawer />
+
+      {/* Gold & White Luxury Hero — fits cleanly within 1280x800 */}
+      <section
+        ref={heroRef}
+        className="border-b border-[var(--border-hairline)] bg-[var(--bg-banner)] text-[var(--text-primary)]"
+      >
+        <div className="mx-auto grid w-full grid-cols-1 items-center gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-10">
+          <div className="lg:col-span-7">
+            <h1 className="hero-reveal font-serif text-3xl leading-[1.08] font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[58px]">
+              The Heritage Saree &amp;{" "}
+              <span className="italic text-[var(--accent-gold)]">
+                Festive Edit
+              </span>
+            </h1>
+
+            <p className="hero-reveal mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+              Handwoven Banarasi silks, Chanderi drapes, and festive ensembles
+              from Label Anvi — or enter any unique billbook code for instant
+              availability and verified GST dispatch.
+            </p>
+
+            {/* Unique Product Code Search */}
+            <form
+              onSubmit={(e) => handleSearch(e)}
+              className="hero-reveal mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+            >
+              <div className="relative flex-1">
+                <Barcode
+                  className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--accent-gold)]"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Enter unique code (e.g. ANV-101) or saree style..."
+                  aria-label="Search by unique product code or style"
+                  className="h-12 w-full rounded-full border border-[var(--border-strong)] bg-white pr-4 pl-11 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={searching}
+                className="anvi-interactive inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-7 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+              >
+                <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{searching ? "Searching..." : "Find Style"}</span>
+              </button>
+            </form>
+
+            <div className="hero-reveal mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span>Try code:</span>
+              {["ANV-101", "ANV-102", "ANV-104", "ANV-108"].map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => {
+                    setQuery(code);
+                    handleSearch(undefined, code);
+                  }}
+                  className="anvi-interactive rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                >
+                  {code}
+                </button>
+              ))}
+              {query && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="ml-1 text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="hero-reveal lg:col-span-5">
+            <div className="mx-auto max-w-sm overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white text-[var(--text-primary)] lg:ml-auto">
+              <img
+                src="/products/anv-101.jpg"
+                alt="Label Anvi Kadhwa Banarasi Silk Saree"
+                className="aspect-[3/4] max-h-[360px] w-full object-cover object-top"
+              />
+              <div className="flex items-center justify-between border-t border-[var(--border-hairline)] px-4 py-3">
+                <div>
+                  <p className="font-mono text-[11px] font-medium text-[var(--accent-gold)]">
+                    ANV-101 &middot; BANARASI SILK
+                  </p>
+                  <p className="text-xs font-medium text-[var(--text-primary)]">
+                    Kadhwa Silk Saree — Crimson
+                  </p>
+                </div>
+                <Link
+                  href="/products/ANV-101"
+                  className="anvi-interactive inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-gold)]"
+                >
+                  <span>View</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Libas-Style Full-Screen Faceted Collection Layout */}
+      <main id="catalog" className="w-full px-4 py-8 sm:px-6 lg:px-10">
+        {/* Top Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 py-2 text-xs font-medium lg:hidden"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Filters</span>
+            </button>
+            <div>
+              <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+                {activeCategory === "All" ? "All Ethnic Wear" : activeCategory}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {displayedProducts.length} style(s) available
+              </p>
+            </div>
+            {exactMatchNotice && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-success)]/10 px-3 py-1 text-xs font-medium text-[var(--status-success)]">
+                <PackageCheck className="h-3.5 w-3.5" />
+                <span>{exactMatchNotice}</span>
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-xs">
+            <label
+              htmlFor="sort-select"
+              className="text-[var(--text-secondary)]"
+            >
+              Sort by:
+            </label>
+            <select
+              id="sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--text-primary)]"
+            >
+              <option value="FEATURED">Featured</option>
+              <option value="PRICE_ASC">Price: Low to High</option>
+              <option value="PRICE_DESC">Price: High to Low</option>
+              <option value="DISCOUNT_DESC">Biggest Savings</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Desktop Left Faceted Filter Sidebar */}
+          <aside className="hidden lg:col-span-2 lg:block">
+            <div className="sticky top-28">{filterPanelContent}</div>
+          </aside>
+
+          {/* Product Grid */}
+          <div className="lg:col-span-10">
+            {/* Mobile Quick Category Strip */}
+            <div className="mb-5 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+              {categories.map((cat) => {
+                const active = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`anvi-interactive shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                      active
+                        ? "bg-[var(--accent-gold)] text-white"
+                        : "border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+
+            {displayedProducts.length === 0 ? (
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-12 text-center">
+                <p className="font-serif text-xl font-medium text-[var(--text-primary)]">
+                  No styles match your current filters.
+                </p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  Try clearing filters or verifying the unique product code.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="anvi-interactive mt-5 rounded-full bg-[var(--accent-primary)] px-6 py-2.5 text-xs font-medium text-white hover:bg-[var(--accent-primary-hover)]"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+                {displayedProducts.map((product) => {
+                  const isOut = product.stock <= 0;
+                  const isAdded = addedId === product.id;
+                  const discountPct =
+                    product.mrpPaise > product.pricePaise
+                      ? Math.round(
+                          ((product.mrpPaise - product.pricePaise) /
+                            product.mrpPaise) *
+                            100
+                        )
+                      : 0;
+
+                  return (
+                    <article
+                      key={product.id}
+                      className="group flex min-w-0 flex-col"
+                    >
+                      <div className="relative overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                        <Link
+                          href={`/products/${encodeURIComponent(
+                            product.itemCode
+                          )}`}
+                          className="block"
+                        >
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
+                          />
+                        </Link>
+
+                        {discountPct > 0 && (
+                          <span className="pointer-events-none absolute top-2.5 left-2.5 rounded border border-[var(--accent-gold-soft)] bg-white/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                            {discountPct}% OFF
+                          </span>
+                        )}
+
+                        <button
+                          type="button"
+                          disabled={isOut}
+                          onClick={() => handleQuickAdd(product)}
+                          className="anvi-interactive absolute right-2.5 bottom-2.5 left-2.5 hidden h-9 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-dark)]/90 text-xs font-medium text-white opacity-0 backdrop-blur-sm hover:bg-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50 sm:flex sm:translate-y-1 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
+                        >
+                          {isOut ? (
+                            <span>Sold Out</span>
+                          ) : isAdded ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" />
+                              <span>Added to Bag</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3.5 w-3.5" />
+                              <span>Quick Add</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+                            {product.itemCode}
+                          </span>
+                          {product.stock > 0 && product.stock <= 10 ? (
+                            <span className="font-mono text-[10px] font-semibold text-[var(--accent-gold)]">
+                              Only {product.stock} left
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-[var(--text-secondary)]">
+                              {product.category}
+                            </span>
+                          )}
+                        </div>
+
+                        <Link
+                          href={`/products/${encodeURIComponent(
+                            product.itemCode
+                          )}`}
+                          className="mt-1 block truncate text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)]"
+                        >
+                          {product.name}
+                        </Link>
+
+                        <div className="mt-1 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
+                          <span className="text-sm font-semibold text-[var(--text-primary)]">
+                            {formatINR(product.pricePaise)}
+                          </span>
+                          {product.mrpPaise > product.pricePaise && (
+                            <span className="text-xs text-[var(--text-secondary)] line-through">
+                              {formatINR(product.mrpPaise)}
+                            </span>
+                          )}
+                          {discountPct > 0 && (
+                            <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
+                              ({discountPct}% OFF)
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={isOut}
+                          onClick={() => handleQuickAdd(product)}
+                          className="anvi-interactive mt-2.5 flex h-8 w-full items-center justify-center gap-1 rounded-full border border-[var(--border-strong)] bg-white text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] sm:hidden disabled:opacity-50"
+                        >
+                          {isOut ? (
+                            <span>Sold Out</span>
+                          ) : isAdded ? (
+                            <>
+                              <Check className="h-3 w-3" />
+                              <span>Added</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3 w-3" />
+                              <span>Add to Bag</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* Mobile Filter Drawer */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            onClick={() => setMobileFiltersOpen(false)}
+            className="fixed inset-0 bg-black/40"
+          />
+          <div className="relative z-10 flex h-full w-72 flex-col bg-[var(--bg-canvas)] p-6">
+            <div className="mb-6 flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <span className="text-xs font-semibold tracking-wider uppercase">
+                Filters
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="Close filters"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">{filterPanelContent}</div>
+          </div>
+        </div>
+      )}
+
+      <footer className="mt-12 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-10">
+        <div className="flex w-full flex-col items-start justify-between gap-4 px-4 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6 lg:px-10">
+          <p>
+            <span className="font-serif text-base font-semibold tracking-[0.18em] text-[var(--text-primary)] uppercase">
+              Label Anvi
+            </span>{" "}
+            — Indian Ethnic Wear &amp; Direct Billbook Code Lookup.
+          </p>
+          <div className="flex gap-6">
+            <Link href="/checkout" className="hover:text-[var(--text-primary)]">
+              Checkout
+            </Link>
+            <Link href="/admin" className="hover:text-[var(--text-primary)]">
+              Admin &amp; myBillBook Sync
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

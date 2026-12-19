@@ -1,0 +1,750 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  FileSpreadsheet,
+  Lock,
+  LogOut,
+  Mail,
+  Package,
+  Plus,
+  ShoppingCart,
+  Upload,
+} from "lucide-react";
+import { formatINR } from "@/lib/format";
+import type { StoreProduct } from "@/components/StorefrontClient";
+
+interface EmailLog {
+  id: string;
+  recipientRole: string;
+  toEmail: string;
+  subject: string;
+  htmlBody: string;
+  status: string;
+  createdAt: string;
+}
+
+interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  paymentMethod: string;
+  razorpayPaymentId: string | null;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  city: string;
+  pincode: string;
+  totalPaise: number;
+  createdAt: string;
+  items: {
+    id: string;
+    itemCode: string;
+    productName: string;
+    quantity: number;
+    lineTotalPaise: number;
+  }[];
+  emails: EmailLog[];
+}
+
+const SAMPLE_BILLBOOK_CSV = `Item Code,Item Name,Sale Price,MRP,Current Stock,GST,Category,Description
+ANV-201,Jaipur Blue Pottery Mug,649,899,35,12,Home & Living,Hand-painted Jaipur ceramic mug glazed for daily coffee or chai.
+ANV-202,Handwoven Khadi Table Runner,1199,1599,20,5,Home & Living,Unbleached organic khadi cotton runner with natural selvedge border.
+ANV-101,Kora Handloom Linen Overshirt,3199,4299,28,12,Apparel,Updated stock and seasonal price synced from myBillBook.`;
+
+export default function AdminPage() {
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
+  const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const [tab, setTab] = useState<"sync" | "products" | "orders">("sync");
+  const [products, setProducts] = useState<StoreProduct[]>([]);
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [selectedEmail, setSelectedEmail] = useState<EmailLog | null>(null);
+
+  // myBillBook CSV Sync state
+  const [csvText, setCsvText] = useState("");
+  const [syncResult, setSyncResult] = useState<{
+    createdCount: number;
+    updatedCount: number;
+    errors: string[];
+  } | null>(null);
+  const [syncing, setSyncing] = useState(false);
+
+  // Manual product form
+  const [prodForm, setProdForm] = useState({
+    itemCode: "",
+    name: "",
+    category: "Apparel",
+    priceRupees: "",
+    mrpRupees: "",
+    gstRate: "18",
+    stock: "10",
+    imageUrl: "/products/anv-101.jpg",
+    description: "",
+  });
+  const [prodMessage, setProdMessage] = useState<string | null>(null);
+
+  async function loadDashboardData() {
+    const [prodRes, ordRes] = await Promise.all([
+      fetch("/api/products?all=true"),
+      fetch("/api/admin/orders"),
+    ]);
+    if (prodRes.ok) {
+      const pData = await prodRes.json();
+      setProducts(pData.products || []);
+    }
+    if (ordRes.ok) {
+      const oData = await ordRes.json();
+      setOrders(oData.orders || []);
+    }
+  }
+
+  useEffect(() => {
+    fetch("/api/admin/login")
+      .then((r) => r.json())
+      .then((d) => {
+        setAuthenticated(Boolean(d.authenticated));
+        if (d.authenticated) loadDashboardData();
+      })
+      .catch(() => setAuthenticated(false));
+  }, []);
+
+  async function handleLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError(null);
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    if (res.ok) {
+      setAuthenticated(true);
+      loadDashboardData();
+    } else {
+      setAuthError("Incorrect admin password.");
+    }
+  }
+
+  async function handleLogout() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    setAuthenticated(false);
+  }
+
+  async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setCsvText(text);
+  }
+
+  async function handleSyncBillbook(e: React.FormEvent) {
+    e.preventDefault();
+    setSyncing(true);
+    setSyncResult(null);
+    try {
+      const res = await fetch("/api/admin/sync-billbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ csvText }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSyncResult(data);
+        loadDashboardData();
+      } else {
+        setSyncResult({
+          createdCount: 0,
+          updatedCount: 0,
+          errors: [data.error || "Sync failed"],
+        });
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (res.ok && data.url) {
+      setProdForm((prev) => ({ ...prev, imageUrl: data.url }));
+      setProdMessage("Image uploaded and linked.");
+    } else {
+      setProdMessage(data.error || "Image upload failed.");
+    }
+  }
+
+  async function handleSaveProduct(e: React.FormEvent) {
+    e.preventDefault();
+    setProdMessage(null);
+    const res = await fetch("/api/products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        itemCode: prodForm.itemCode,
+        name: prodForm.name,
+        category: prodForm.category,
+        priceRupees: Number(prodForm.priceRupees),
+        mrpRupees: Number(prodForm.mrpRupees || prodForm.priceRupees),
+        gstRate: Number(prodForm.gstRate),
+        stock: Number(prodForm.stock),
+        imageUrl: prodForm.imageUrl,
+        description: prodForm.description,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setProdMessage(`Saved product ${data.product.itemCode} to live catalog.`);
+      loadDashboardData();
+    } else {
+      setProdMessage(data.error || "Failed to save product.");
+    }
+  }
+
+  async function handleOrderStatusChange(orderId: string, status: string) {
+    const res = await fetch(`/api/admin/orders/${orderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      loadDashboardData();
+    }
+  }
+
+  if (authenticated === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
+        Checking admin session...
+      </div>
+    );
+  }
+
+  if (!authenticated) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg-canvas)] px-5">
+        <div className="w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Anvi Store</span>
+          </Link>
+
+          <h1 className="mt-5 font-serif text-2xl font-semibold text-[var(--text-primary)]">
+            Label Anvi Atelier Admin
+          </h1>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Sign in to sync myBillBook inventory, manage products, and inspect
+            order confirmation emails.
+          </p>
+
+          {authError && (
+            <p className="mt-4 rounded-lg bg-[var(--status-danger)]/10 px-3 py-2 text-xs text-[var(--status-danger)]">
+              {authError}
+            </p>
+          )}
+
+          <form onSubmit={handleLogin} className="mt-5 space-y-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                Admin Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              className="anvi-interactive inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--bg-dark)] text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              <span>Sign In</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/"
+              className="font-serif text-xl font-semibold tracking-[0.2em] uppercase"
+            >
+              Label Anvi
+            </Link>
+            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              ADMIN
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              View Live Store
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="anvi-interactive inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+        <div className="flex flex-wrap gap-2 border-b border-[var(--border-hairline)] pb-4">
+          <button
+            type="button"
+            onClick={() => setTab("sync")}
+            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+              tab === "sync"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+            }`}
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            <span>myBillBook CSV Sync</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("products")}
+            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+              tab === "products"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+            }`}
+          >
+            <Package className="h-4 w-4" />
+            <span>Products ({products.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("orders")}
+            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+              tab === "orders"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+            }`}
+          >
+            <ShoppingCart className="h-4 w-4" />
+            <span>Orders &amp; Emails ({orders.length})</span>
+          </button>
+        </div>
+
+        {/* TAB 1: myBillBook Sync */}
+        {tab === "sync" && (
+          <section className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
+              <h2 className="font-serif text-2xl font-semibold">
+                Sync from myBillBook CSV
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                Export your Items list from myBillBook as CSV and upload it here.
+                Products are matched by their unique{" "}
+                <code className="font-mono text-[var(--text-primary)]">
+                  Item Code
+                </code>{" "}
+                so prices and stock update without losing linked photos.
+              </p>
+
+              <form onSubmit={handleSyncBillbook} className="mt-5 space-y-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="anvi-interactive inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)]">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Choose CSV File</span>
+                    <input
+                      type="file"
+                      accept=".csv,text/csv"
+                      onChange={handleCsvFile}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setCsvText(SAMPLE_BILLBOOK_CSV)}
+                    className="text-xs font-medium text-[var(--accent-primary)] underline underline-offset-4"
+                  >
+                    Load Sample myBillBook CSV
+                  </button>
+                </div>
+
+                <textarea
+                  rows={8}
+                  value={csvText}
+                  onChange={(e) => setCsvText(e.target.value)}
+                  placeholder="Paste myBillBook CSV rows here..."
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3.5 font-mono text-xs"
+                />
+
+                <button
+                  type="submit"
+                  disabled={syncing || !csvText.trim()}
+                  className="anvi-interactive rounded-full bg-[var(--accent-primary)] px-6 py-3 text-xs font-medium text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                >
+                  {syncing ? "Syncing..." : "Sync Products to Live Store"}
+                </button>
+              </form>
+
+              {syncResult && (
+                <div className="mt-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 text-xs">
+                  <p className="font-semibold text-[var(--status-success)]">
+                    Sync Complete: {syncResult.createdCount} created,{" "}
+                    {syncResult.updatedCount} updated.
+                  </p>
+                  {syncResult.errors.length > 0 && (
+                    <ul className="mt-2 list-disc pl-4 text-[var(--status-danger)]">
+                      {syncResult.errors.map((err, idx) => (
+                        <li key={idx}>{err}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-5">
+              <h3 className="text-sm font-semibold">Supported CSV Columns</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+                <li>
+                  <span className="font-mono font-medium text-[var(--text-primary)]">
+                    Item Code
+                  </span>{" "}
+                  (Required — unique lookup code, e.g. ANV-201)
+                </li>
+                <li>
+                  <span className="font-mono font-medium text-[var(--text-primary)]">
+                    Item Name
+                  </span>{" "}
+                  (Required)
+                </li>
+                <li>
+                  <span className="font-mono font-medium text-[var(--text-primary)]">
+                    Sale Price
+                  </span>{" "}
+                  (Required — in ₹)
+                </li>
+                <li>
+                  <span className="font-mono font-medium text-[var(--text-primary)]">
+                    MRP, Current Stock, GST, Category, Description
+                  </span>{" "}
+                  (Optional)
+                </li>
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 2: Products */}
+        {tab === "products" && (
+          <section className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <form
+              onSubmit={handleSaveProduct}
+              className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-5"
+            >
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <Plus className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span>Add or Update Product</span>
+              </h2>
+
+              {prodMessage && (
+                <p className="mt-3 rounded-lg bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
+                  {prodMessage}
+                </p>
+              )}
+
+              <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="mb-1 block font-medium">Item Code</label>
+                  <input
+                    required
+                    value={prodForm.itemCode}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, itemCode: e.target.value })
+                    }
+                    placeholder="ANV-301"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">Category</label>
+                  <input
+                    required
+                    value={prodForm.category}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, category: e.target.value })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="mb-1 block font-medium">Product Name</label>
+                  <input
+                    required
+                    value={prodForm.name}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, name: e.target.value })
+                    }
+                    placeholder="Handcrafted Brass Tray"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">Sale Price (₹)</label>
+                  <input
+                    required
+                    type="number"
+                    value={prodForm.priceRupees}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, priceRupees: e.target.value })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">MRP (₹)</label>
+                  <input
+                    type="number"
+                    value={prodForm.mrpRupees}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, mrpRupees: e.target.value })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">Stock</label>
+                  <input
+                    required
+                    type="number"
+                    value={prodForm.stock}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, stock: e.target.value })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">GST (%)</label>
+                  <input
+                    required
+                    type="number"
+                    value={prodForm.gstRate}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, gstRate: e.target.value })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Product Photo (Upload or Path)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      required
+                      value={prodForm.imageUrl}
+                      onChange={(e) =>
+                        setProdForm({ ...prodForm, imageUrl: e.target.value })
+                      }
+                      className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                    />
+                    <label className="anvi-interactive inline-flex cursor-pointer items-center rounded-lg border border-[var(--border-strong)] px-3 hover:bg-[var(--bg-subtle)]">
+                      <Upload className="h-4 w-4" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                </div>
+                <div className="col-span-2">
+                  <label className="mb-1 block font-medium">Description</label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={prodForm.description}
+                    onChange={(e) =>
+                      setProdForm({ ...prodForm, description: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="anvi-interactive mt-5 h-11 w-full rounded-full bg-[var(--bg-dark)] text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
+              >
+                Save to Live Store
+              </button>
+            </form>
+
+            <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
+              <h2 className="text-base font-semibold">Live Catalog</h2>
+              <table className="mt-4 w-full text-left text-xs">
+                <thead className="border-b border-[var(--border-hairline)] text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="py-2 pr-3">Code</th>
+                    <th className="py-2 pr-3">Item</th>
+                    <th className="py-2 pr-3">Price</th>
+                    <th className="py-2">Stock</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {products.map((p) => (
+                    <tr key={p.id}>
+                      <td className="py-3 pr-3 font-mono font-medium text-[var(--accent-primary)]">
+                        {p.itemCode}
+                      </td>
+                      <td className="py-3 pr-3 font-medium">{p.name}</td>
+                      <td className="py-3 pr-3">{formatINR(p.pricePaise)}</td>
+                      <td className="py-3 font-mono">{p.stock}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {/* TAB 3: Orders & Confirmation Emails */}
+        {tab === "orders" && (
+          <section className="mt-6 space-y-4">
+            {orders.length === 0 ? (
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
+                No orders placed yet. Complete a test checkout to see Orders and
+                Dual Confirmation Emails here.
+              </div>
+            ) : (
+              orders.map((order) => (
+                <div
+                  key={order.id}
+                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+                    <div>
+                      <p className="font-mono text-sm font-semibold">
+                        {order.orderNumber}
+                      </p>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {order.customerName} ({order.customerPhone} &middot;{" "}
+                        {order.customerEmail}) &middot; {order.city} -{" "}
+                        {order.pincode}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-semibold">
+                        {formatINR(order.totalPaise)}
+                      </span>
+                      <select
+                        value={order.status}
+                        onChange={(e) =>
+                          handleOrderStatusChange(order.id, e.target.value)
+                        }
+                        aria-label={`Order status for ${order.orderNumber}`}
+                        className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs font-medium"
+                      >
+                        {["PENDING", "PAID", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"].map(
+                          (st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+                    <div className="space-y-1">
+                      {order.items.map((it) => (
+                        <p key={it.id} className="text-[var(--text-secondary)]">
+                          <span className="font-mono text-[var(--text-primary)]">
+                            {it.itemCode}
+                          </span>{" "}
+                          {it.productName} &times; {it.quantity} (
+                          {formatINR(it.lineTotalPaise)})
+                        </p>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {order.emails.map((em) => (
+                        <button
+                          key={em.id}
+                          type="button"
+                          onClick={() => setSelectedEmail(em)}
+                          className="anvi-interactive inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium hover:border-[var(--accent-primary)]"
+                        >
+                          <Mail className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                          <span>
+                            {em.recipientRole === "CUSTOMER"
+                              ? "Customer Receipt"
+                              : "Owner Alert"}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        )}
+
+        {/* Email Preview Modal */}
+        {selectedEmail && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-6 py-4">
+                <div>
+                  <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                    TO: {selectedEmail.toEmail} ({selectedEmail.status})
+                  </p>
+                  <p className="text-sm font-semibold">{selectedEmail.subject}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEmail(null)}
+                  className="rounded-full border border-[var(--border-hairline)] px-3 py-1 text-xs font-medium"
+                >
+                  Close
+                </button>
+              </div>
+              <div
+                className="flex-1 overflow-y-auto p-4"
+                dangerouslySetInnerHTML={{ __html: selectedEmail.htmlBody }}
+              />
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

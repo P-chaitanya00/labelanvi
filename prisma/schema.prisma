@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  itemCode    String      @unique
+  name        String
+  slug        String      @unique
+  description String
+  category    String
+  mrpPaise    Int
+  pricePaise  Int
+  gstRate     Int         @default(18)
+  stock       Int         @default(0)
+  imageUrl    String
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+
+  @@index([category])
+  @@index([name])
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  status            String      @default("PENDING")
+  paymentMethod     String      @default("RAZORPAY")
+  razorpayOrderId   String?     @unique
+  razorpayPaymentId String?     @unique
+  idempotencyKey    String      @unique
+  customerName      String
+  customerEmail     String
+  customerPhone     String
+  shippingAddress   String
+  city              String
+  state             String
+  pincode           String
+  subtotalPaise     Int
+  gstPaise          Int
+  shippingPaise     Int
+  totalPaise        Int
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  items             OrderItem[]
+  emails            EmailLog[]
+
+  @@index([orderNumber])
+  @@index([customerEmail])
+  @@index([status])
+}
+
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String
+  productId      String
+  itemCode       String
+  productName    String
+  unitPricePaise Int
+  gstRate        Int
+  quantity       Int
+  lineTotalPaise Int
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+}
+
+model EmailLog {
+  id            String   @id @default(cuid())
+  orderId       String
+  recipientRole String
+  toEmail       String
+  subject       String
+  htmlBody      String
+  status        String
+  providerId    String?
+  createdAt     DateTime @default(now())
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}

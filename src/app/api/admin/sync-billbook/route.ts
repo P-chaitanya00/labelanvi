@@ -1,0 +1,171 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { isAdminAuthenticated } from "@/lib/auth";
+import { slugify } from "@/lib/format";
+
+function parseCsvLine(line: string): string[] {
+  const result: string[] = [];
+  let current = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      result.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function findColumnIndex(headers: string[], candidates: string[]): number {
+  const normalized = headers.map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  for (const cand of candidates) {
+    const key = cand.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const idx = normalized.indexOf(key);
+    if (idx !== -1) return idx;
+  }
+  return -1;
+}
+
+export async function POST(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { csvText } = (await req.json()) as { csvText?: string };
+    if (!csvText || typeof csvText !== "string") {
+      return NextResponse.json({ error: "CSV content is required" }, { status: 400 });
+    }
+
+    const lines = csvText
+      .replace(/\r\n/g, "\n")
+      .replace(/\r/g, "\n")
+      .split("\n")
+      .filter((l) => l.trim().length > 0);
+
+    if (lines.length < 2) {
+      return NextResponse.json(
+        { error: "CSV must include a header row and at least one product row." },
+        { status: 400 }
+      );
+    }
+
+    const headers = parseCsvLine(lines[0]);
+    const codeIdx = findColumnIndex(headers, ["itemCode", "item_code", "sku", "productCode", "code"]);
+    const nameIdx = findColumnIndex(headers, ["itemName", "name", "productName", "title"]);
+    const priceIdx = findColumnIndex(headers, ["salePrice", "salesPrice", "price", "sellingPrice"]);
+    const mrpIdx = findColumnIndex(headers, ["mrp", "listPrice"]);
+    const stockIdx = findColumnIndex(headers, ["stock", "currentStock", "qty", "quantity"]);
+    const gstIdx = findColumnIndex(headers, ["gst", "gstRate", "tax", "taxRate"]);
+    const catIdx = findColumnIndex(headers, ["category", "group"]);
+    const descIdx = findColumnIndex(headers, ["description", "details"]);
+    const imgIdx = findColumnIndex(headers, ["imageUrl", "image"]);
+
+    if (codeIdx === -1 || nameIdx === -1 || priceIdx === -1) {
+      return NextResponse.json(
+        {
+          error:
+            "CSV must contain Item Code, Item Name, and Sale Price columns.",
+        },
+        { status: 400 }
+      );
+    }
+
+    let createdCount = 0;
+    let updatedCount = 0;
+    const errors: string[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const itemCode = (cols[codeIdx] || "").trim().toUpperCase();
+      const name = (cols[nameIdx] || "").trim();
+      const rawPrice = parseFloat((cols[priceIdx] || "0").replace(/[₹,\s]/g, ""));
+      const rawMrp =
+        mrpIdx !== -1
+          ? parseFloat((cols[mrpIdx] || "").replace(/[₹,\s]/g, ""))
+          : rawPrice;
+      const stock =
+        stockIdx !== -1
+          ? Math.max(0, parseInt((cols[stockIdx] || "0").replace(/[^\d]/g, ""), 10) || 0)
+          : 10;
+      const gstRate =
+        gstIdx !== -1
+          ? Math.min(28, Math.max(0, parseInt((cols[gstIdx] || "18").replace(/[^\d]/g, ""), 10) || 18))
+          : 18;
+      const category = (catIdx !== -1 && cols[catIdx]) ? cols[catIdx].trim() : "General";
+      const description =
+        (descIdx !== -1 && cols[descIdx])
+          ? cols[descIdx].trim()
+          : `${name} — synced from myBillBook (${itemCode}).`;
+      const csvImageUrl = imgIdx !== -1 ? cols[imgIdx]?.trim() : "";
+
+      if (!itemCode || !name || Number.isNaN(rawPrice) || rawPrice <= 0) {
+        errors.push(`Row ${i + 1}: Invalid item code, name, or price.`);
+        continue;
+      }
+
+      const pricePaise = Math.round(rawPrice * 100);
+      const mrpPaise = Math.round((Number.isNaN(rawMrp) || rawMrp < rawPrice ? rawPrice : rawMrp) * 100);
+
+      const existing = await prisma.product.findUnique({ where: { itemCode } });
+
+      if (existing) {
+        await prisma.product.update({
+          where: { itemCode },
+          data: {
+            name,
+            pricePaise,
+            mrpPaise,
+            stock,
+            gstRate,
+            category,
+            ...(csvImageUrl ? { imageUrl: csvImageUrl } : {}),
+            isActive: true,
+          },
+        });
+        updatedCount++;
+      } else {
+        await prisma.product.create({
+          data: {
+            itemCode,
+            name,
+            slug: `${slugify(name)}-${slugify(itemCode)}`,
+            description,
+            category,
+            mrpPaise,
+            pricePaise,
+            gstRate,
+            stock,
+            imageUrl: csvImageUrl || "/products/anv-102.svg",
+            isActive: true,
+          },
+        });
+        createdCount++;
+      }
+    }
+
+    return NextResponse.json({
+      createdCount,
+      updatedCount,
+      errors,
+    });
+  } catch (err) {
+    console.error("myBillBook sync error:", err);
+    return NextResponse.json(
+      { error: "Failed to parse and sync CSV" },
+      { status: 500 }
+    );
+  }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 600" width="450" height="600">
+  <rect width="450" height="600" fill="#EBF0EC"/>
+  <rect x="18" y="18" width="414" height="564" fill="none" stroke="#141311" stroke-opacity="0.07" stroke-width="1"/>
+  <path d="M175 100 L275 100 L295 190 L295 435 L155 435 L155 190 Z" fill="#234D3C"/>
+          <rect x="175" y="435" width="42" height="55" fill="#EDE8DE"/>
+          <rect x="233" y="435" width="42" height="55" fill="#EDE8DE"/>
+          <rect x="212" y="100" width="26" height="95" fill="#C8A46B" opacity="0.85"/>
+  <text x="225" y="555" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="3" fill="#141311" opacity="0.6">LABEL ANVI · ANV-105</text>
+</svg>

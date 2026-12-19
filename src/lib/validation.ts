@@ -1,0 +1,50 @@
+import { z } from "zod";
+
+export const CheckoutItemSchema = z.object({
+  productId: z.string().min(1),
+  quantity: z.number().int().min(1).max(50),
+});
+
+export const CheckoutSchema = z.object({
+  idempotencyKey: z.string().min(8).max(128),
+  customerName: z.string().trim().min(2, "Full name is required").max(100),
+  customerEmail: z.string().trim().email("Valid email is required"),
+  customerPhone: z
+    .string()
+    .trim()
+    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
+  shippingAddress: z
+    .string()
+    .trim()
+    .min(5, "Complete street address is required")
+    .max(300),
+  city: z.string().trim().min(2, "City is required").max(80),
+  state: z.string().trim().min(2, "State is required").max(80),
+  pincode: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
+  items: z.array(CheckoutItemSchema).min(1, "Cart cannot be empty").max(50),
+});
+
+export const ProductUpsertSchema = z.object({
+  itemCode: z
+    .string()
+    .trim()
+    .min(2)
+    .max(40)
+    .transform((v) => v.toUpperCase()),
+  name: z.string().trim().min(2).max(140),
+  description: z.string().trim().min(4).max(2000),
+  category: z.string().trim().min(2).max(60),
+  mrpRupees: z.number().positive(),
+  priceRupees: z.number().positive(),
+  gstRate: z.number().int().min(0).max(28).default(18),
+  stock: z.number().int().min(0).max(100000),
+  imageUrl: z.string().trim().min(1),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const OrderStatusSchema = z.object({
+  status: z.enum(["PENDING", "PAID", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"]),
+});
