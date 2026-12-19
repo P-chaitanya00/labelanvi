@@ -99,7 +99,7 @@ model StoreSettings {
   heroImageUrl          String   @default("/products/anv-101.jpg")
   heroItemCode          String   @default("ANV-101")
   heroItemLabel         String   @default("Kadhwa Silk Saree — Crimson")
-  navCategories         String   @default("Sarees, Kurta Sets, Anarkalis, Festive Wear")
+  navCategories         String   @default("Sarees, Dress materials, Ready to wear blouses")
   sampleCodes           String   @default("ANV-101, ANV-102, ANV-104, ANV-108")
   primaryColor          String   @default("#B68A35")
   accentColor           String   @default("#B68A35")

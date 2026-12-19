@@ -85,19 +85,6 @@ export function Navbar({
                 </Link>
               )
             )}
-            <Link
-              href="/track"
-              className="anvi-interactive hover:text-[var(--accent-primary)]"
-            >
-              Track Order
-            </Link>
-            <Link
-              href="/admin"
-              className="anvi-interactive inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Admin</span>
-            </Link>
           </nav>
 
           <div className="flex items-center gap-2.5">

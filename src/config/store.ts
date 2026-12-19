@@ -31,7 +31,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   heroImageUrl: "/products/anv-101.jpg",
   heroItemCode: "ANV-101",
   heroItemLabel: "Kadhwa Silk Saree — Crimson",
-  navCategories: ["Sarees", "Kurta Sets", "Anarkalis", "Festive Wear"],
+  navCategories: ["Sarees", "Dress materials", "Ready to wear blouses"],
   sampleCodes: ["ANV-101", "ANV-102", "ANV-104", "ANV-108"],
   primaryColor: "#B68A35",
   accentColor: "#B68A35",

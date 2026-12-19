@@ -42,11 +42,11 @@ export const INITIAL_PRODUCTS = [
   },
   {
     itemCode: "ANV-104",
-    name: "Indigo Zari Yoke Anarkali Kurta Set",
-    slug: "indigo-zari-yoke-anarkali-kurta-set",
+    name: "Indigo Zari Unstitched Dress Material",
+    slug: "indigo-zari-unstitched-dress-material",
     description:
-      "Floor-sweeping cotton-silk flared Anarkali paired with tapered churidar trousers and an organza dupatta.",
-    category: "Anarkalis",
+      "Unstitched cotton-silk dress material featuring intricate zari yoke detailing, matching bottom fabric, and an organza dupatta.",
+    category: "Dress materials",
     mrpPaise: 549900,
     pricePaise: 389900,
     gstRate: 12,
@@ -55,11 +55,11 @@ export const INITIAL_PRODUCTS = [
   },
   {
     itemCode: "ANV-105",
-    name: "Emerald Silk-Blend Straight Kurta Set",
-    slug: "emerald-silk-blend-straight-kurta-set",
+    name: "Emerald Silk-Blend Dress Material Set",
+    slug: "emerald-silk-blend-dress-material-set",
     description:
-      "Three-piece festive kurta set with antique gold placket embroidery, straight palazzos, and woven chanderi dupatta.",
-    category: "Kurta Sets",
+      "Three-piece unstitched festive dress material with antique gold placket embroidery, bottom fabric, and woven chanderi dupatta.",
+    category: "Dress materials",
     mrpPaise: 369900,
     pricePaise: 249900,
     gstRate: 12,
@@ -81,11 +81,11 @@ export const INITIAL_PRODUCTS = [
   },
   {
     itemCode: "ANV-107",
-    name: "Kora Zari Border Silk Dupatta — Espresso",
-    slug: "kora-zari-border-silk-dupatta-espresso",
+    name: "Kora Zari Silk Dress Material — Espresso",
+    slug: "kora-zari-silk-dress-material-espresso",
     description:
-      "Handloom mulberry silk dupatta framed with broad temple zari borders to elevate solid kurtas and sarees.",
-    category: "Dupattas",
+      "Handloom mulberry silk dress material paired with a broad temple zari-bordered dupatta.",
+    category: "Dress materials",
     mrpPaise: 219900,
     pricePaise: 149900,
     gstRate: 5,
@@ -94,15 +94,15 @@ export const INITIAL_PRODUCTS = [
   },
   {
     itemCode: "ANV-108",
-    name: "Wine Embroidered Festive Lehenga Set",
-    slug: "wine-embroidered-festive-lehenga-set",
+    name: "Wine Embroidered Ready-to-Wear Blouse",
+    slug: "wine-embroidered-ready-to-wear-blouse",
     description:
-      "Regal silk-blend flared lehenga skirt paired with a structured blouse and sheer zari-bordered dupatta.",
-    category: "Festive Wear",
-    mrpPaise: 899900,
-    pricePaise: 649900,
+      "Tailored silk-blend padded ready-to-wear blouse with antique zari embroidery and adjustable back hooks.",
+    category: "Ready to wear blouses",
+    mrpPaise: 299900,
+    pricePaise: 199900,
     gstRate: 12,
-    stock: 8,
+    stock: 18,
     imageUrl: "/products/anv-108.jpg",
   },
 ];
@@ -115,11 +115,15 @@ export async function ensureSeeded() {
   const legacyItem = await prisma.product.findUnique({
     where: { itemCode: "ANV-101" },
   });
+  const item108 = await prisma.product.findUnique({
+    where: { itemCode: "ANV-108" },
+  });
 
   if (
     count === 0 ||
     legacyItem?.name === "Kora Handloom Linen Overshirt" ||
-    legacyItem?.imageUrl.endsWith(".svg")
+    legacyItem?.imageUrl.endsWith(".svg") ||
+    item108?.category === "Festive Wear"
   ) {
     for (const item of INITIAL_PRODUCTS) {
       await prisma.product.upsert({
