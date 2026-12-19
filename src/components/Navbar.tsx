@@ -21,12 +21,6 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 bg-[var(--bg-canvas)]">
-      {config.announcementText && (
-        <div className="border-b border-[var(--accent-gold-soft)] bg-[var(--accent-primary)] px-3 py-2 text-center text-[10px] font-medium tracking-wider text-white uppercase sm:px-4 sm:text-[11px]">
-          {config.announcementText}
-        </div>
-      )}
-
       <div className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-2">

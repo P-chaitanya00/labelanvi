@@ -23,8 +23,7 @@ export interface StoreConfig {
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   storeName: process.env.STORE_NAME || "Label Anvi",
   tagline: "Indian Ethnic Wear & Direct Billbook Code Lookup.",
-  announcementText:
-    "Complimentary Pan-India Shipping Above ₹999 · Instant Billbook Code Lookup",
+  announcementText: "",
   heroTitle: "The Heritage Saree &",
   heroHighlight: "Festive Edit",
   heroSubtitle:
