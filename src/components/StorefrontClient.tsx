@@ -12,6 +12,9 @@ import {
   PackageCheck,
   SlidersHorizontal,
   X,
+  ShieldCheck,
+  Truck,
+  Sparkles,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
@@ -345,32 +348,83 @@ export function StorefrontClient({
                 </button>
               </div>
             )}
+
+            {/* Quick Collection Jumps */}
+            <div className="hero-reveal mt-6 flex flex-wrap items-center gap-2.5">
+              {config.navCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    document
+                      .getElementById("catalog")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="anvi-interactive inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-primary)]"
+                >
+                  <span>Explore {cat}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                </button>
+              ))}
+            </div>
+
+            {/* Minimal Editorial Trust Strip */}
+            <div className="hero-reveal mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-hairline)] pt-5 text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                <span>Direct Billbook Availability</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                <span>GST-Inclusive Pricing</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Truck className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                <span>Pan-India Insured Dispatch</span>
+              </span>
+            </div>
           </div>
 
           <div className="hero-reveal lg:col-span-5">
-            <div className="mx-auto max-w-sm overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white text-[var(--text-primary)] lg:ml-auto">
-              <img
-                src={config.heroImageUrl}
-                alt={`${config.storeName} ${config.heroItemLabel}`}
-                className="aspect-[3/4] max-h-[360px] w-full object-cover object-top"
-              />
-              <div className="flex items-center justify-between border-t border-[var(--border-hairline)] px-4 py-3">
-                <div>
-                  <p className="font-mono text-[11px] font-medium text-[var(--accent-gold)]">
-                    {config.heroItemCode} &middot; FEATURED
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <Link
+                href={`/products/${encodeURIComponent(config.heroItemCode)}`}
+                className="group overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white"
+              >
+                <img
+                  src={config.heroImageUrl}
+                  alt={`${config.storeName} ${config.heroItemLabel}`}
+                  className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
+                />
+                <div className="border-t border-[var(--border-hairline)] px-3 py-2.5">
+                  <p className="font-mono text-[10px] font-medium text-[var(--accent-gold)]">
+                    {config.heroItemCode}
                   </p>
-                  <p className="text-xs font-medium text-[var(--text-primary)]">
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
                     {config.heroItemLabel}
                   </p>
                 </div>
-                <Link
-                  href={`/products/${encodeURIComponent(config.heroItemCode)}`}
-                  className="anvi-interactive inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-gold)]"
-                >
-                  <span>View</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+              </Link>
+
+              <Link
+                href="/products/ANV-102"
+                className="group overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white sm:translate-y-4"
+              >
+                <img
+                  src="/products/anv-102.jpg"
+                  alt="Chanderi Zari Tissue Saree — Champagne"
+                  className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
+                />
+                <div className="border-t border-[var(--border-hairline)] px-3 py-2.5">
+                  <p className="font-mono text-[10px] font-medium text-[var(--accent-gold)]">
+                    ANV-102
+                  </p>
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                    Chanderi Tissue Saree
+                  </p>
+                </div>
+              </Link>
             </div>
           </div>
         </div>
