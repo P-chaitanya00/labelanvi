@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Lock,
   Mail,
+  Printer,
   ShieldCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -115,10 +116,69 @@ export default function CheckoutPage() {
           orderNumber: data.order.orderNumber,
           totalPaise: data.order.totalPaise,
         });
+      } else if (data.mode === "RAZORPAY" && data.razorpayKeyId) {
+        // Dynamically load Razorpay Checkout SDK
+        const scriptLoaded = await new Promise<boolean>((resolve) => {
+          if (typeof window !== "undefined" && (window as unknown as { Razorpay?: unknown }).Razorpay) {
+            resolve(true);
+            return;
+          }
+          const script = document.createElement("script");
+          script.src = "https://checkout.razorpay.com/v1/checkout.js";
+          script.onload = () => resolve(true);
+          script.onerror = () => resolve(false);
+          document.body.appendChild(script);
+        });
+
+        if (!scriptLoaded) {
+          setError("Could not load Razorpay checkout. Please try again.");
+          return;
+        }
+
+        const RazorpayCtor = (window as unknown as {
+          Razorpay: new (opts: Record<string, unknown>) => { open: () => void };
+        }).Razorpay;
+
+        const rzp = new RazorpayCtor({
+          key: data.razorpayKeyId,
+          amount: data.order.totalPaise,
+          currency: "INR",
+          name: config.storeName,
+          description: `Order #${data.order.orderNumber}`,
+          order_id: data.order.razorpayOrderId,
+          prefill: {
+            name: form.customerName,
+            email: form.customerEmail,
+            contact: form.customerPhone,
+          },
+          theme: {
+            color: config.primaryColor,
+          },
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            const verifyRes = await fetch("/api/checkout/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId: data.order.id,
+                ...response,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyRes.ok) {
+              setConfirmedOrder(verifyData.order);
+              clearCart();
+            } else {
+              setError(verifyData.error || "Payment verification failed.");
+            }
+          },
+        });
+        rzp.open();
       } else {
-        setError(
-          "Live Razorpay keys detected. Connect Razorpay Checkout script in production."
-        );
+        setError("Payment gateway configuration is incomplete.");
       }
     } catch {
       setError("Network error while creating order.");
@@ -240,7 +300,15 @@ export default function CheckoutPage() {
               </ul>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-[var(--border-hairline)] pt-6">
+            <div className="mt-6 flex flex-wrap gap-3 border-t border-[var(--border-hairline)] pt-6 print:hidden">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="anvi-interactive inline-flex items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-xs font-medium text-white hover:bg-[var(--accent-primary-hover)]"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Print / Save GST Invoice</span>
+              </button>
               <Link
                 href="/"
                 className="anvi-interactive rounded-full bg-[var(--bg-dark)] px-6 py-3 text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
@@ -248,10 +316,10 @@ export default function CheckoutPage() {
                 Continue Shopping
               </Link>
               <Link
-                href="/admin"
+                href="/track"
                 className="anvi-interactive rounded-full border border-[var(--border-strong)] px-6 py-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
-                View Order in Admin
+                Track Order
               </Link>
             </div>
           </div>

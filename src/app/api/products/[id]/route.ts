@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { isAdminAuthenticated } from "@/lib/auth";
+
+const PatchSchema = z.object({
+  isActive: z.boolean().optional(),
+  stock: z.number().int().min(0).max(100000).optional(),
+  priceRupees: z.number().positive().optional(),
+});
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const body = await req.json();
+  const parsed = PatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid update" }, { status: 400 });
+  }
+
+  const d = parsed.data;
+  const product = await prisma.product.update({
+    where: { id },
+    data: {
+      ...(typeof d.isActive === "boolean" ? { isActive: d.isActive } : {}),
+      ...(typeof d.stock === "number" ? { stock: d.stock } : {}),
+      ...(typeof d.priceRupees === "number"
+        ? { pricePaise: Math.round(d.priceRupees * 100) }
+        : {}),
+    },
+  });
+
+  return NextResponse.json({ product });
+}
+
+export async function DELETE(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await context.params;
+  const orderRefs = await prisma.orderItem.count({ where: { productId: id } });
+
+  if (orderRefs > 0) {
+    // Archive instead of hard-delete to preserve order history
+    const product = await prisma.product.update({
+      where: { id },
+      data: { isActive: false },
+    });
+    return NextResponse.json({ archived: true, product });
+  }
+
+  await prisma.product.delete({ where: { id } });
+  return NextResponse.json({ deleted: true });
+}

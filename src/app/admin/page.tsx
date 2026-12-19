@@ -308,6 +308,29 @@ export default function AdminPage() {
     }
   }
 
+  function handleLoadProductForEdit(p: StoreProduct) {
+    setProdForm({
+      itemCode: p.itemCode,
+      name: p.name,
+      category: p.category,
+      priceRupees: String(Math.round(p.pricePaise / 100)),
+      mrpRupees: String(Math.round(p.mrpPaise / 100)),
+      gstRate: String(p.gstRate),
+      stock: String(p.stock),
+      imageUrl: p.imageUrl,
+      description: p.description,
+    });
+    setProdMessage(`Editing ${p.itemCode} — update fields and click Save.`);
+  }
+
+  async function handleDeleteProduct(id: string, itemCode: string) {
+    const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setProdMessage(`Removed ${itemCode} from active catalog.`);
+      loadDashboardData();
+    }
+  }
+
   if (authenticated === null) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
@@ -714,7 +737,8 @@ export default function AdminPage() {
                     <th className="py-2 pr-3">Code</th>
                     <th className="py-2 pr-3">Item</th>
                     <th className="py-2 pr-3">Price</th>
-                    <th className="py-2">Stock</th>
+                    <th className="py-2 pr-3">Stock</th>
+                    <th className="py-2 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)]">
@@ -725,7 +749,25 @@ export default function AdminPage() {
                       </td>
                       <td className="py-3 pr-3 font-medium">{p.name}</td>
                       <td className="py-3 pr-3">{formatINR(p.pricePaise)}</td>
-                      <td className="py-3 font-mono">{p.stock}</td>
+                      <td className="py-3 pr-3 font-mono">{p.stock}</td>
+                      <td className="py-3 text-right">
+                        <div className="inline-flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleLoadProductForEdit(p)}
+                            className="rounded border border-[var(--border-strong)] px-2 py-0.5 text-[11px] font-medium hover:border-[var(--accent-primary)]"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(p.id, p.itemCode)}
+                            className="rounded border border-[var(--border-hairline)] px-2 py-0.5 text-[11px] text-[var(--status-danger)] hover:border-[var(--status-danger)]"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -650,7 +650,13 @@ export function StorefrontClient({
             </span>{" "}
             — {config.tagline}
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-6">
+            <Link href="/track" className="hover:text-[var(--text-primary)]">
+              Track Order
+            </Link>
+            <Link href="/policies" className="hover:text-[var(--text-primary)]">
+              Shipping, Returns &amp; Privacy
+            </Link>
             <Link href="/checkout" className="hover:text-[var(--text-primary)]">
               Checkout
             </Link>
