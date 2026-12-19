@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
@@ -6,6 +7,9 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import { StoreConfigProvider } from "@/components/StoreConfigProvider";
+import { getStoreConfig } from "@/lib/store-config";
+import { DEFAULT_STORE_CONFIG } from "@/config/store";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -28,11 +32,26 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Label Anvi — Luxury Atelier & Direct Code Lookup",
-  description:
-    "Explore Label Anvi's curated collection or enter any unique billbook product code for instant availability, transparent GST pricing, and verified dispatch.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const cfg = await getStoreConfig();
+  return {
+    title: `${cfg.storeName} — Direct Billbook Code Lookup & Storefront`,
+    description: cfg.tagline,
+  };
+}
+
+async function ConfiguredProviders({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const config = await getStoreConfig();
+  return (
+    <StoreConfigProvider config={config}>
+      <CartProvider>{children}</CartProvider>
+    </StoreConfigProvider>
+  );
+}
 
 export default function RootLayout({
   children,
@@ -45,7 +64,15 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${cormorant.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
-        <CartProvider>{children}</CartProvider>
+        <Suspense
+          fallback={
+            <StoreConfigProvider config={DEFAULT_STORE_CONFIG}>
+              <CartProvider>{children}</CartProvider>
+            </StoreConfigProvider>
+          }
+        >
+          <ConfiguredProviders>{children}</ConfiguredProviders>
+        </Suspense>
       </body>
     </html>
   );

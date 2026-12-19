@@ -12,6 +12,7 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { useCart } from "@/components/CartProvider";
+import { useStoreConfig } from "@/components/StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 
 interface ConfirmedOrder {
@@ -41,6 +42,7 @@ interface ConfirmedOrder {
 
 export default function CheckoutPage() {
   const { items, subtotalPaise, clearCart } = useCart();
+  const config = useStoreConfig();
 
   const [form, setForm] = useState({
     customerName: "",
@@ -74,8 +76,11 @@ export default function CheckoutPage() {
   );
 
   const shippingPaise = useMemo(
-    () => (subtotalPaise >= 99900 || subtotalPaise === 0 ? 0 : 9900),
-    [subtotalPaise]
+    () =>
+      subtotalPaise >= config.freeShippingPaise || subtotalPaise === 0
+        ? 0
+        : config.standardShippingPaise,
+    [subtotalPaise, config.freeShippingPaise, config.standardShippingPaise]
   );
   const totalPaise = subtotalPaise + shippingPaise;
 

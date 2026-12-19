@@ -3,9 +3,7 @@ import Razorpay from "razorpay";
 import { prisma } from "@/lib/prisma";
 import { CheckoutSchema } from "@/lib/validation";
 import { generateOrderNumber } from "@/lib/format";
-
-const FREE_SHIPPING_THRESHOLD_PAISE = 99900; // ₹999
-const STANDARD_SHIPPING_PAISE = 9900; // ₹99
+import { getStoreConfig } from "@/lib/store-config";
 
 export async function POST(req: Request) {
   try {
@@ -95,8 +93,11 @@ export async function POST(req: Request) {
       });
     }
 
+    const storeConfig = await getStoreConfig();
     const shippingPaise =
-      subtotalPaise >= FREE_SHIPPING_THRESHOLD_PAISE ? 0 : STANDARD_SHIPPING_PAISE;
+      subtotalPaise >= storeConfig.freeShippingPaise
+        ? 0
+        : storeConfig.standardShippingPaise;
     const totalPaise = subtotalPaise + shippingPaise;
     const orderNumber = generateOrderNumber();
 

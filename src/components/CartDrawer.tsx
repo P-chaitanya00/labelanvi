@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 
 export function CartDrawer() {
@@ -14,8 +15,12 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
   } = useCart();
+  const config = useStoreConfig();
 
-  const freeShippingRemaining = Math.max(0, 99900 - subtotalPaise);
+  const freeShippingRemaining = Math.max(
+    0,
+    config.freeShippingPaise - subtotalPaise
+  );
 
   return (
     <div

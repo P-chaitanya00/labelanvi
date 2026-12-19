@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Minus, Plus, ShieldCheck, Truck } from "lucide-react"
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { useCart } from "./CartProvider";
+import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import type { StoreProduct } from "./StorefrontClient";
 
@@ -13,6 +14,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
+  const config = useStoreConfig();
 
   const isOut = product.stock <= 0;
   const savings = Math.max(0, product.mrpPaise - product.pricePaise);
@@ -161,7 +163,10 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
             <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
               <div className="flex items-center gap-2.5">
                 <Truck className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span>Complimentary shipping above ₹999</span>
+                <span>
+                  Complimentary shipping above{" "}
+                  {formatINR(config.freeShippingPaise)}
+                </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />

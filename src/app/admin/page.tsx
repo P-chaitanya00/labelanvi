@@ -10,10 +10,12 @@ import {
   Mail,
   Package,
   Plus,
+  Settings,
   ShoppingCart,
   Upload,
 } from "lucide-react";
 import { formatINR } from "@/lib/format";
+import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
 
 interface EmailLog {
@@ -55,14 +57,44 @@ ANV-202,Handwoven Khadi Table Runner,1199,1599,20,5,Home & Living,Unbleached org
 ANV-101,Kora Handloom Linen Overshirt,3199,4299,28,12,Apparel,Updated stock and seasonal price synced from myBillBook.`;
 
 export default function AdminPage() {
+  const activeConfig = useStoreConfig();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [tab, setTab] = useState<"sync" | "products" | "orders">("sync");
+  const [tab, setTab] = useState<"sync" | "products" | "orders" | "settings">(
+    "sync"
+  );
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [selectedEmail, setSelectedEmail] = useState<EmailLog | null>(null);
+
+  // Store Settings (White-label) state
+  const [settingsForm, setSettingsForm] = useState({
+    storeName: activeConfig.storeName,
+    tagline: activeConfig.tagline,
+    announcementText: activeConfig.announcementText,
+    heroTitle: activeConfig.heroTitle,
+    heroHighlight: activeConfig.heroHighlight,
+    heroSubtitle: activeConfig.heroSubtitle,
+    heroImageUrl: activeConfig.heroImageUrl,
+    heroItemCode: activeConfig.heroItemCode,
+    heroItemLabel: activeConfig.heroItemLabel,
+    navCategories: activeConfig.navCategories.join(", "),
+    sampleCodes: activeConfig.sampleCodes.join(", "),
+    primaryColor: activeConfig.primaryColor,
+    accentColor: activeConfig.accentColor,
+    bannerBgColor: activeConfig.bannerBgColor,
+    freeShippingRupees: String(Math.round(activeConfig.freeShippingPaise / 100)),
+    standardShippingRupees: String(
+      Math.round(activeConfig.standardShippingPaise / 100)
+    ),
+    ownerEmail: activeConfig.ownerEmail,
+    supportPhone: activeConfig.supportPhone,
+    gstin: activeConfig.gstin,
+  });
+  const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   // myBillBook CSV Sync state
   const [csvText, setCsvText] = useState("");
@@ -88,9 +120,10 @@ export default function AdminPage() {
   const [prodMessage, setProdMessage] = useState<string | null>(null);
 
   async function loadDashboardData() {
-    const [prodRes, ordRes] = await Promise.all([
+    const [prodRes, ordRes, setRes] = await Promise.all([
       fetch("/api/products?all=true"),
       fetch("/api/admin/orders"),
+      fetch("/api/admin/settings"),
     ]);
     if (prodRes.ok) {
       const pData = await prodRes.json();
@@ -99,6 +132,62 @@ export default function AdminPage() {
     if (ordRes.ok) {
       const oData = await ordRes.json();
       setOrders(oData.orders || []);
+    }
+    if (setRes.ok) {
+      const sData = await setRes.json();
+      if (sData.config) {
+        const c = sData.config;
+        setSettingsForm({
+          storeName: c.storeName,
+          tagline: c.tagline,
+          announcementText: c.announcementText,
+          heroTitle: c.heroTitle,
+          heroHighlight: c.heroHighlight,
+          heroSubtitle: c.heroSubtitle,
+          heroImageUrl: c.heroImageUrl,
+          heroItemCode: c.heroItemCode,
+          heroItemLabel: c.heroItemLabel,
+          navCategories: (c.navCategories || []).join(", "),
+          sampleCodes: (c.sampleCodes || []).join(", "),
+          primaryColor: c.primaryColor,
+          accentColor: c.accentColor,
+          bannerBgColor: c.bannerBgColor,
+          freeShippingRupees: String(Math.round(c.freeShippingPaise / 100)),
+          standardShippingRupees: String(
+            Math.round(c.standardShippingPaise / 100)
+          ),
+          ownerEmail: c.ownerEmail,
+          supportPhone: c.supportPhone || "",
+          gstin: c.gstin || "",
+        });
+      }
+    }
+  }
+
+  async function handleSaveSettings(e: React.FormEvent) {
+    e.preventDefault();
+    setSettingsMsg(null);
+    setSavingSettings(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...settingsForm,
+          freeShippingRupees: Number(settingsForm.freeShippingRupees),
+          standardShippingRupees: Number(settingsForm.standardShippingRupees),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSettingsMsg(
+          "Store settings saved! Refresh the storefront to see your updated branding."
+        );
+      } else {
+        setSettingsMsg(data.error || "Failed to save settings.");
+      }
+    } finally {
+      setSavingSettings(false);
     }
   }
 
@@ -289,7 +378,7 @@ export default function AdminPage() {
               href="/"
               className="font-serif text-xl font-semibold tracking-[0.2em] uppercase"
             >
-              Label Anvi
+              {activeConfig.storeName}
             </Link>
             <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
               ADMIN
@@ -352,6 +441,18 @@ export default function AdminPage() {
           >
             <ShoppingCart className="h-4 w-4" />
             <span>Orders &amp; Emails ({orders.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("settings")}
+            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+              tab === "settings"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+            }`}
+          >
+            <Settings className="h-4 w-4" />
+            <span>Store Settings</span>
           </button>
         </div>
 
@@ -715,6 +816,338 @@ export default function AdminPage() {
                 </div>
               ))
             )}
+          </section>
+        )}
+
+        {/* TAB 4: White-Label Store Settings */}
+        {tab === "settings" && (
+          <section className="mt-6">
+            <form
+              onSubmit={handleSaveSettings}
+              className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+                <div>
+                  <h2 className="font-serif text-2xl font-semibold">
+                    White-Label Store Settings
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    Customize brand identity, theme colors, hero copy,
+                    categories, and shipping rules for any vendor without
+                    editing code.
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="anvi-interactive rounded-full bg-[var(--accent-primary)] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                >
+                  {savingSettings ? "Saving..." : "Save Store Settings"}
+                </button>
+              </div>
+
+              {settingsMsg && (
+                <p className="mt-4 rounded-xl bg-[var(--bg-subtle)] px-4 py-3 text-xs font-medium text-[var(--text-primary)]">
+                  {settingsMsg}
+                </p>
+              )}
+
+              <div className="mt-6 grid grid-cols-1 gap-5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <label className="mb-1 block font-medium">Store Name</label>
+                  <input
+                    required
+                    value={settingsForm.storeName}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        storeName: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Owner Alert Email
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={settingsForm.ownerEmail}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        ownerEmail: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Support Phone / WhatsApp
+                  </label>
+                  <input
+                    value={settingsForm.supportPhone}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        supportPhone: e.target.value,
+                      })
+                    }
+                    placeholder="+91 98765 43210"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Announcement Bar Text
+                  </label>
+                  <input
+                    value={settingsForm.announcementText}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        announcementText: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    GSTIN (Optional)
+                  </label>
+                  <input
+                    value={settingsForm.gstin}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        gstin: e.target.value,
+                      })
+                    }
+                    placeholder="29ABCDE1234F1Z5"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">Hero Title</label>
+                  <input
+                    required
+                    value={settingsForm.heroTitle}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        heroTitle: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Hero Highlight (Italic)
+                  </label>
+                  <input
+                    value={settingsForm.heroHighlight}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        heroHighlight: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Featured Item Code
+                  </label>
+                  <input
+                    required
+                    value={settingsForm.heroItemCode}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        heroItemCode: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                  />
+                </div>
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <label className="mb-1 block font-medium">
+                    Hero Subtitle
+                  </label>
+                  <textarea
+                    rows={2}
+                    required
+                    value={settingsForm.heroSubtitle}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        heroSubtitle: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Navigation Categories (comma-separated)
+                  </label>
+                  <input
+                    required
+                    value={settingsForm.navCategories}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        navCategories: e.target.value,
+                      })
+                    }
+                    placeholder="Sarees, Kurta Sets, Anarkalis, Festive Wear"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Quick Lookup Sample Codes
+                  </label>
+                  <input
+                    value={settingsForm.sampleCodes}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        sampleCodes: e.target.value,
+                      })
+                    }
+                    placeholder="ANV-101, ANV-102"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Primary Brand Color
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="color"
+                      value={settingsForm.primaryColor}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          primaryColor: e.target.value,
+                        })
+                      }
+                      className="h-10 w-12 cursor-pointer rounded border border-[var(--border-strong)]"
+                    />
+                    <input
+                      value={settingsForm.primaryColor}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          primaryColor: e.target.value,
+                        })
+                      }
+                      className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Accent Highlight Color
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="color"
+                      value={settingsForm.accentColor}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          accentColor: e.target.value,
+                        })
+                      }
+                      className="h-10 w-12 cursor-pointer rounded border border-[var(--border-strong)]"
+                    />
+                    <input
+                      value={settingsForm.accentColor}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          accentColor: e.target.value,
+                        })
+                      }
+                      className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Hero Banner Background
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="color"
+                      value={settingsForm.bannerBgColor}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          bannerBgColor: e.target.value,
+                        })
+                      }
+                      className="h-10 w-12 cursor-pointer rounded border border-[var(--border-strong)]"
+                    />
+                    <input
+                      value={settingsForm.bannerBgColor}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          bannerBgColor: e.target.value,
+                        })
+                      }
+                      className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Free Shipping Above (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={settingsForm.freeShippingRupees}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        freeShippingRupees: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Standard Shipping Fee (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    required
+                    value={settingsForm.standardShippingRupees}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        standardShippingRupees: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+              </div>
+            </form>
           </section>
         )}
 

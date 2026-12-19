@@ -16,6 +16,7 @@ import {
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { useCart } from "./CartProvider";
+import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 
 export interface StoreProduct {
@@ -54,6 +55,7 @@ export function StorefrontClient({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const { addItem } = useCart();
+  const config = useStoreConfig();
 
   useEffect(() => {
     if (
@@ -292,16 +294,14 @@ export function StorefrontClient({
         <div className="mx-auto grid w-full grid-cols-1 items-center gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-10">
           <div className="lg:col-span-7">
             <h1 className="hero-reveal font-serif text-3xl leading-[1.08] font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[58px]">
-              The Heritage Saree &amp;{" "}
+              {config.heroTitle}{" "}
               <span className="italic text-[var(--accent-gold)]">
-                Festive Edit
+                {config.heroHighlight}
               </span>
             </h1>
 
             <p className="hero-reveal mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Handwoven Banarasi silks, Chanderi drapes, and festive ensembles
-              from Label Anvi — or enter any unique billbook code for instant
-              availability and verified GST dispatch.
+              {config.heroSubtitle}
             </p>
 
             {/* Unique Product Code Search */}
@@ -336,7 +336,7 @@ export function StorefrontClient({
 
             <div className="hero-reveal mt-3.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
               <span>Try code:</span>
-              {["ANV-101", "ANV-102", "ANV-104", "ANV-108"].map((code) => (
+              {config.sampleCodes.map((code) => (
                 <button
                   key={code}
                   type="button"
@@ -364,21 +364,21 @@ export function StorefrontClient({
           <div className="hero-reveal lg:col-span-5">
             <div className="mx-auto max-w-sm overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white text-[var(--text-primary)] lg:ml-auto">
               <img
-                src="/products/anv-101.jpg"
-                alt="Label Anvi Kadhwa Banarasi Silk Saree"
+                src={config.heroImageUrl}
+                alt={`${config.storeName} ${config.heroItemLabel}`}
                 className="aspect-[3/4] max-h-[360px] w-full object-cover object-top"
               />
               <div className="flex items-center justify-between border-t border-[var(--border-hairline)] px-4 py-3">
                 <div>
                   <p className="font-mono text-[11px] font-medium text-[var(--accent-gold)]">
-                    ANV-101 &middot; BANARASI SILK
+                    {config.heroItemCode} &middot; FEATURED
                   </p>
                   <p className="text-xs font-medium text-[var(--text-primary)]">
-                    Kadhwa Silk Saree — Crimson
+                    {config.heroItemLabel}
                   </p>
                 </div>
                 <Link
-                  href="/products/ANV-101"
+                  href={`/products/${encodeURIComponent(config.heroItemCode)}`}
                   className="anvi-interactive inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-gold)]"
                 >
                   <span>View</span>
@@ -646,9 +646,9 @@ export function StorefrontClient({
         <div className="flex w-full flex-col items-start justify-between gap-4 px-4 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <p>
             <span className="font-serif text-base font-semibold tracking-[0.18em] text-[var(--text-primary)] uppercase">
-              Label Anvi
+              {config.storeName}
             </span>{" "}
-            — Indian Ethnic Wear &amp; Direct Billbook Code Lookup.
+            — {config.tagline}
           </p>
           <div className="flex gap-6">
             <Link href="/checkout" className="hover:text-[var(--text-primary)]">

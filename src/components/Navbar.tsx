@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { useStoreConfig } from "./StoreConfigProvider";
 
 export function Navbar({
   onFocusSearch,
@@ -13,16 +14,18 @@ export function Navbar({
   onSelectCategory?: (category: string) => void;
 }) {
   const { totalCount, setDrawerOpen } = useCart();
+  const config = useStoreConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navCategories = ["Sarees", "Kurta Sets", "Anarkalis", "Festive Wear"];
+  const navCategories = config.navCategories;
 
   return (
     <header className="sticky top-0 z-30 bg-[var(--bg-canvas)]">
-      <div className="border-b border-[var(--accent-gold-soft)] bg-[var(--accent-primary)] px-3 py-2 text-center text-[10px] font-medium tracking-wider text-white uppercase sm:px-4 sm:text-[11px]">
-        Complimentary Pan-India Shipping Above ₹999 &middot; Instant Billbook
-        Code Lookup
-      </div>
+      {config.announcementText && (
+        <div className="border-b border-[var(--accent-gold-soft)] bg-[var(--accent-primary)] px-3 py-2 text-center text-[10px] font-medium tracking-wider text-white uppercase sm:px-4 sm:text-[11px]">
+          {config.announcementText}
+        </div>
+      )}
 
       <div className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-10">
@@ -40,7 +43,7 @@ export function Navbar({
               href="/"
               className="font-serif text-lg font-semibold tracking-[0.14em] text-[var(--text-primary)] uppercase sm:text-2xl sm:tracking-[0.18em]"
             >
-              Label Anvi
+              {config.storeName}
             </Link>
           </div>
 
@@ -123,7 +126,7 @@ export function Navbar({
           <aside className="relative z-10 flex h-full w-72 flex-col bg-[var(--bg-canvas)] p-6">
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
               <span className="font-serif text-lg font-semibold tracking-[0.16em] uppercase">
-                Label Anvi
+                {config.storeName}
               </span>
               <button
                 type="button"

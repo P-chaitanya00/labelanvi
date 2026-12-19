@@ -1,15 +1,18 @@
 import { Resend } from "resend";
 import { prisma } from "./prisma";
 import { escapeHtml, formatINR } from "./format";
+import { getStoreConfig } from "./store-config";
 import type { Order, OrderItem } from "@prisma/client";
+import type { StoreConfig } from "@/config/store";
 
 type OrderWithItems = Order & { items: OrderItem[] };
 
 function buildOrderReceiptHtml(
   order: OrderWithItems,
-  recipientRole: "CUSTOMER" | "OWNER"
+  recipientRole: "CUSTOMER" | "OWNER",
+  config: StoreConfig
 ): string {
-  const storeName = process.env.STORE_NAME || "Label Anvi";
+  const storeName = config.storeName;
   const rowsHtml = order.items
     .map(
       (item) => `
@@ -133,11 +136,12 @@ async function dispatchSingleEmail(params: {
 }
 
 export async function sendOrderConfirmationEmails(order: OrderWithItems) {
-  const storeName = process.env.STORE_NAME || "Label Anvi";
-  const ownerEmail = process.env.OWNER_EMAIL || "owner@anvi.in";
+  const config = await getStoreConfig();
+  const storeName = config.storeName;
+  const ownerEmail = config.ownerEmail;
 
-  const customerHtml = buildOrderReceiptHtml(order, "CUSTOMER");
-  const ownerHtml = buildOrderReceiptHtml(order, "OWNER");
+  const customerHtml = buildOrderReceiptHtml(order, "CUSTOMER", config);
+  const ownerHtml = buildOrderReceiptHtml(order, "OWNER", config);
 
   await Promise.all([
     dispatchSingleEmail({
