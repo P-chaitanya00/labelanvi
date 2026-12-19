@@ -63,6 +63,19 @@ export default function CheckoutPage() {
         ? crypto.randomUUID()
         : `idemp-${Date.now()}-${Math.random().toString(36).slice(2)}`
     );
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.user) {
+          setForm((prev) => ({
+            ...prev,
+            customerName: prev.customerName || d.user.name,
+            customerEmail: prev.customerEmail || d.user.email,
+            customerPhone: prev.customerPhone || d.user.phone,
+          }));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const [loading, setLoading] = useState(false);

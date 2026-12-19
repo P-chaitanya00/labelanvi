@@ -111,3 +111,26 @@ model StoreSettings {
   gstin                 String   @default("")
   updatedAt             DateTime @updatedAt
 }
+
+model CustomerUser {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String   @unique
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OtpVerification {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String
+  otpHash   String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([phone, email])
+}

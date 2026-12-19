@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShieldCheck, ShoppingBag, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
+import {
+  CustomerAuthModal,
+  type CustomerProfile,
+} from "./CustomerAuthModal";
 
 export function Navbar({
   onFocusSearch,
@@ -16,6 +20,17 @@ export function Navbar({
   const { totalCount, setDrawerOpen } = useCart();
   const config = useStoreConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [customerUser, setCustomerUser] = useState<CustomerProfile | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.user) setCustomerUser(d.user);
+      })
+      .catch(() => {});
+  }, []);
 
   const navCategories = config.navCategories;
 
@@ -97,6 +112,30 @@ export function Navbar({
                 <span className="hidden sm:inline">Search Code</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              aria-label={
+                customerUser
+                  ? `Account: ${customerUser.name}`
+                  : "Sign in or create account"
+              }
+              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:px-3.5"
+            >
+              {customerUser ? (
+                <>
+                  <UserCheck className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <span className="hidden sm:inline">
+                    {customerUser.name.split(" ")[0]}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Login</span>
+                </>
+              )}
+            </button>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -187,6 +226,13 @@ export function Navbar({
           </aside>
         </div>
       )}
+
+      <CustomerAuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        user={customerUser}
+        onAuthChange={setCustomerUser}
+      />
     </header>
   );
 }
