@@ -1,60 +1,88 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureSeeded } from "@/lib/seed";
+import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ProductUpsertSchema } from "@/lib/validation";
 import { slugify } from "@/lib/format";
 
 export async function GET(req: Request) {
-  await ensureSeeded();
-
   const { searchParams } = new URL(req.url);
   const code = searchParams.get("code")?.trim().toUpperCase();
   const q = searchParams.get("q")?.trim();
   const category = searchParams.get("category")?.trim();
-  const includeInactive = searchParams.get("all") === "true" && (await isAdminAuthenticated());
 
-  if (code) {
-    // Exact or prefix unique product code lookup
-    const exact = await prisma.product.findFirst({
-      where: {
-        itemCode: code,
-        ...(includeInactive ? {} : { isActive: true }),
-      },
-    });
-    if (exact) {
-      return NextResponse.json({ products: [exact], exactMatch: true });
+  try {
+    await ensureSeeded();
+    const includeInactive =
+      searchParams.get("all") === "true" && (await isAdminAuthenticated());
+
+    if (code) {
+      const exact = await prisma.product.findFirst({
+        where: {
+          itemCode: code,
+          ...(includeInactive ? {} : { isActive: true }),
+        },
+      });
+      if (exact) {
+        return NextResponse.json({ products: [exact], exactMatch: true });
+      }
+      const partial = await prisma.product.findMany({
+        where: {
+          itemCode: { contains: code },
+          ...(includeInactive ? {} : { isActive: true }),
+        },
+        orderBy: { itemCode: "asc" },
+        take: 24,
+      });
+      return NextResponse.json({ products: partial, exactMatch: false });
     }
-    const partial = await prisma.product.findMany({
+
+    const products = await prisma.product.findMany({
       where: {
-        itemCode: { contains: code },
         ...(includeInactive ? {} : { isActive: true }),
+        ...(category && category !== "All" ? { category } : {}),
+        ...(q
+          ? {
+              OR: [
+                { itemCode: { contains: q.toUpperCase() } },
+                { name: { contains: q } },
+                { category: { contains: q } },
+                { description: { contains: q } },
+              ],
+            }
+          : {}),
       },
       orderBy: { itemCode: "asc" },
-      take: 24,
     });
-    return NextResponse.json({ products: partial, exactMatch: false });
+
+    return NextResponse.json({ products, exactMatch: false });
+  } catch (err) {
+    console.error("Database fallback on GET /api/products:", err);
+    const fallback = INITIAL_PRODUCTS.map((p) => ({ ...p, id: p.itemCode }));
+    if (code) {
+      const exact = fallback.find((p) => p.itemCode === code);
+      if (exact) {
+        return NextResponse.json({ products: [exact], exactMatch: true });
+      }
+      return NextResponse.json({
+        products: fallback.filter((p) => p.itemCode.includes(code)),
+        exactMatch: false,
+      });
+    }
+    const filtered = fallback.filter((p) => {
+      if (category && category !== "All" && p.category !== category) return false;
+      if (q) {
+        const lq = q.toLowerCase();
+        return (
+          p.itemCode.toLowerCase().includes(lq) ||
+          p.name.toLowerCase().includes(lq) ||
+          p.category.toLowerCase().includes(lq)
+        );
+      }
+      return true;
+    });
+    return NextResponse.json({ products: filtered, exactMatch: false });
   }
-
-  const products = await prisma.product.findMany({
-    where: {
-      ...(includeInactive ? {} : { isActive: true }),
-      ...(category && category !== "All" ? { category } : {}),
-      ...(q
-        ? {
-            OR: [
-              { itemCode: { contains: q.toUpperCase() } },
-              { name: { contains: q } },
-              { category: { contains: q } },
-              { description: { contains: q } },
-            ],
-          }
-        : {}),
-    },
-    orderBy: { itemCode: "asc" },
-  });
-
-  return NextResponse.json({ products, exactMatch: false });
 }
 
 export async function POST(req: Request) {

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { ensureSeeded } from "@/lib/seed";
+import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 
 async function ProductDetailLoader({
@@ -11,16 +11,28 @@ async function ProductDetailLoader({
   params: Promise<{ code: string }>;
 }) {
   await connection();
-  await ensureSeeded();
   const { code } = await params;
   const decodedCode = decodeURIComponent(code).trim().toUpperCase();
 
-  const product = await prisma.product.findFirst({
-    where: {
-      OR: [{ itemCode: decodedCode }, { slug: code.toLowerCase() }],
-      isActive: true,
-    },
-  });
+  let product = null;
+  try {
+    await ensureSeeded();
+    product = await prisma.product.findFirst({
+      where: {
+        OR: [{ itemCode: decodedCode }, { slug: code.toLowerCase() }],
+        isActive: true,
+      },
+    });
+  } catch (err) {
+    console.error("Database fallback on ProductDetailPage:", err);
+    const fallback = INITIAL_PRODUCTS.find(
+      (p) =>
+        p.itemCode === decodedCode || p.slug === code.toLowerCase()
+    );
+    if (fallback) {
+      product = { ...fallback, id: fallback.itemCode };
+    }
+  }
 
   if (!product) {
     notFound();
@@ -38,7 +50,7 @@ export default function ProductDetailPage({
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
-          Loading product...
+          Loading piece...
         </div>
       }
     >
