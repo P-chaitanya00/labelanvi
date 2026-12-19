@@ -163,9 +163,12 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("myBillBook sync error:", err);
-    return NextResponse.json(
-      { error: "Failed to parse and sync CSV" },
-      { status: 500 }
-    );
+    const msg =
+      err instanceof Error && err.message.includes("prisma")
+        ? "Database error: ensure DATABASE_URL is set and tables are pushed (prisma db push)."
+        : err instanceof Error
+          ? err.message
+          : "Failed to parse and sync CSV";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
