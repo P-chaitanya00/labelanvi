@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import * as XLSX from "xlsx";
 import {
   ArrowLeft,
+  Download,
   FileSpreadsheet,
   Lock,
   LogOut,
@@ -225,6 +227,16 @@ export default function AdminPage() {
   async function handleCsvFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (/\.(xlsx|xls)$/i.test(file.name)) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const firstSheet = wb.SheetNames[0];
+      if (firstSheet) {
+        const csv = XLSX.utils.sheet_to_csv(wb.Sheets[firstSheet]);
+        setCsvText(csv);
+      }
+      return;
+    }
     const text = await file.text();
     setCsvText(text);
   }
@@ -484,11 +496,11 @@ export default function AdminPage() {
           <section className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
               <h2 className="font-serif text-2xl font-semibold">
-                Sync from myBillBook CSV
+                Sync from myBillBook Excel / CSV
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Export your Items list from myBillBook as CSV and upload it here.
-                Products are matched by their unique{" "}
+                Export your Items list from myBillBook as Excel (.xlsx) or CSV
+                and upload it here. Products are matched by their unique{" "}
                 <code className="font-mono text-[var(--text-primary)]">
                   Item Code
                 </code>{" "}
@@ -499,20 +511,28 @@ export default function AdminPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="anvi-interactive inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)]">
                     <Upload className="h-3.5 w-3.5" />
-                    <span>Choose CSV File</span>
+                    <span>Choose Excel / CSV File</span>
                     <input
                       type="file"
-                      accept=".csv,text/csv"
+                      accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                       onChange={handleCsvFile}
                       className="hidden"
                     />
                   </label>
+                  <a
+                    href="/mybillbook-sample.xlsx"
+                    download="mybillbook-sample.xlsx"
+                    className="anvi-interactive inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download Sample Excel (.xlsx)</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => setCsvText(SAMPLE_BILLBOOK_CSV)}
                     className="text-xs font-medium text-[var(--accent-primary)] underline underline-offset-4"
                   >
-                    Load Sample myBillBook CSV
+                    Load Sample CSV Text
                   </button>
                 </div>
 
