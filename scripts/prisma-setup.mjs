@@ -7,7 +7,9 @@ const isPostgres =
   dbUrl.startsWith("postgresql://") ||
   Boolean(process.env.VERCEL) ||
   Boolean(process.env.NETLIFY) ||
-  Boolean(process.env.CF_PAGES);
+  Boolean(process.env.CF_PAGES) ||
+  Boolean(process.env.WORKERS_CI) ||
+  fs.existsSync("/opt/buildhome");
 
 if (isPostgres) {
   const pgSchema = path.join(process.cwd(), "prisma", "schema.postgresql.prisma");

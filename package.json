@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/smart-build.mjs",
-    "build:cf": "node scripts/prisma-setup.mjs && prisma generate && node scripts/prisma-push.mjs && npx opennextjs-cloudflare build",
+    "build": "node scripts/prisma-setup.mjs && prisma generate && node scripts/prisma-push.mjs && next build",
+    "build:cf": "npx opennextjs-cloudflare build",
     "deploy:cf": "npm run build:cf && npx wrangler deploy",
     "build:serverless": "prisma generate --schema=prisma/schema.postgresql.prisma && next build",
     "start": "next start",
