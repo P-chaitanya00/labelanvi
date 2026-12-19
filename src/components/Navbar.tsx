@@ -22,20 +22,20 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-30 bg-[var(--bg-canvas)]">
       <div className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 w-full items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-10">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="anvi-interactive inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] lg:hidden"
+              className="anvi-interactive inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] lg:hidden"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-5 w-5" />
             </button>
 
             <Link
               href="/"
-              className="font-serif text-lg font-semibold tracking-[0.14em] text-[var(--text-primary)] uppercase sm:text-2xl sm:tracking-[0.18em]"
+              className="font-serif text-xl font-semibold tracking-[0.14em] text-[var(--text-primary)] uppercase sm:text-3xl sm:tracking-[0.18em]"
             >
               {config.storeName}
             </Link>
@@ -43,7 +43,7 @@ export function Navbar({
 
           <nav
             aria-label="Primary categories"
-            className="hidden items-center gap-7 text-xs font-medium tracking-wide text-[var(--text-primary)] uppercase lg:flex"
+            className="hidden items-center gap-7 text-sm font-medium tracking-wide text-[var(--text-primary)] uppercase lg:flex"
           >
             {navCategories.map((cat) =>
               onSelectCategory ? (
@@ -85,15 +85,15 @@ export function Navbar({
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             {onFocusSearch && (
               <button
                 type="button"
                 onClick={onFocusSearch}
                 aria-label="Search by code"
-                className="anvi-interactive inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:px-3.5"
+                className="anvi-interactive inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:px-4"
               >
-                <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                <Search className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Search Code</span>
               </button>
             )}
@@ -101,9 +101,9 @@ export function Navbar({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={`Open shopping bag with ${totalCount} items`}
-              className="anvi-interactive inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--bg-dark)] px-3.5 text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)] sm:gap-2 sm:px-4"
+              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--bg-dark)] px-4 text-sm font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)] sm:gap-2 sm:px-5"
             >
-              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span>Bag ({totalCount})</span>
             </button>
           </div>
