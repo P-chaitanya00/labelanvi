@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
+  serverExternalPackages: ["@prisma/client", ".prisma/client"],
   images: {
     unoptimized: true,
   },
