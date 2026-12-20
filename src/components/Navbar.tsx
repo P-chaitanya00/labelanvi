@@ -58,8 +58,8 @@ export function Navbar({
                 className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12"
               />
               <span
-                style={{ fontFamily: "var(--font-brand)" }}
-                className="text-base font-bold tracking-[0.16em] text-[var(--accent-gold-bright)] uppercase sm:text-xl sm:tracking-[0.2em]"
+                style={{ fontFamily: "system-ui, -apple-system, sans-serif" }}
+                className="text-base font-bold tracking-wider text-[var(--accent-gold-bright)] sm:text-xl"
               >
                 {config.storeName}
               </span>

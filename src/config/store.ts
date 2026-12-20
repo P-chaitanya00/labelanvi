@@ -21,7 +21,7 @@ export interface StoreConfig {
 }
 
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
-  storeName: process.env.STORE_NAME || "Label Anvi",
+  storeName: process.env.STORE_NAME || "🇱🇦🇧🇪🇱 🇦🇳🇻🇮",
   tagline: "Indian Ethnic Wear & Direct Billbook Code Lookup.",
   announcementText: "",
   heroTitle: "The Heritage Saree &",
