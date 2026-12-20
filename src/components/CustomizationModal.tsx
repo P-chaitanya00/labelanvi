@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { CheckCircle2, Scissors, Send, X } from "lucide-react";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -28,16 +28,15 @@ export function CustomizationModal({
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setError(null);
-      setSubmitted(false);
-      setRequirements("");
-      setCustomProductNote("");
-    }
-  }, [open, product?.itemCode]);
-
   if (!open) return null;
+
+  function handleClose() {
+    setError(null);
+    setSubmitted(false);
+    setRequirements("");
+    setCustomProductNote("");
+    onClose();
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -93,7 +92,7 @@ export function CustomizationModal({
       role="dialog"
       aria-modal="true"
       aria-label="Customization Request"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[var(--accent-gold)]/50 bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)] shadow-2xl"
@@ -101,7 +100,7 @@ export function CustomizationModal({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close customization box"
           className="anvi-interactive absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
@@ -137,7 +136,7 @@ export function CustomizationModal({
             </p>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="anvi-interactive mt-4 inline-flex h-9 items-center justify-center rounded-full bg-[var(--bg-dark)] px-6 text-xs font-medium text-white hover:bg-[var(--accent-primary)]"
             >
               Done

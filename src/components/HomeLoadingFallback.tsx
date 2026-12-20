@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 
 export function HomeLoadingFallback() {
-  const [showLogo, setShowLogo] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && !window.__anviSplashShown) {
-      setShowLogo(true);
-    }
-  }, []);
+  const showLogo = useSyncExternalStore(
+    emptySubscribe,
+    () => typeof window !== "undefined" && !window.__anviSplashShown,
+    () => false
+  );
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)]">

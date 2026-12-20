@@ -95,6 +95,7 @@ export default function AdminPage() {
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [offers, setOffers] = useState<AdminOffer[]>([]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [customizations, setCustomizations] = useState<AdminCustomization[]>([]);
   const [selectedEmail, setSelectedEmail] = useState<EmailLog | null>(null);
 
@@ -183,6 +184,7 @@ export default function AdminPage() {
     if (offRes.ok) {
       const ofData = await offRes.json();
       setOffers(ofData.offers || []);
+      setNowMs(Date.now());
     }
     if (custRes.ok) {
       const cData = await custRes.json();
@@ -1401,7 +1403,7 @@ export default function AdminPage() {
                 ) : (
                   offers.map((offer) => {
                     const expired =
-                      new Date(offer.expiresAt).getTime() <= Date.now();
+                      new Date(offer.expiresAt).getTime() <= nowMs;
                     return (
                       <div
                         key={offer.id}

@@ -88,46 +88,48 @@ export function StorefrontClient({
     const catParam = new URLSearchParams(window.location.search).get("category");
     if (catParam) {
       window.__anviStorefrontVisited = true;
-      setActiveCategory(catParam);
-      setTimeout(() => {
-        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-      }, 150);
-      return;
+      const id = requestAnimationFrame(() => {
+        setActiveCategory(catParam);
+        setTimeout(() => {
+          document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+        }, 150);
+      });
+      return () => cancelAnimationFrame(id);
     }
 
     if (window.__anviStorefrontVisited && !restoredRef.current) {
       restoredRef.current = true;
-      try {
-        const raw = sessionStorage.getItem(STATE_KEY);
-        if (raw) {
-          const saved = JSON.parse(raw);
-          if (typeof saved.query === "string") setQuery(saved.query);
-          if (typeof saved.activeCategory === "string") {
-            setActiveCategory(saved.activeCategory);
-          }
-          if (saved.priceFilter) setPriceFilter(saved.priceFilter);
-          if (typeof saved.inStockOnly === "boolean") {
-            setInStockOnly(saved.inStockOnly);
-          }
-          if (saved.sortBy) setSortBy(saved.sortBy);
-          if (saved.exactMatchNotice) {
-            setExactMatchNotice(saved.exactMatchNotice);
-          }
-          if (Array.isArray(saved.searchedProducts) && saved.query) {
-            setProducts(saved.searchedProducts);
-          }
-          if (typeof saved.scrollY === "number" && saved.scrollY > 0) {
-            requestAnimationFrame(() => {
+      const id = requestAnimationFrame(() => {
+        try {
+          const raw = sessionStorage.getItem(STATE_KEY);
+          if (raw) {
+            const saved = JSON.parse(raw);
+            if (typeof saved.query === "string") setQuery(saved.query);
+            if (typeof saved.activeCategory === "string") {
+              setActiveCategory(saved.activeCategory);
+            }
+            if (saved.priceFilter) setPriceFilter(saved.priceFilter);
+            if (typeof saved.inStockOnly === "boolean") {
+              setInStockOnly(saved.inStockOnly);
+            }
+            if (saved.sortBy) setSortBy(saved.sortBy);
+            if (saved.exactMatchNotice) {
+              setExactMatchNotice(saved.exactMatchNotice);
+            }
+            if (Array.isArray(saved.searchedProducts) && saved.query) {
+              setProducts(saved.searchedProducts);
+            }
+            if (typeof saved.scrollY === "number" && saved.scrollY > 0) {
               setTimeout(() => {
                 window.scrollTo({ top: saved.scrollY, behavior: "auto" });
               }, 40);
-            });
+            }
           }
+        } catch {
+          // ignore storage errors
         }
-      } catch {
-        // ignore storage errors
-      }
-      return;
+      });
+      return () => cancelAnimationFrame(id);
     }
 
     window.__anviStorefrontVisited = true;

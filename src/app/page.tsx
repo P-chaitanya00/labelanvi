@@ -16,6 +16,11 @@ async function StorefrontLoader() {
     return <StorefrontClient initialProducts={fallbackProducts} />;
   }
 
+  let loadedProducts = INITIAL_PRODUCTS.map((p) => ({
+    ...p,
+    id: p.itemCode,
+  }));
+
   try {
     let products;
     try {
@@ -40,15 +45,12 @@ async function StorefrontLoader() {
       });
     }
 
-    return <StorefrontClient initialProducts={products} />;
+    loadedProducts = products;
   } catch (err) {
     console.error("Database fallback on HomePage:", err);
-    const fallbackProducts = INITIAL_PRODUCTS.map((p) => ({
-      ...p,
-      id: p.itemCode,
-    }));
-    return <StorefrontClient initialProducts={fallbackProducts} />;
   }
+
+  return <StorefrontClient initialProducts={loadedProducts} />;
 }
 
 export default function HomePage() {

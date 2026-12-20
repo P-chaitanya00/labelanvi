@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     }
 
     let targetName = "";
-    let targetPhone = parsed.data.phone;
+    const targetPhone = parsed.data.phone;
     let targetEmail = "";
     let welcomeBackName: string | null = null;
 

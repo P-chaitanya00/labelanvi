@@ -35,17 +35,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as CartItem[];
-        if (Array.isArray(parsed)) setItems(parsed);
+    const id = requestAnimationFrame(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as CartItem[];
+          if (Array.isArray(parsed)) setItems(parsed);
+        }
+      } catch {
+        // Ignore malformed localStorage
+      } finally {
+        setHydrated(true);
       }
-    } catch {
-      // Ignore malformed localStorage
-    } finally {
-      setHydrated(true);
-    }
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   useEffect(() => {

@@ -20,8 +20,8 @@ export function SplashIntro() {
       window.__anviSplashShown ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setVisible(false);
-      return;
+      const id = requestAnimationFrame(() => setVisible(false));
+      return () => cancelAnimationFrame(id);
     }
 
     window.__anviSplashShown = true;

@@ -16,13 +16,21 @@ async function ProductDetailLoader({
 
   let product = null;
   try {
-    await ensureSeeded();
     product = await prisma.product.findFirst({
       where: {
         OR: [{ itemCode: decodedCode }, { slug: code.toLowerCase() }],
         isActive: true,
       },
     });
+    if (!product) {
+      await ensureSeeded();
+      product = await prisma.product.findFirst({
+        where: {
+          OR: [{ itemCode: decodedCode }, { slug: code.toLowerCase() }],
+          isActive: true,
+        },
+      });
+    }
   } catch (err) {
     console.error("Database fallback on ProductDetailPage:", err);
     const fallback = INITIAL_PRODUCTS.find(

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
+import { INITIAL_PRODUCTS } from "@/lib/seed";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ProductUpsertSchema } from "@/lib/validation";
 import { slugify } from "@/lib/format";
@@ -12,7 +12,6 @@ export async function GET(req: Request) {
   const category = searchParams.get("category")?.trim();
 
   try {
-    await ensureSeeded();
     const includeInactive =
       searchParams.get("all") === "true" && (await isAdminAuthenticated());
 

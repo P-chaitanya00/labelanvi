@@ -55,14 +55,13 @@ export default function CheckoutPage() {
     pincode: "",
   });
 
-  const [idempotencyKey, setIdempotencyKey] = useState("");
+  const [idempotencyKey] = useState(() =>
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `idemp-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
 
   useEffect(() => {
-    setIdempotencyKey(
-      typeof crypto !== "undefined" && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `idemp-${Date.now()}-${Math.random().toString(36).slice(2)}`
-    );
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((d) => {

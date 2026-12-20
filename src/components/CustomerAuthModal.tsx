@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, LogOut, ShieldCheck, Sparkles, User, X } from "lucide-react";
 import { useStoreConfig } from "./StoreConfigProvider";
@@ -37,14 +37,13 @@ export function CustomerAuthModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (open) {
-      setError(null);
-      setNoticeCode(null);
-    }
-  }, [open]);
-
   if (!open) return null;
+
+  function handleClose() {
+    setError(null);
+    setNoticeCode(null);
+    onClose();
+  }
 
   const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -161,7 +160,7 @@ export function CustomerAuthModal({
       role="dialog"
       aria-modal="true"
       aria-label="Customer Account"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 text-[var(--text-primary)] shadow-2xl sm:p-7"
@@ -176,7 +175,7 @@ export function CustomerAuthModal({
           </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close login modal"
             className="anvi-interactive inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
