@@ -849,7 +849,10 @@ export function StorefrontClient({
         <div className="flex w-full flex-col items-start justify-between gap-4 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div className="space-y-1">
             <p>
-              <span className="font-[family-name:var(--font-brand)] text-sm font-semibold tracking-[0.22em] text-[var(--accent-gold-bright)] uppercase sm:text-base">
+              <span
+                style={{ fontFamily: "var(--font-brand)" }}
+                className="text-base font-normal tracking-[0.22em] text-[var(--accent-gold-bright)] uppercase sm:text-lg"
+              >
                 {config.storeName}
               </span>{" "}
               — {config.tagline}

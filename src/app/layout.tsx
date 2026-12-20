@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
-  Cinzel,
   Cormorant_Garamond,
+  Italiana,
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from "next/font/google";
@@ -26,10 +26,10 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const cinzel = Cinzel({
+const italiana = Italiana({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-cinzel",
+  weight: ["400"],
+  variable: "--font-italiana",
   display: "swap",
 });
 
@@ -69,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${cormorant.variable} ${cinzel.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${cormorant.variable} ${italiana.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <Suspense

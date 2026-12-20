@@ -57,7 +57,10 @@ export function Navbar({
                 alt={`${config.storeName} Logo`}
                 className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12"
               />
-              <span className="font-[family-name:var(--font-brand)] text-base font-semibold tracking-[0.2em] text-[var(--accent-gold-bright)] uppercase sm:text-xl sm:tracking-[0.26em]">
+              <span
+                style={{ fontFamily: "var(--font-brand)" }}
+                className="text-lg font-normal tracking-[0.22em] text-[var(--accent-gold-bright)] uppercase sm:text-2xl sm:tracking-[0.28em]"
+              >
                 {config.storeName}
               </span>
             </Link>

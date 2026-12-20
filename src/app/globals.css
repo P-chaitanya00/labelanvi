@@ -32,7 +32,7 @@
   --color-hairline: var(--border-hairline);
   --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: var(--font-cormorant), Georgia, serif;
-  --font-brand: var(--font-cinzel), Georgia, serif;
+  --font-brand: var(--font-italiana), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
