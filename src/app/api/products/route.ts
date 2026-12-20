@@ -56,7 +56,16 @@ export async function GET(req: Request) {
       orderBy: { itemCode: "asc" },
     });
 
-    return NextResponse.json({ products, exactMatch: false });
+    return NextResponse.json(
+      { products, exactMatch: false },
+      includeInactive
+        ? undefined
+        : {
+            headers: {
+              "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60",
+            },
+          }
+    );
   } catch (err) {
     console.error("Database fallback on GET /api/products:", err);
     const fallback = INITIAL_PRODUCTS.map((p) => ({ ...p, id: p.itemCode }));

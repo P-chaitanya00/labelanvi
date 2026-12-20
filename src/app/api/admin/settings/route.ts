@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getStoreConfig } from "@/lib/store-config";
+import { getStoreConfig, invalidateStoreConfigCache } from "@/lib/store-config";
 
 const SettingsSchema = z.object({
   storeName: z.string().trim().min(2).max(80),
@@ -94,6 +94,7 @@ export async function PUT(req: Request) {
       },
     });
 
+    invalidateStoreConfigCache();
     const config = await getStoreConfig();
     return NextResponse.json({ config });
   } catch (err) {

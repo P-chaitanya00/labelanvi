@@ -75,11 +75,11 @@ export function StorefrontClient({
     }
     const ctx = gsap.context(() => {
       gsap.from(".hero-reveal", {
-        y: 14,
+        y: 8,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.08,
-        ease: "power3.out",
+        duration: 0.35,
+        stagger: 0.04,
+        ease: "power2.out",
       });
     }, heroRef);
     return () => ctx.revert();

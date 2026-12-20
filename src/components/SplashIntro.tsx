@@ -4,18 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 export function SplashIntro() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      sessionStorage.getItem("anvi_intro_seen") === "1"
     ) {
-      setVisible(false);
       return;
     }
+
+    sessionStorage.setItem("anvi_intro_seen", "1");
+    setVisible(true);
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -24,17 +27,16 @@ export function SplashIntro() {
 
       tl.fromTo(
         logoRef.current,
-        { opacity: 0, scale: 0.92 },
-        { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }
+        { opacity: 0, scale: 0.94 },
+        { opacity: 1, scale: 1, duration: 0.28, ease: "power3.out" }
       )
         .to(logoRef.current, {
           opacity: 1,
-          scale: 1,
-          duration: 0.55,
+          duration: 0.25,
         })
         .to(overlayRef.current, {
           opacity: 0,
-          duration: 0.4,
+          duration: 0.25,
           ease: "power2.inOut",
         });
     }, overlayRef);

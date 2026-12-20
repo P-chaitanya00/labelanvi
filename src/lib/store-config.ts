@@ -1,15 +1,33 @@
 import { prisma } from "./prisma";
 import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
 
+let cachedConfig: StoreConfig | null = null;
+let cacheExpiresAt = 0;
+const CACHE_TTL_MS = 60 * 1000; // 60 seconds per warm worker isolate
+
+export function invalidateStoreConfigCache() {
+  cachedConfig = null;
+  cacheExpiresAt = 0;
+}
+
 export async function getStoreConfig(): Promise<StoreConfig> {
   if (!process.env.DATABASE_URL) {
     return DEFAULT_STORE_CONFIG;
   }
+
+  if (cachedConfig && Date.now() < cacheExpiresAt) {
+    return cachedConfig;
+  }
+
   try {
     const row = await prisma.storeSettings.findUnique({
       where: { id: "default" },
     });
-    if (!row) return DEFAULT_STORE_CONFIG;
+    if (!row) {
+      cachedConfig = DEFAULT_STORE_CONFIG;
+      cacheExpiresAt = Date.now() + CACHE_TTL_MS;
+      return DEFAULT_STORE_CONFIG;
+    }
 
     const navCategories = row.navCategories
       .split(",")
@@ -21,7 +39,7 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean);
 
-    return {
+    const config: StoreConfig = {
       storeName: row.storeName,
       tagline: row.tagline,
       announcementText: row.announcementText,
@@ -46,6 +64,10 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       supportPhone: row.supportPhone,
       gstin: row.gstin,
     };
+
+    cachedConfig = config;
+    cacheExpiresAt = Date.now() + CACHE_TTL_MS;
+    return config;
   } catch {
     return DEFAULT_STORE_CONFIG;
   }

@@ -16,11 +16,19 @@ async function StorefrontLoader() {
   }
 
   try {
-    await ensureSeeded();
-    const products = await prisma.product.findMany({
+    let products = await prisma.product.findMany({
       where: { isActive: true, showInCatalog: true },
       orderBy: { itemCode: "asc" },
     });
+
+    if (products.length === 0) {
+      await ensureSeeded();
+      products = await prisma.product.findMany({
+        where: { isActive: true, showInCatalog: true },
+        orderBy: { itemCode: "asc" },
+      });
+    }
+
     return <StorefrontClient initialProducts={products} />;
   } catch (err) {
     console.error("Database fallback on HomePage:", err);
@@ -37,7 +45,7 @@ export default function HomePage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
-          Loading Label Anvi collection...
+          Loading collection...
         </div>
       }
     >

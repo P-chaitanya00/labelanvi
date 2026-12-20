@@ -112,19 +112,7 @@ let seeded = false;
 export async function ensureSeeded() {
   if (seeded) return;
   const count = await prisma.product.count();
-  const legacyItem = await prisma.product.findUnique({
-    where: { itemCode: "ANV-101" },
-  });
-  const item108 = await prisma.product.findUnique({
-    where: { itemCode: "ANV-108" },
-  });
-
-  if (
-    count === 0 ||
-    legacyItem?.name === "Kora Handloom Linen Overshirt" ||
-    legacyItem?.imageUrl.endsWith(".svg") ||
-    item108?.category === "Festive Wear"
-  ) {
+  if (count === 0) {
     for (const item of INITIAL_PRODUCTS) {
       await prisma.product.upsert({
         where: { itemCode: item.itemCode },
