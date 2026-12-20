@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Minus, Plus, Scissors, ShieldCheck, Truck } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
@@ -12,6 +12,7 @@ import { formatINR } from "@/lib/format";
 import type { StoreProduct } from "./StorefrontClient";
 
 export function ProductDetailClient({ product }: { product: StoreProduct }) {
+  const router = useRouter();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
@@ -50,13 +51,20 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
       />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
-        <Link
-          href="/"
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window !== "undefined" && window.history.length > 1) {
+              router.back();
+            } else {
+              router.push("/");
+            }
+          }}
           className="anvi-interactive inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Catalog</span>
-        </Link>
+        </button>
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-6">

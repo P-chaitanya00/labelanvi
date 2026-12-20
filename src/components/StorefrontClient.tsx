@@ -48,6 +48,14 @@ export interface StoreProduct {
 type PriceFilter = "ALL" | "UNDER_3000" | "3000_5000" | "ABOVE_5000";
 type SortOption = "FEATURED" | "PRICE_ASC" | "PRICE_DESC" | "DISCOUNT_DESC";
 
+declare global {
+  interface Window {
+    __anviStorefrontVisited?: boolean;
+  }
+}
+
+const STATE_KEY = "anvi_storefront_state_v1";
+
 export function StorefrontClient({
   initialProducts,
 }: {
@@ -71,6 +79,7 @@ export function StorefrontClient({
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const restoredRef = useRef(false);
   const { addItem } = useCart();
   const config = useStoreConfig();
 
@@ -78,17 +87,113 @@ export function StorefrontClient({
     if (typeof window === "undefined") return;
     const catParam = new URLSearchParams(window.location.search).get("category");
     if (catParam) {
+      window.__anviStorefrontVisited = true;
       setActiveCategory(catParam);
       setTimeout(() => {
         document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
       }, 150);
+      return;
     }
+
+    if (window.__anviStorefrontVisited && !restoredRef.current) {
+      restoredRef.current = true;
+      try {
+        const raw = sessionStorage.getItem(STATE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (typeof saved.query === "string") setQuery(saved.query);
+          if (typeof saved.activeCategory === "string") {
+            setActiveCategory(saved.activeCategory);
+          }
+          if (saved.priceFilter) setPriceFilter(saved.priceFilter);
+          if (typeof saved.inStockOnly === "boolean") {
+            setInStockOnly(saved.inStockOnly);
+          }
+          if (saved.sortBy) setSortBy(saved.sortBy);
+          if (saved.exactMatchNotice) {
+            setExactMatchNotice(saved.exactMatchNotice);
+          }
+          if (Array.isArray(saved.searchedProducts) && saved.query) {
+            setProducts(saved.searchedProducts);
+          }
+          if (typeof saved.scrollY === "number" && saved.scrollY > 0) {
+            requestAnimationFrame(() => {
+              setTimeout(() => {
+                window.scrollTo({ top: saved.scrollY, behavior: "auto" });
+              }, 40);
+            });
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+
+    window.__anviStorefrontVisited = true;
   }, []);
+
+  // Persist storefront filters, search & scroll position for Back navigation
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saveState = () => {
+      try {
+        sessionStorage.setItem(
+          STATE_KEY,
+          JSON.stringify({
+            query,
+            activeCategory,
+            priceFilter,
+            inStockOnly,
+            sortBy,
+            exactMatchNotice,
+            searchedProducts: query.trim() ? products : null,
+            scrollY: window.scrollY,
+          })
+        );
+      } catch {
+        // ignore quota errors
+      }
+    };
+
+    saveState();
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onScroll = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(saveState, 120);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (timer) clearTimeout(timer);
+    };
+  }, [query, activeCategory, priceFilter, inStockOnly, sortBy, exactMatchNotice, products]);
+
+  // Close open modals cleanly on browser Back button
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const anyModalOpen = Boolean(
+      quickViewProduct || customProduct || mobileFiltersOpen
+    );
+    if (!anyModalOpen) return;
+
+    window.history.pushState({ anviOverlay: true }, "");
+    const onPopState = () => {
+      setQuickViewProduct(null);
+      setCustomProduct(null);
+      setMobileFiltersOpen(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [quickViewProduct, customProduct, mobileFiltersOpen]);
 
   useEffect(() => {
     if (
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        restoredRef.current)
     ) {
       return;
     }

@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
+declare global {
+  interface Window {
+    __anviSplashShown?: boolean;
+  }
+}
+
 export function SplashIntro() {
   const [visible, setVisible] = useState(true);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -10,11 +16,15 @@ export function SplashIntro() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (
+      window.__anviSplashShown ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       setVisible(false);
       return;
     }
 
+    window.__anviSplashShown = true;
     if (!overlayRef.current || !logoRef.current) return;
 
     const ctx = gsap.context(() => {
