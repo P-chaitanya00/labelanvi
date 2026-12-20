@@ -12,8 +12,15 @@ const SendOtpSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
-  email: z.string().trim().email("Enter a valid email address"),
+    .regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email address")
+    .regex(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      "Enter a valid personal or business email address"
+    ),
 });
 
 export async function POST(req: Request) {

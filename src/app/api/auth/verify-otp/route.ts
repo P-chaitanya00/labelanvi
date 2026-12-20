@@ -12,8 +12,15 @@ const VerifyOtpSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, "Invalid mobile number"),
-  email: z.string().trim().email("Invalid email"),
+    .regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
+  email: z
+    .string()
+    .trim()
+    .email("Invalid email")
+    .regex(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      "Invalid email format"
+    ),
   otp: z
     .string()
     .trim()

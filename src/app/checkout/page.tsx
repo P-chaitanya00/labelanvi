@@ -461,13 +461,20 @@ export default function CheckoutPage() {
                       <input
                         required
                         type="tel"
-                        pattern="[6-9][0-9]{9}"
+                        inputMode="numeric"
+                        pattern="\d{10}"
+                        maxLength={10}
                         value={form.customerPhone}
                         onChange={(e) =>
-                          setForm({ ...form, customerPhone: e.target.value })
+                          setForm({
+                            ...form,
+                            customerPhone: e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 10),
+                          })
                         }
                         placeholder="9876543210"
-                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 font-mono text-sm"
                       />
                     </div>
 

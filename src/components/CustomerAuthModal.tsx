@@ -35,10 +35,22 @@ export function CustomerAuthModal({
 
   if (!open) return null;
 
+  const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setTestOtp(null);
+
+    if (!/^\d{10}$/.test(phone)) {
+      setError("Please enter an exact 10-digit mobile number (numbers only).");
+      return;
+    }
+    if (!EMAIL_REGEX.test(email.trim())) {
+      setError("Please enter a valid personal or business email address.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/auth/send-otp", {
@@ -197,9 +209,13 @@ export function CustomerAuthModal({
                   <input
                     required
                     type="tel"
-                    pattern="[6-9][0-9]{9}"
+                    inputMode="numeric"
+                    pattern="\d{10}"
+                    maxLength={10}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) =>
+                      setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                    }
                     placeholder="9876543210"
                     className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />

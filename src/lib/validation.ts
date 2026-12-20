@@ -8,11 +8,18 @@ export const CheckoutItemSchema = z.object({
 export const CheckoutSchema = z.object({
   idempotencyKey: z.string().min(8).max(128),
   customerName: z.string().trim().min(2, "Full name is required").max(100),
-  customerEmail: z.string().trim().email("Valid email is required"),
+  customerEmail: z
+    .string()
+    .trim()
+    .email("Valid email is required")
+    .regex(
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      "Enter a valid personal or business email address"
+    ),
   customerPhone: z
     .string()
     .trim()
-    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
+    .regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
   shippingAddress: z
     .string()
     .trim()
