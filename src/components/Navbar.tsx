@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, Search, ShieldCheck, ShoppingBag, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, Menu, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import {
@@ -88,7 +88,7 @@ export function Navbar({
               ) : (
                 <Link
                   key={cat}
-                  href="/#catalog"
+                  href={`/?category=${encodeURIComponent(cat)}#catalog`}
                   className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
@@ -153,22 +153,35 @@ export function Navbar({
             onClick={() => setMobileMenuOpen(false)}
             className="fixed inset-0 bg-black/40"
           />
-          <aside className="relative z-10 flex h-full w-72 flex-col bg-[var(--bg-canvas)] p-6">
+          <aside className="relative z-10 flex h-full w-72 flex-col bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-4">
-              <span className="font-serif text-lg font-semibold tracking-[0.16em] uppercase">
-                {config.storeName}
-              </span>
+              <div className="flex items-center gap-2">
+                <img
+                  src="/brand/label-anvi-logo-green.png"
+                  alt={`${config.storeName} Logo`}
+                  className="h-7 w-7 object-contain"
+                />
+                <span
+                  style={{ fontFamily: "var(--font-brand)" }}
+                  className="text-sm font-bold tracking-[0.14em] text-[var(--accent-primary)] uppercase"
+                >
+                  {config.storeName}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="rounded-full p-1 text-[var(--text-secondary)]"
+                className="rounded-full p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <nav className="mt-5 flex flex-col gap-1 text-sm font-medium">
+            <nav className="mt-5 flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+              <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
+                Collections
+              </p>
               {navCategories.map((cat) =>
                 onSelectCategory ? (
                   <button
@@ -177,22 +190,26 @@ export function Navbar({
                     onClick={() => {
                       onSelectCategory(cat);
                       setMobileMenuOpen(false);
-                      document
-                        .getElementById("catalog")
-                        ?.scrollIntoView({ behavior: "smooth" });
+                      setTimeout(() => {
+                        document
+                          .getElementById("catalog")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }, 80);
                     }}
-                    className="rounded-lg px-2 py-2.5 text-left hover:bg-[var(--bg-subtle)]"
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5 text-left text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
-                    {cat}
+                    <span>{cat}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                   </button>
                 ) : (
                   <Link
                     key={cat}
-                    href="/#catalog"
+                    href={`/?category=${encodeURIComponent(cat)}#catalog`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-lg px-2 py-2.5 hover:bg-[var(--bg-subtle)]"
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5 text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
-                    {cat}
+                    <span>{cat}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                   </Link>
                 )
               )}
@@ -200,21 +217,23 @@ export function Navbar({
               <Link
                 href="/track"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-2 py-2.5 hover:bg-[var(--bg-subtle)]"
+                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
-                Track Order
+                <Truck className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>Track Order</span>
               </Link>
               <Link
                 href="/checkout"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-2 py-2.5 hover:bg-[var(--bg-subtle)]"
+                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
-                Checkout
+                <ShoppingBag className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>Checkout</span>
               </Link>
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex items-center gap-2 rounded-lg px-2 py-2.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>Atelier Admin</span>

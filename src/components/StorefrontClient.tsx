@@ -68,6 +68,17 @@ export function StorefrontClient({
   const config = useStoreConfig();
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const catParam = new URLSearchParams(window.location.search).get("category");
+    if (catParam) {
+      setActiveCategory(catParam);
+      setTimeout(() => {
+        document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+      }, 150);
+    }
+  }, []);
+
+  useEffect(() => {
     if (
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -287,7 +298,12 @@ export function StorefrontClient({
       <SplashIntro />
       <OfferPopup />
       <Navbar
-        onSelectCategory={(cat) => setActiveCategory(cat)}
+        onSelectCategory={(cat) => {
+          setActiveCategory(cat);
+          setQuery("");
+          setProducts(initialProducts);
+          setExactMatchNotice(null);
+        }}
         onFocusSearch={() => {
           searchInputRef.current?.focus();
           searchInputRef.current?.scrollIntoView({
@@ -365,8 +381,8 @@ export function StorefrontClient({
               </div>
             )}
 
-            {/* Quick Collection Jumps */}
-            <div className="hero-reveal mt-6 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+            {/* Quick Collection Jumps (Desktop only; on mobile these live inside the 3-line menu) */}
+            <div className="hero-reveal mt-6 hidden lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
               {config.navCategories.map((cat) => (
                 <button
                   key={cat}
