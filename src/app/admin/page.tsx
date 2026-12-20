@@ -278,7 +278,7 @@ export default function AdminPage() {
       const url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const maxDim = 900;
+        const maxDim = 800;
         let { width, height } = img;
         if (width > maxDim || height > maxDim) {
           if (width > height) {
@@ -300,14 +300,26 @@ export default function AdminPage() {
         ctx.drawImage(img, 0, 0, width, height);
         canvas.toBlob(
           (blob) => {
-            if (blob) {
+            if (blob && blob.size <= 350 * 1024) {
               resolve(new File([blob], "product.webp", { type: "image/webp" }));
             } else {
-              resolve(file);
+              canvas.toBlob(
+                (jpgBlob) => {
+                  if (jpgBlob) {
+                    resolve(
+                      new File([jpgBlob], "product.jpg", { type: "image/jpeg" })
+                    );
+                  } else {
+                    resolve(file);
+                  }
+                },
+                "image/jpeg",
+                0.76
+              );
             }
           },
           "image/webp",
-          0.82
+          0.8
         );
       };
       img.onerror = () => {

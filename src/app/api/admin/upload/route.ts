@@ -8,7 +8,7 @@ const ALLOWED_TYPES = new Set([
   "image/svg+xml",
 ]);
 const MAX_CLOUDINARY_BYTES = 5 * 1024 * 1024; // 5MB
-const MAX_INLINE_BYTES = 500 * 1024; // 500KB fallback for zero-config serverless
+const MAX_INLINE_BYTES = 1500 * 1024; // 1.5MB safe DB inline limit
 
 export async function POST(req: Request) {
   if (!(await isAdminAuthenticated())) {
