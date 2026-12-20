@@ -113,13 +113,14 @@ export default function AdminPage() {
     category: "Sarees",
     priceRupees: "",
     mrpRupees: "",
-    gstRate: "18",
-    stock: "10",
-    imageUrl: "/products/anv-101.jpg",
+    gstRate: "5",
+    stock: "15",
+    imageUrl: "",
     description: "",
     showInCatalog: true,
   });
   const [prodMessage, setProdMessage] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   async function loadDashboardData() {
     const [prodRes, ordRes, setRes] = await Promise.all([
@@ -268,23 +269,87 @@ export default function AdminPage() {
     }
   }
 
+  async function compressImageIfNeeded(file: File): Promise<File> {
+    if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
+      return file;
+    }
+    return new Promise((resolve) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxDim = 900;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(new File([blob], "product.webp", { type: "image/webp" }));
+            } else {
+              resolve(file);
+            }
+          },
+          "image/webp",
+          0.82
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(file);
+      };
+      img.src = url;
+    });
+  }
+
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    if (res.ok && data.url) {
-      setProdForm((prev) => ({ ...prev, imageUrl: data.url }));
-      setProdMessage("Image uploaded and linked.");
-    } else {
-      setProdMessage(data.error || "Image upload failed.");
+    const rawFile = e.target.files?.[0];
+    e.target.value = "";
+    if (!rawFile) return;
+
+    setUploadingImage(true);
+    setProdMessage("Compressing and uploading photo...");
+    try {
+      const file = await compressImageIfNeeded(rawFile);
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setProdForm((prev) => ({ ...prev, imageUrl: data.url }));
+        setProdMessage("Photo uploaded and ready! Now click Save to Live Store.");
+      } else {
+        setProdMessage(data.error || "Image upload failed.");
+      }
+    } catch {
+      setProdMessage("Network error during image upload.");
+    } finally {
+      setUploadingImage(false);
     }
   }
 
   async function handleSaveProduct(e: React.FormEvent) {
     e.preventDefault();
+    if (!prodForm.imageUrl.trim()) {
+      setProdMessage("Please upload a product photo or paste an image URL.");
+      return;
+    }
     setProdMessage(null);
     const res = await fetch("/api/products", {
       method: "POST",
@@ -337,7 +402,7 @@ export default function AdminPage() {
       mrpRupees: "",
       gstRate: "5",
       stock: "15",
-      imageUrl: "/products/anv-101.jpg",
+      imageUrl: "",
       description: "",
       showInCatalog: true,
     });
@@ -787,7 +852,7 @@ export default function AdminPage() {
                 </div>
                 <div className="col-span-2">
                   <label className="mb-1 block font-medium">
-                    Product Photo (Upload or Path)
+                    Product Photo (Upload Photo or Paste URL)
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -796,10 +861,12 @@ export default function AdminPage() {
                       onChange={(e) =>
                         setProdForm({ ...prodForm, imageUrl: e.target.value })
                       }
+                      placeholder="Upload a photo or paste https://... image URL"
                       className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
                     />
-                    <label className="anvi-interactive inline-flex cursor-pointer items-center rounded-lg border border-[var(--border-strong)] px-3 hover:bg-[var(--bg-subtle)]">
+                    <label className="anvi-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-primary)] px-3 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white">
                       <Upload className="h-4 w-4" />
+                      <span>{uploadingImage ? "..." : "Upload"}</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -808,6 +875,27 @@ export default function AdminPage() {
                       />
                     </label>
                   </div>
+                  {prodForm.imageUrl && (
+                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2">
+                      <img
+                        src={prodForm.imageUrl}
+                        alt="Preview"
+                        className="h-14 w-12 rounded object-cover object-top"
+                      />
+                      <span className="flex-1 truncate font-mono text-[10px] text-[var(--text-secondary)]">
+                        Photo linked
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setProdForm((prev) => ({ ...prev, imageUrl: "" }))
+                        }
+                        className="text-[11px] font-medium text-[var(--status-danger)] underline"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-2">
                   <label className="mb-1 block font-medium">Description</label>
@@ -841,9 +929,10 @@ export default function AdminPage() {
 
               <button
                 type="submit"
-                className="anvi-interactive mt-5 h-11 w-full rounded-full bg-[var(--bg-dark)] text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
+                disabled={uploadingImage}
+                className="anvi-interactive mt-5 h-11 w-full rounded-full bg-[var(--bg-dark)] text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)] disabled:opacity-50"
               >
-                Save to Live Store
+                {uploadingImage ? "Uploading Photo..." : "Save to Live Store"}
               </button>
             </form>
 
