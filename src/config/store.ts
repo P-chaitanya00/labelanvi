@@ -24,8 +24,8 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   storeName: process.env.STORE_NAME || "🇱🇦🇧🇪🇱 🇦🇳🇻🇮",
   tagline: "Indian Ethnic Wear & Direct Billbook Code Lookup.",
   announcementText: "",
-  heroTitle: "The Heritage Saree &",
-  heroHighlight: "Festive Edit",
+  heroTitle: "Timeless Weaves,",
+  heroHighlight: "Crafted for You.",
   heroSubtitle:
     "Handwoven Banarasi silks, Chanderi drapes, and festive ensembles — or enter any unique billbook code for instant availability and verified GST dispatch.",
   heroImageUrl: "/products/anv-101.jpg",
