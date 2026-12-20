@@ -102,7 +102,7 @@ export function CustomerAuthModal({
       aria-modal="true"
       aria-label="Customer Account"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 sm:p-7">
+      <div className="relative w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)] sm:p-7">
         <button
           type="button"
           onClick={onClose}
@@ -178,7 +178,7 @@ export function CustomerAuthModal({
             {step === "DETAILS" ? (
               <form onSubmit={handleSendOtp} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="mb-1 block text-xs font-medium">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
                     Full Name
                   </label>
                   <input
@@ -187,11 +187,11 @@ export function CustomerAuthModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Aarav Sharma"
-                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm"
+                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
                     10-Digit Mobile Number
                   </label>
                   <input
@@ -201,11 +201,11 @@ export function CustomerAuthModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="9876543210"
-                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 font-mono text-sm"
+                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
                     Email Address
                   </label>
                   <input
@@ -214,7 +214,7 @@ export function CustomerAuthModal({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="aarav@example.in"
-                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm"
+                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
                 </div>
                 <button
@@ -240,7 +240,7 @@ export function CustomerAuthModal({
                 )}
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium">
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
                     6-Digit OTP
                   </label>
                   <input
@@ -252,7 +252,7 @@ export function CustomerAuthModal({
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                     placeholder="123456"
-                    className="h-12 w-full rounded-lg border border-[var(--border-strong)] bg-white px-4 text-center font-mono text-xl font-semibold tracking-[0.4em]"
+                    className="h-12 w-full rounded-lg border border-[var(--border-strong)] bg-white px-4 text-center font-mono text-xl font-semibold tracking-[0.4em] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
                 </div>
 
