@@ -3,19 +3,20 @@
 :root {
   --bg-canvas: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #FAF7F0;
-  --bg-banner: #FAF7F0;
-  --bg-dark: #181614;
-  --text-primary: #181614;
-  --text-secondary: #625D56;
+  --bg-subtle: #F6F7F5;
+  --bg-banner: #FBF9F4;
+  --bg-dark: #064424;
+  --text-primary: #0D1F15;
+  --text-secondary: #4D5E54;
   --text-on-dark: #FFFFFF;
-  --accent-primary: #B68A35;
-  --accent-primary-hover: #966F24;
-  --accent-gold: #B68A35;
-  --accent-gold-soft: #EBD9B2;
-  --border-hairline: #EAE4D8;
-  --border-strong: #D4C9B4;
-  --status-success: #2C5E3B;
+  --accent-primary: #064424;
+  --accent-primary-hover: #042F19;
+  --accent-gold: #C9982E;
+  --accent-gold-bright: #F0CA67;
+  --accent-gold-soft: #EFE0B6;
+  --border-hairline: #E2E6E3;
+  --border-strong: #C3CCC5;
+  --status-success: #064424;
   --status-danger: #9E2A2B;
 }
 

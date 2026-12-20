@@ -35,22 +35,22 @@ export function Navbar({
   const navCategories = config.navCategories;
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--bg-canvas)]">
-      <div className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto flex h-16 w-full items-center justify-between gap-2 px-3 sm:h-[72px] sm:gap-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-30 bg-[var(--bg-dark)] text-white">
+      <div className="border-b-2 border-[var(--accent-gold)]">
+        <div className="mx-auto flex h-16 w-full items-center justify-between gap-2 px-3 sm:h-[74px] sm:gap-4 sm:px-6 lg:px-10">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="anvi-interactive inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] lg:hidden"
+              className="anvi-interactive inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 text-[var(--accent-gold-bright)] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
 
             <Link
               href="/"
-              className="font-serif text-xl font-semibold tracking-[0.14em] text-[var(--text-primary)] uppercase sm:text-3xl sm:tracking-[0.18em]"
+              className="font-serif text-xl font-semibold tracking-[0.14em] text-[var(--accent-gold-bright)] uppercase sm:text-3xl sm:tracking-[0.2em]"
             >
               {config.storeName}
             </Link>
@@ -58,7 +58,7 @@ export function Navbar({
 
           <nav
             aria-label="Primary categories"
-            className="hidden items-center gap-7 text-sm font-medium tracking-wide text-[var(--text-primary)] uppercase lg:flex"
+            className="hidden items-center gap-8 text-sm font-medium tracking-wide text-white/90 uppercase lg:flex"
           >
             {navCategories.map((cat) =>
               onSelectCategory ? (
@@ -71,7 +71,7 @@ export function Navbar({
                       .getElementById("catalog")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="anvi-interactive hover:text-[var(--accent-primary)]"
+                  className="anvi-interactive hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
                 </button>
@@ -79,7 +79,7 @@ export function Navbar({
                 <Link
                   key={cat}
                   href="/#catalog"
-                  className="anvi-interactive hover:text-[var(--accent-primary)]"
+                  className="anvi-interactive hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
                 </Link>
@@ -93,9 +93,9 @@ export function Navbar({
                 type="button"
                 onClick={onFocusSearch}
                 aria-label="Search by code"
-                className="anvi-interactive inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3.5 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:px-4"
+                className="anvi-interactive inline-flex h-10 items-center gap-2 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-3.5 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:px-4"
               >
-                <Search className="h-4 w-4" aria-hidden="true" />
+                <Search className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                 <span className="hidden sm:inline">Search Code</span>
               </button>
             )}
@@ -107,18 +107,18 @@ export function Navbar({
                   ? `Account: ${customerUser.name}`
                   : "Sign in or create account"
               }
-              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-3 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:px-3.5"
+              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-3 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:px-3.5"
             >
               {customerUser ? (
                 <>
-                  <UserCheck className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                  <UserCheck className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                   <span className="hidden sm:inline">
                     {customerUser.name.split(" ")[0]}
                   </span>
                 </>
               ) : (
                 <>
-                  <User className="h-4 w-4" aria-hidden="true" />
+                  <User className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                   <span className="hidden sm:inline">Login</span>
                 </>
               )}
@@ -127,7 +127,7 @@ export function Navbar({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={`Open shopping bag with ${totalCount} items`}
-              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--bg-dark)] px-4 text-sm font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)] sm:gap-2 sm:px-5"
+              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-gold-bright)] px-4 text-sm font-semibold text-[#064424] hover:bg-white sm:gap-2 sm:px-5"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span>Bag ({totalCount})</span>

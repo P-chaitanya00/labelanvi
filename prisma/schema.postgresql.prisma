@@ -103,13 +103,13 @@ model StoreSettings {
   heroItemLabel         String   @default("Kadhwa Silk Saree — Crimson")
   navCategories         String   @default("Sarees, Dress materials, Ready to wear blouses")
   sampleCodes           String   @default("ANV-101, ANV-102, ANV-104, ANV-108")
-  primaryColor          String   @default("#B68A35")
-  accentColor           String   @default("#B68A35")
-  bannerBgColor         String   @default("#FAF7F0")
+  primaryColor          String   @default("#064424")
+  accentColor           String   @default("#C9982E")
+  bannerBgColor         String   @default("#FBF9F4")
   freeShippingPaise     Int      @default(99900)
   standardShippingPaise Int      @default(9900)
   ownerEmail            String   @default("owner@anvi.in")
-  supportPhone          String   @default("")
+  supportPhone          String   @default("9949178565")
   gstin                 String   @default("")
   updatedAt             DateTime @updatedAt
 }

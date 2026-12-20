@@ -334,7 +334,7 @@ export function StorefrontClient({
               <button
                 type="submit"
                 disabled={searching}
-                className="anvi-interactive inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-7 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                className="anvi-interactive inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-7 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
               >
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{searching ? "Searching..." : "Find Style"}</span>
@@ -843,25 +843,32 @@ export function StorefrontClient({
         </div>
       )}
 
-      <footer className="mt-12 border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] py-10">
-        <div className="flex w-full flex-col items-start justify-between gap-4 px-4 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:px-6 lg:px-10">
-          <p>
-            <span className="font-serif text-base font-semibold tracking-[0.18em] text-[var(--text-primary)] uppercase">
-              {config.storeName}
-            </span>{" "}
-            — {config.tagline}
-          </p>
-          <div className="flex flex-wrap gap-6">
-            <Link href="/track" className="hover:text-[var(--text-primary)]">
+      <footer className="mt-12 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] py-10 text-white/85">
+        <div className="flex w-full flex-col items-start justify-between gap-4 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-10">
+          <div className="space-y-1">
+            <p>
+              <span className="font-serif text-lg font-semibold tracking-[0.2em] text-[var(--accent-gold-bright)] uppercase">
+                {config.storeName}
+              </span>{" "}
+              — {config.tagline}
+            </p>
+            {config.supportPhone && (
+              <p className="font-mono text-[11px] text-[var(--accent-gold-soft)]">
+                Store Support: {config.supportPhone}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-6 text-white/90">
+            <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
               Track Order
             </Link>
-            <Link href="/policies" className="hover:text-[var(--text-primary)]">
+            <Link href="/policies" className="hover:text-[var(--accent-gold-bright)]">
               Shipping, Returns &amp; Privacy
             </Link>
-            <Link href="/checkout" className="hover:text-[var(--text-primary)]">
+            <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
               Checkout
             </Link>
-            <Link href="/admin" className="hover:text-[var(--text-primary)]">
+            <Link href="/admin" className="hover:text-[var(--accent-gold-bright)]">
               Admin &amp; myBillBook Sync
             </Link>
           </div>
