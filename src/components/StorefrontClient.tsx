@@ -845,25 +845,31 @@ export function StorefrontClient({
         </div>
       )}
 
-      <footer className="mt-12 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] py-10 text-white/85">
-        <div className="flex w-full flex-col items-start justify-between gap-4 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-10">
-          <div className="space-y-1">
-            <p>
-              <span
-                style={{ fontFamily: "var(--font-brand)" }}
-                className="whitespace-nowrap text-sm font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase sm:text-base"
-              >
-                {config.storeName}
-              </span>{" "}
-              — {config.tagline}
-            </p>
-            {config.supportPhone && (
-              <p className="font-mono text-[11px] text-[var(--accent-gold-soft)]">
-                Store Support: {config.supportPhone}
+      <footer className="mt-8 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] py-4 text-white/85">
+        <div className="flex w-full flex-col items-start justify-between gap-3 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-10">
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand/label-anvi-logo-gold.png"
+              alt={`${config.storeName} Logo`}
+              className="h-8 w-8 shrink-0 object-contain"
+            />
+            <div>
+              <p className="flex flex-wrap items-center gap-x-2">
+                <span
+                  style={{ fontFamily: "var(--font-brand)" }}
+                  className="whitespace-nowrap text-sm font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase"
+                >
+                  {config.storeName}
+                </span>
+                <span className="text-white/75">&middot; {config.tagline}</span>
               </p>
-            )}
+              <p className="mt-0.5 text-[11px] text-[var(--accent-gold-soft)]">
+                &copy; {new Date().getFullYear()} {config.storeName}. All rights reserved.
+                {config.supportPhone ? ` · Support: ${config.supportPhone}` : ""}
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-6 text-white/90">
+          <div className="flex flex-wrap gap-5 text-white/90">
             <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
               Track Order
             </Link>
