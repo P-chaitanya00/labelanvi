@@ -41,11 +41,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const cfg = await getStoreConfig();
-  return {
-    title: `${cfg.storeName} — Direct Billbook Code Lookup & Storefront`,
-    description: cfg.tagline,
-  };
+  try {
+    const cfg = await getStoreConfig();
+    return {
+      title: `${cfg.storeName} — Direct Billbook Code Lookup & Storefront`,
+      description: cfg.tagline,
+    };
+  } catch {
+    return {
+      title: `${DEFAULT_STORE_CONFIG.storeName} — Direct Billbook Code Lookup & Storefront`,
+      description: DEFAULT_STORE_CONFIG.tagline,
+    };
+  }
 }
 
 async function ConfiguredProviders({

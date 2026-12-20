@@ -22,13 +22,16 @@ function createPrismaClient(): PrismaClient {
 }
 
 export function getPrisma(): PrismaClient {
+  // Never reuse WebSocket-based PrismaNeon pools across requests in Cloudflare Workers
+  if (process.env.NODE_ENV === "production") {
+    return createPrismaClient();
+  }
   if (!globalForPrisma.prisma) {
     globalForPrisma.prisma = createPrismaClient();
   }
   return globalForPrisma.prisma;
 }
 
-// Lazy proxy so importing `prisma` never instantiates PrismaClient at module evaluation time
 export const prisma = new Proxy({} as PrismaClient, {
   get(_target, prop, receiver) {
     const client = getPrisma();

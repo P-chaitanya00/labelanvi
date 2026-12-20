@@ -16,10 +16,20 @@ async function StorefrontLoader() {
   }
 
   try {
-    let products = await prisma.product.findMany({
-      where: { isActive: true, showInCatalog: true },
-      orderBy: { itemCode: "asc" },
-    });
+    let products;
+    try {
+      products = await prisma.product.findMany({
+        where: { isActive: true, showInCatalog: true },
+        orderBy: { itemCode: "asc" },
+      });
+    } catch {
+      // Retry once if Neon compute is waking from sleep
+      await new Promise((r) => setTimeout(r, 350));
+      products = await prisma.product.findMany({
+        where: { isActive: true, showInCatalog: true },
+        orderBy: { itemCode: "asc" },
+      });
+    }
 
     if (products.length === 0) {
       await ensureSeeded();
