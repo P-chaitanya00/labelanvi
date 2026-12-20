@@ -34,6 +34,19 @@ export function Navbar({
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!mobileMenuOpen && !authModalOpen && !customModalOpen) return;
+    window.history.pushState({ anviNavOverlay: true }, "");
+    const onPop = () => {
+      setMobileMenuOpen(false);
+      setAuthModalOpen(false);
+      setCustomModalOpen(false);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [mobileMenuOpen, authModalOpen, customModalOpen]);
+
   const navCategories = config.navCategories;
 
   return (

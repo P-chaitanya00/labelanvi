@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
@@ -16,6 +17,14 @@ export function CartDrawer() {
     removeItem,
   } = useCart();
   const config = useStoreConfig();
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !isDrawerOpen) return;
+    window.history.pushState({ anviCartDrawer: true }, "");
+    const onPop = () => setDrawerOpen(false);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [isDrawerOpen, setDrawerOpen]);
 
   const freeShippingRemaining = Math.max(
     0,

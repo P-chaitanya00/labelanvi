@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft, Mail, Phone, ShieldCheck } from "lucide-react";
+import { Mail, Phone, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
+import { BackButton } from "@/components/BackButton";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 
@@ -16,13 +16,7 @@ export default function PoliciesPage() {
       <CartDrawer />
 
       <main className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
-        <Link
-          href="/"
-          className="anvi-interactive inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to {config.storeName}</span>
-        </Link>
+        <BackButton label={`Back to ${config.storeName}`} />
 
         <h1 className="mt-4 font-serif text-3xl font-semibold sm:text-4xl">
           Store Policies &amp; Support

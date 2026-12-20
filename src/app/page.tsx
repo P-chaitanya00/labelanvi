@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
 import { StorefrontClient } from "@/components/StorefrontClient";
+import { HomeLoadingFallback } from "@/components/HomeLoadingFallback";
 
 async function StorefrontLoader() {
   await connection();
@@ -52,17 +53,7 @@ async function StorefrontLoader() {
 
 export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)]">
-          <img
-            src="/brand/label-anvi-logo-green.png"
-            alt="Label Anvi"
-            className="h-auto w-24 object-contain sm:w-32"
-          />
-        </div>
-      }
-    >
+    <Suspense fallback={<HomeLoadingFallback />}>
       <StorefrontLoader />
     </Suspense>
   );

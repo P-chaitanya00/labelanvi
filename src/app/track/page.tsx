@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Package, Search, Truck } from "lucide-react";
+import { CheckCircle2, Package, Search, Truck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
+import { BackButton } from "@/components/BackButton";
 import { formatINR } from "@/lib/format";
 
 interface TrackedOrder {
@@ -65,13 +65,7 @@ export default function TrackOrderPage() {
       <CartDrawer />
 
       <main className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
-        <Link
-          href="/"
-          className="anvi-interactive inline-flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent-primary)]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Collection</span>
-        </Link>
+        <BackButton label="Back to Collection" />
 
         <h1 className="mt-4 font-serif text-3xl font-semibold text-[var(--text-primary)] sm:text-4xl">
           Track Your Order
