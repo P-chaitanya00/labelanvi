@@ -20,6 +20,7 @@ import {
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { SplashIntro } from "./SplashIntro";
+import { OfferPopup } from "./OfferPopup";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -284,6 +285,7 @@ export function StorefrontClient({
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <SplashIntro />
+      <OfferPopup />
       <Navbar
         onSelectCategory={(cat) => setActiveCategory(cat)}
         onFocusSearch={() => {
@@ -364,7 +366,7 @@ export function StorefrontClient({
             )}
 
             {/* Quick Collection Jumps */}
-            <div className="hero-reveal mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="hero-reveal mt-6 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
               {config.navCategories.map((cat) => (
                 <button
                   key={cat}
@@ -375,26 +377,26 @@ export function StorefrontClient({
                       .getElementById("catalog")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="anvi-interactive inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-white px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-primary)]"
+                  className="anvi-interactive inline-flex w-full items-center justify-between gap-2 rounded-full border border-[var(--border-strong)] bg-white px-4 py-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-primary)] sm:w-auto sm:justify-center sm:py-2"
                 >
                   <span>Explore {cat}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                 </button>
               ))}
             </div>
 
             {/* Minimal Editorial Trust Strip */}
-            <div className="hero-reveal mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-hairline)] pt-5 text-xs text-[var(--text-secondary)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+            <div className="hero-reveal mt-6 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-secondary)] sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2 sm:pt-5">
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                 <span>Direct Billbook Availability</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                 <span>GST-Inclusive Pricing</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Truck className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              <span className="inline-flex items-center gap-2">
+                <Truck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                 <span>Pan-India Insured Dispatch</span>
               </span>
             </div>

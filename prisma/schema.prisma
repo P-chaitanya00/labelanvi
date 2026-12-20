@@ -135,3 +135,17 @@ model OtpVerification {
 
   @@index([phone, email])
 }
+
+model Offer {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  bannerUrl   String
+  delaySecs   Int      @default(15)
+  expiresAt   DateTime
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive, expiresAt])
+}

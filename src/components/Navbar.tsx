@@ -38,28 +38,28 @@ export function Navbar({
     <header className="sticky top-0 z-30 bg-[var(--bg-dark)] text-white">
       <div className="border-b-2 border-[var(--accent-gold)]">
         <div className="mx-auto flex h-16 w-full items-center justify-between gap-2 px-3 sm:h-[74px] sm:gap-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="anvi-interactive inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 text-[var(--accent-gold-bright)] lg:hidden"
+              className="anvi-interactive inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 text-[var(--accent-gold-bright)] sm:h-10 sm:w-10 lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
 
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 sm:gap-3"
+              className="inline-flex min-w-0 items-center gap-1.5 sm:gap-3"
             >
               <img
                 src="/brand/label-anvi-logo-gold.png"
                 alt={`${config.storeName} Logo`}
-                className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12"
+                className="h-8 w-8 shrink-0 object-contain sm:h-12 sm:w-12"
               />
               <span
                 style={{ fontFamily: "var(--font-brand)" }}
-                className="whitespace-nowrap text-base font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase sm:text-xl sm:tracking-[0.2em]"
+                className="truncate whitespace-nowrap text-[13px] font-bold tracking-[0.1em] text-[var(--accent-gold-bright)] uppercase sm:text-xl sm:tracking-[0.2em]"
               >
                 {config.storeName}
               </span>
@@ -97,15 +97,15 @@ export function Navbar({
             )}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             {onFocusSearch && (
               <button
                 type="button"
                 onClick={onFocusSearch}
                 aria-label="Search by code"
-                className="anvi-interactive inline-flex h-10 items-center gap-2 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-3.5 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:px-4"
+                className="anvi-interactive inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:h-10 sm:w-auto sm:gap-2 sm:px-4"
               >
-                <Search className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+                <Search className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                 <span className="hidden sm:inline">Search Code</span>
               </button>
             )}
@@ -117,18 +117,18 @@ export function Navbar({
                   ? `Account: ${customerUser.name}`
                   : "Sign in or create account"
               }
-              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-3 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:px-3.5"
+              className="anvi-interactive inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:h-10 sm:w-auto sm:gap-1.5 sm:px-3.5"
             >
               {customerUser ? (
                 <>
-                  <UserCheck className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+                  <UserCheck className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                   <span className="hidden sm:inline">
                     {customerUser.name.split(" ")[0]}
                   </span>
                 </>
               ) : (
                 <>
-                  <User className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+                  <User className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                   <span className="hidden sm:inline">Login</span>
                 </>
               )}
@@ -137,9 +137,9 @@ export function Navbar({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={`Open shopping bag with ${totalCount} items`}
-              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-gold-bright)] px-4 text-sm font-semibold text-[#064424] hover:bg-white sm:gap-2 sm:px-5"
+              className="anvi-interactive inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent-gold-bright)] px-3 text-xs font-semibold text-[#064424] hover:bg-white sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
             >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
               <span>Bag ({totalCount})</span>
             </button>
           </div>

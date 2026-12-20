@@ -13,6 +13,8 @@ import {
   Plus,
   Settings,
   ShoppingCart,
+  Sparkles,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { formatINR } from "@/lib/format";
@@ -52,6 +54,17 @@ interface AdminOrder {
   emails: EmailLog[];
 }
 
+interface AdminOffer {
+  id: string;
+  title: string;
+  description: string;
+  bannerUrl: string;
+  delaySecs: number;
+  expiresAt: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
 const SAMPLE_BILLBOOK_CSV = `Item Code,Item Name,Sale Price,MRP,Current Stock,GST,Category,Description
 ANV-201,Jaipur Blue Pottery Mug,649,899,35,12,Home & Living,Hand-painted Jaipur ceramic mug glazed for daily coffee or chai.
 ANV-202,Handwoven Khadi Table Runner,1199,1599,20,5,Home & Living,Unbleached organic khadi cotton runner with natural selvedge border.
@@ -63,12 +76,27 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [tab, setTab] = useState<"sync" | "products" | "orders" | "settings">(
-    "sync"
-  );
+  const [tab, setTab] = useState<
+    "sync" | "products" | "offers" | "orders" | "settings"
+  >("sync");
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [offers, setOffers] = useState<AdminOffer[]>([]);
   const [selectedEmail, setSelectedEmail] = useState<EmailLog | null>(null);
+
+  const [offerForm, setOfferForm] = useState({
+    title: "",
+    description: "",
+    bannerUrl: "",
+    delaySecs: "15",
+    days: "1",
+    hours: "0",
+    minutes: "0",
+    seconds: "0",
+  });
+  const [offerMsg, setOfferMsg] = useState<string | null>(null);
+  const [uploadingOfferImage, setUploadingOfferImage] = useState(false);
+  const [savingOffer, setSavingOffer] = useState(false);
 
   // Store Settings (White-label) state
   const [settingsForm, setSettingsForm] = useState({
@@ -123,10 +151,11 @@ export default function AdminPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
 
   async function loadDashboardData() {
-    const [prodRes, ordRes, setRes] = await Promise.all([
+    const [prodRes, ordRes, setRes, offRes] = await Promise.all([
       fetch("/api/products?all=true"),
       fetch("/api/admin/orders"),
       fetch("/api/admin/settings"),
+      fetch("/api/admin/offers"),
     ]);
     if (prodRes.ok) {
       const pData = await prodRes.json();
@@ -135,6 +164,10 @@ export default function AdminPage() {
     if (ordRes.ok) {
       const oData = await ordRes.json();
       setOrders(oData.orders || []);
+    }
+    if (offRes.ok) {
+      const ofData = await offRes.json();
+      setOffers(ofData.offers || []);
     }
     if (setRes.ok) {
       const sData = await setRes.json();
@@ -356,6 +389,95 @@ export default function AdminPage() {
     }
   }
 
+  async function handleOfferImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const rawFile = e.target.files?.[0];
+    e.target.value = "";
+    if (!rawFile) return;
+
+    setUploadingOfferImage(true);
+    setOfferMsg("Compressing and uploading offer banner...");
+    try {
+      const file = await compressImageIfNeeded(rawFile);
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setOfferForm((prev) => ({ ...prev, bannerUrl: data.url }));
+        setOfferMsg("Offer banner uploaded! Set your time limit and click Publish Offer.");
+      } else {
+        setOfferMsg(data.error || "Banner upload failed.");
+      }
+    } catch {
+      setOfferMsg("Network error during banner upload.");
+    } finally {
+      setUploadingOfferImage(false);
+    }
+  }
+
+  async function handleSaveOffer(e: React.FormEvent) {
+    e.preventDefault();
+    setOfferMsg(null);
+    setSavingOffer(true);
+    try {
+      const res = await fetch("/api/admin/offers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: offerForm.title,
+          description: offerForm.description,
+          bannerUrl: offerForm.bannerUrl,
+          delaySecs: Number(offerForm.delaySecs) || 15,
+          days: Number(offerForm.days) || 0,
+          hours: Number(offerForm.hours) || 0,
+          minutes: Number(offerForm.minutes) || 0,
+          seconds: Number(offerForm.seconds) || 0,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.offer) {
+        setOffers((prev) => [data.offer, ...prev]);
+        setOfferForm({
+          title: "",
+          description: "",
+          bannerUrl: "",
+          delaySecs: "15",
+          days: "1",
+          hours: "0",
+          minutes: "0",
+          seconds: "0",
+        });
+        setOfferMsg("Offer published! Every visitor will see this offer once after spending 10–20 seconds on the site.");
+      } else {
+        setOfferMsg(data.error || "Failed to publish offer.");
+      }
+    } finally {
+      setSavingOffer(false);
+    }
+  }
+
+  async function handleToggleOffer(id: string, isActive: boolean) {
+    const res = await fetch("/api/admin/offers", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, isActive }),
+    });
+    if (res.ok) {
+      setOffers((prev) =>
+        prev.map((o) => (o.id === id ? { ...o, isActive } : o))
+      );
+    }
+  }
+
+  async function handleDeleteOffer(id: string) {
+    const res = await fetch(`/api/admin/offers?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setOffers((prev) => prev.filter((o) => o.id !== id));
+    }
+  }
+
   async function handleSaveProduct(e: React.FormEvent) {
     e.preventDefault();
     if (!prodForm.imageUrl.trim()) {
@@ -534,40 +656,40 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <header className="sticky top-0 z-30 border-b-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] text-white">
-        <div className="flex h-16 w-full items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-10">
-          <div className="flex items-center gap-3">
+        <div className="flex h-16 w-full items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6 lg:px-10">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 sm:gap-3"
+              className="inline-flex min-w-0 items-center gap-2 sm:gap-3"
             >
               <img
                 src="/brand/label-anvi-logo-gold.png"
                 alt={`${activeConfig.storeName} Logo`}
-                className="h-9 w-9 shrink-0 object-contain sm:h-11 sm:w-11"
+                className="h-8 w-8 shrink-0 object-contain sm:h-11 sm:w-11"
               />
               <span
                 style={{ fontFamily: "var(--font-brand)" }}
-                className="whitespace-nowrap text-base font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase sm:text-xl"
+                className="truncate whitespace-nowrap text-xs font-bold tracking-[0.12em] text-[var(--accent-gold-bright)] uppercase sm:text-xl sm:tracking-[0.18em]"
               >
                 {activeConfig.storeName}
               </span>
             </Link>
-            <span className="rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-gold-bright)]">
+            <span className="hidden rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-gold-bright)] sm:inline-flex">
               ADMIN
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/"
-              className="anvi-interactive inline-flex h-9 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 text-xs font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15"
+              className="anvi-interactive inline-flex h-8 items-center whitespace-nowrap rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-3 text-[11px] font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:h-9 sm:px-4 sm:text-xs"
             >
-              View Live Store
+              Store
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="anvi-interactive inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent-gold-bright)] px-4 text-xs font-semibold text-[#064424] hover:bg-white"
+              className="anvi-interactive inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent-gold-bright)] px-3 text-[11px] font-semibold text-[#064424] hover:bg-white sm:h-9 sm:px-4 sm:text-xs"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -601,6 +723,18 @@ export default function AdminPage() {
           >
             <Package className="h-4 w-4 shrink-0" />
             <span>Products ({products.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("offers")}
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
+              tab === "offers"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+            }`}
+          >
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span>Offers ({offers.length})</span>
           </button>
           <button
             type="button"
@@ -1015,6 +1149,296 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </section>
+        )}
+
+        {/* TAB: Offers & Popup Banners */}
+        {tab === "offers" && (
+          <section className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-5">
+              <h2 className="font-serif text-2xl font-semibold">
+                Create Offer Banner
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Upload an offer banner with a custom time limit (days, hours,
+                minutes, seconds). Every customer sees it once in the center of
+                the screen after spending 10–20 seconds on the site. Publishing
+                a new offer shows it once again to visitors.
+              </p>
+
+              {offerMsg && (
+                <p className="mt-4 rounded-lg bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--text-primary)]">
+                  {offerMsg}
+                </p>
+              )}
+
+              <form onSubmit={handleSaveOffer} className="mt-5 space-y-4 text-xs">
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Offer Title *
+                  </label>
+                  <input
+                    required
+                    value={offerForm.title}
+                    onChange={(e) =>
+                      setOfferForm({ ...offerForm, title: e.target.value })
+                    }
+                    placeholder="e.g. Festive Silk Edit — Flat 20% Off"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Offer Details / Code (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={offerForm.description}
+                    onChange={(e) =>
+                      setOfferForm({
+                        ...offerForm,
+                        description: e.target.value,
+                      })
+                    }
+                    placeholder="e.g. Use code ANVI20 or enjoy complimentary gift wrapping today."
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Offer Banner Image *
+                  </label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 py-2 text-xs font-medium hover:border-[var(--accent-primary)]">
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>
+                        {uploadingOfferImage
+                          ? "Uploading..."
+                          : "Upload Banner Image"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingOfferImage}
+                        onChange={handleOfferImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      value={offerForm.bannerUrl}
+                      onChange={(e) =>
+                        setOfferForm({
+                          ...offerForm,
+                          bannerUrl: e.target.value,
+                        })
+                      }
+                      placeholder="Or paste image URL..."
+                      className="h-9 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    />
+                  </div>
+                  {offerForm.bannerUrl && (
+                    <div className="mt-2.5 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                      <img
+                        src={offerForm.bannerUrl}
+                        alt="Offer banner preview"
+                        className="max-h-44 w-full object-cover"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block font-medium">
+                    Offer Time Limit (How long it stays live for customers) *
+                  </label>
+                  <div className="grid grid-cols-4 gap-2">
+                    <div>
+                      <span className="mb-1 block text-[10px] text-[var(--text-secondary)]">
+                        Days
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={365}
+                        value={offerForm.days}
+                        onChange={(e) =>
+                          setOfferForm({ ...offerForm, days: e.target.value })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <span className="mb-1 block text-[10px] text-[var(--text-secondary)]">
+                        Hours
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={23}
+                        value={offerForm.hours}
+                        onChange={(e) =>
+                          setOfferForm({ ...offerForm, hours: e.target.value })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <span className="mb-1 block text-[10px] text-[var(--text-secondary)]">
+                        Minutes
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={59}
+                        value={offerForm.minutes}
+                        onChange={(e) =>
+                          setOfferForm({
+                            ...offerForm,
+                            minutes: e.target.value,
+                          })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 font-mono"
+                      />
+                    </div>
+                    <div>
+                      <span className="mb-1 block text-[10px] text-[var(--text-secondary)]">
+                        Seconds
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={59}
+                        value={offerForm.seconds}
+                        onChange={(e) =>
+                          setOfferForm({
+                            ...offerForm,
+                            seconds: e.target.value,
+                          })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 font-mono"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Show After (Seconds on website, 10–20s recommended)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={offerForm.delaySecs}
+                    onChange={(e) =>
+                      setOfferForm({ ...offerForm, delaySecs: e.target.value })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingOffer || uploadingOfferImage || !offerForm.bannerUrl}
+                  className="anvi-interactive inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--bg-dark)] text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)] disabled:opacity-50"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>{savingOffer ? "Publishing..." : "Publish Offer"}</span>
+                </button>
+              </form>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
+              <h2 className="font-serif text-2xl font-semibold">
+                Active &amp; Past Offers ({offers.length})
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                The newest active, non-expired offer is shown once per visitor
+                on the storefront.
+              </p>
+
+              <div className="mt-5 space-y-4">
+                {offers.length === 0 ? (
+                  <p className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 text-center text-xs text-[var(--text-secondary)]">
+                    No offers created yet. Use the form on the left to publish
+                    your first offer banner.
+                  </p>
+                ) : (
+                  offers.map((offer) => {
+                    const expired =
+                      new Date(offer.expiresAt).getTime() <= Date.now();
+                    return (
+                      <div
+                        key={offer.id}
+                        className="flex flex-col gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 sm:flex-row sm:items-center"
+                      >
+                        <img
+                          src={offer.bannerUrl}
+                          alt={offer.title}
+                          className="h-24 w-full shrink-0 rounded-lg object-cover sm:w-36"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase ${
+                                expired
+                                  ? "bg-red-100 text-red-700"
+                                  : offer.isActive
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {expired
+                                ? "Expired"
+                                : offer.isActive
+                                  ? "Live"
+                                  : "Paused"}
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                              Delay: {offer.delaySecs}s
+                            </span>
+                          </div>
+                          <h3 className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
+                            {offer.title}
+                          </h3>
+                          {offer.description && (
+                            <p className="mt-0.5 line-clamp-2 text-xs text-[var(--text-secondary)]">
+                              {offer.description}
+                            </p>
+                          )}
+                          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                            Ends:{" "}
+                            {new Date(offer.expiresAt).toLocaleString("en-IN")}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleToggleOffer(offer.id, !offer.isActive)
+                            }
+                            className="rounded-full border border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium hover:border-[var(--accent-primary)]"
+                          >
+                            {offer.isActive ? "Pause" : "Resume"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteOffer(offer.id)}
+                            aria-label={`Delete ${offer.title}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </section>
         )}
