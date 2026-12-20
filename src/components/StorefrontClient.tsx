@@ -520,50 +520,51 @@ export function StorefrontClient({
       {/* Libas-Style Full-Screen Faceted Collection Layout */}
       <main id="catalog" className="w-full px-4 py-8 sm:px-6 lg:px-10">
         {/* Top Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] px-4 py-2 text-xs font-medium lg:hidden"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
-            </button>
-            <div>
-              <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
-                {activeCategory === "All" ? "All Ethnic Wear" : activeCategory}
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                {displayedProducts.length} style(s) available
-              </p>
-            </div>
+        <div className="flex flex-col gap-3.5 border-b border-[var(--border-hairline)] pb-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 lg:flex-col lg:items-start">
+            <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+              {activeCategory === "All" ? "All Ethnic Wear" : activeCategory}
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {displayedProducts.length} style(s) available
+            </p>
             {exactMatchNotice && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-success)]/10 px-3 py-1 text-xs font-medium text-[var(--status-success)]">
+              <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[var(--status-success)]/10 px-3 py-1 text-xs font-medium text-[var(--status-success)]">
                 <PackageCheck className="h-3.5 w-3.5" />
                 <span>{exactMatchNotice}</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <label
-              htmlFor="sort-select"
-              className="text-[var(--text-secondary)]"
+          <div className="flex items-center justify-between gap-3 lg:justify-end">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] lg:hidden"
             >
-              Sort by:
-            </label>
-            <select
-              id="sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--text-primary)]"
-            >
-              <option value="FEATURED">Featured</option>
-              <option value="PRICE_ASC">Price: Low to High</option>
-              <option value="PRICE_DESC">Price: High to Low</option>
-              <option value="DISCOUNT_DESC">Biggest Savings</option>
-            </select>
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Filters</span>
+            </button>
+
+            <div className="flex items-center gap-2 text-xs">
+              <label
+                htmlFor="sort-select"
+                className="whitespace-nowrap text-[var(--text-secondary)]"
+              >
+                Sort by:
+              </label>
+              <select
+                id="sort-select"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--text-primary)]"
+              >
+                <option value="FEATURED">Featured</option>
+                <option value="PRICE_ASC">Price: Low to High</option>
+                <option value="PRICE_DESC">Price: High to Low</option>
+                <option value="DISCOUNT_DESC">Biggest Savings</option>
+              </select>
+            </div>
           </div>
         </div>
 
