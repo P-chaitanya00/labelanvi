@@ -11,6 +11,7 @@ import {
   Mail,
   Package,
   Plus,
+  Scissors,
   Settings,
   ShoppingCart,
   Sparkles,
@@ -65,6 +66,18 @@ interface AdminOffer {
   createdAt: string;
 }
 
+interface AdminCustomization {
+  id: string;
+  customerName: string;
+  phone: string;
+  email: string;
+  itemCode: string;
+  productName: string;
+  requirements: string;
+  status: string;
+  createdAt: string;
+}
+
 const SAMPLE_BILLBOOK_CSV = `Item Code,Item Name,Sale Price,MRP,Current Stock,GST,Category,Description
 ANV-201,Jaipur Blue Pottery Mug,649,899,35,12,Home & Living,Hand-painted Jaipur ceramic mug glazed for daily coffee or chai.
 ANV-202,Handwoven Khadi Table Runner,1199,1599,20,5,Home & Living,Unbleached organic khadi cotton runner with natural selvedge border.
@@ -77,11 +90,12 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<
-    "sync" | "products" | "offers" | "orders" | "settings"
+    "sync" | "products" | "offers" | "customizations" | "orders" | "settings"
   >("sync");
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [offers, setOffers] = useState<AdminOffer[]>([]);
+  const [customizations, setCustomizations] = useState<AdminCustomization[]>([]);
   const [selectedEmail, setSelectedEmail] = useState<EmailLog | null>(null);
 
   const [offerForm, setOfferForm] = useState({
@@ -151,11 +165,12 @@ export default function AdminPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
 
   async function loadDashboardData() {
-    const [prodRes, ordRes, setRes, offRes] = await Promise.all([
+    const [prodRes, ordRes, setRes, offRes, custRes] = await Promise.all([
       fetch("/api/products?all=true"),
       fetch("/api/admin/orders"),
       fetch("/api/admin/settings"),
       fetch("/api/admin/offers"),
+      fetch("/api/customizations"),
     ]);
     if (prodRes.ok) {
       const pData = await prodRes.json();
@@ -168,6 +183,10 @@ export default function AdminPage() {
     if (offRes.ok) {
       const ofData = await offRes.json();
       setOffers(ofData.offers || []);
+    }
+    if (custRes.ok) {
+      const cData = await custRes.json();
+      setCustomizations(cData.requests || []);
     }
     if (setRes.ok) {
       const sData = await setRes.json();
@@ -735,6 +754,18 @@ export default function AdminPage() {
           >
             <Sparkles className="h-4 w-4 shrink-0" />
             <span>Offers ({offers.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("customizations")}
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
+              tab === "customizations"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+            }`}
+          >
+            <Scissors className="h-4 w-4 shrink-0" />
+            <span>Customizations ({customizations.length})</span>
           </button>
           <button
             type="button"
@@ -1440,6 +1471,80 @@ export default function AdminPage() {
                 )}
               </div>
             </div>
+          </section>
+        )}
+
+        {/* TAB: Customer Customizations */}
+        {tab === "customizations" && (
+          <section className="mt-6 space-y-4">
+            {customizations.length === 0 ? (
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
+                No customization requests submitted yet.
+              </div>
+            ) : (
+              customizations.map((req) => (
+                <div
+                  key={req.id}
+                  className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                          {req.customerName}
+                        </span>
+                        <span className="font-mono text-xs text-[var(--accent-primary)]">
+                          {req.phone}
+                        </span>
+                        {req.email && (
+                          <span className="text-xs text-[var(--text-secondary)]">
+                            &middot; {req.email}
+                          </span>
+                        )}
+                      </div>
+                      {(req.itemCode || req.productName) && (
+                        <p className="mt-1 font-mono text-xs text-[var(--accent-gold)]">
+                          Style:{" "}
+                          {[req.itemCode, req.productName]
+                            .filter(Boolean)
+                            .join(" — ")}
+                        </p>
+                      )}
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--text-primary)]">
+                        {req.requirements}
+                      </p>
+                      <p className="mt-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                        Submitted:{" "}
+                        {new Date(req.createdAt).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                    <select
+                      value={req.status}
+                      onChange={async (e) => {
+                        const next = e.target.value;
+                        const res = await fetch("/api/customizations", {
+                          method: "PATCH",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ id: req.id, status: next }),
+                        });
+                        if (res.ok) {
+                          setCustomizations((prev) =>
+                            prev.map((c) =>
+                              c.id === req.id ? { ...c, status: next } : c
+                            )
+                          );
+                        }
+                      }}
+                      className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs font-medium"
+                    >
+                      <option value="NEW">NEW</option>
+                      <option value="REVIEWED">REVIEWED</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                    </select>
+                  </div>
+                </div>
+              ))
+            )}
           </section>
         )}
 

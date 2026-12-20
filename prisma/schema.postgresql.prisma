@@ -151,3 +151,18 @@ model Offer {
 
   @@index([isActive, expiresAt])
 }
+
+model CustomizationRequest {
+  id           String   @id @default(cuid())
+  customerName String
+  phone        String
+  email        String   @default("")
+  itemCode     String   @default("")
+  productName  String   @default("")
+  requirements String
+  status       String   @default("NEW")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([createdAt])
+}

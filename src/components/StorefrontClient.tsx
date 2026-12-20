@@ -16,11 +16,16 @@ import {
   Truck,
   Sparkles,
   Eye,
+  Scissors,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { SplashIntro } from "./SplashIntro";
 import { OfferPopup } from "./OfferPopup";
+import {
+  CustomizationModal,
+  type CustomizationTargetProduct,
+} from "./CustomizationModal";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -61,6 +66,8 @@ export function StorefrontClient({
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(
     null
   );
+  const [customProduct, setCustomProduct] =
+    useState<CustomizationTargetProduct | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -297,6 +304,11 @@ export function StorefrontClient({
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <SplashIntro />
       <OfferPopup />
+      <CustomizationModal
+        open={Boolean(customProduct)}
+        onClose={() => setCustomProduct(null)}
+        product={customProduct}
+      />
       <Navbar
         onSelectCategory={(cat) => {
           setActiveCategory(cat);
@@ -729,6 +741,22 @@ export function StorefrontClient({
                             </>
                           )}
                         </button>
+
+                        {product.showInCatalog !== false && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCustomProduct({
+                                itemCode: product.itemCode,
+                                name: product.name,
+                              })
+                            }
+                            className="anvi-interactive mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--accent-gold)]/60 bg-[var(--bg-surface)] text-[11px] font-medium text-[var(--accent-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                          >
+                            <Scissors className="h-3 w-3 shrink-0" />
+                            <span>Customization</span>
+                          </button>
+                        )}
                       </div>
                     </article>
                   );

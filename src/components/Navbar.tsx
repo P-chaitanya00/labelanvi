@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Menu, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, Menu, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import {
   CustomerAuthModal,
   type CustomerProfile,
 } from "./CustomerAuthModal";
+import { CustomizationModal } from "./CustomizationModal";
 
 export function Navbar({
   onFocusSearch,
@@ -21,6 +22,7 @@ export function Navbar({
   const config = useStoreConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [customModalOpen, setCustomModalOpen] = useState(false);
   const [customerUser, setCustomerUser] = useState<CustomerProfile | null>(null);
 
   useEffect(() => {
@@ -95,6 +97,14 @@ export function Navbar({
                 </Link>
               )
             )}
+            <button
+              type="button"
+              onClick={() => setCustomModalOpen(true)}
+              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+            >
+              <Scissors className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
+              <span>Customization</span>
+            </button>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
@@ -214,6 +224,17 @@ export function Navbar({
                 )
               )}
               <div className="my-2 border-t border-[var(--border-hairline)]" />
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setCustomModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                <Scissors className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>Customization</span>
+              </button>
               <Link
                 href="/track"
                 onClick={() => setMobileMenuOpen(false)}
@@ -248,6 +269,10 @@ export function Navbar({
         onClose={() => setAuthModalOpen(false)}
         user={customerUser}
         onAuthChange={setCustomerUser}
+      />
+      <CustomizationModal
+        open={customModalOpen}
+        onClose={() => setCustomModalOpen(false)}
       />
     </header>
   );

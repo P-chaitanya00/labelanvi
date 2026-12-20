@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Minus, Plus, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, Check, Minus, Plus, Scissors, ShieldCheck, Truck } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
+import { CustomizationModal } from "./CustomizationModal";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -13,6 +14,7 @@ import type { StoreProduct } from "./StorefrontClient";
 export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [customOpen, setCustomOpen] = useState(false);
   const { addItem } = useCart();
   const config = useStoreConfig();
 
@@ -41,6 +43,11 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Navbar />
       <CartDrawer />
+      <CustomizationModal
+        open={customOpen}
+        onClose={() => setCustomOpen(false)}
+        product={{ itemCode: product.itemCode, name: product.name }}
+      />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         <Link
@@ -158,6 +165,17 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                   )}
                 </button>
               </div>
+
+              {product.showInCatalog !== false && (
+                <button
+                  type="button"
+                  onClick={() => setCustomOpen(true)}
+                  className="anvi-interactive mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)] bg-[var(--bg-surface)] px-6 text-xs font-semibold tracking-wider text-[var(--accent-primary)] uppercase hover:bg-[var(--accent-primary)] hover:text-white"
+                >
+                  <Scissors className="h-4 w-4" />
+                  <span>Request Customization for This Style</span>
+                </button>
+              )}
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
