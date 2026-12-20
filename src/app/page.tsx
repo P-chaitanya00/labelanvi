@@ -54,8 +54,12 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-secondary)]">
-          Loading collection...
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)]">
+          <img
+            src="/brand/label-anvi-logo-green.png"
+            alt="Label Anvi"
+            className="h-auto w-24 object-contain sm:w-32"
+          />
         </div>
       }
     >
