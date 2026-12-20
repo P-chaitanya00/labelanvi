@@ -856,59 +856,70 @@ export function StorefrontClient({
         </div>
       )}
 
-      <footer className="mt-8 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] py-5 text-white/85">
-        {/* Structured Trust Strip */}
-        <div className="mx-auto mb-4 grid w-full grid-cols-1 divide-y divide-white/10 border-b border-white/15 px-4 pb-4 text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-10">
-          <div className="flex items-center justify-center gap-2 py-2 sm:py-0.5">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
-            <span className="font-medium text-white/90">Direct Billbook Availability</span>
-          </div>
-          <div className="flex items-center justify-center gap-2 py-2 sm:py-0.5">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
-            <span className="font-medium text-white/90">GST-Inclusive Pricing</span>
-          </div>
-          <div className="flex items-center justify-center gap-2 py-2 sm:py-0.5">
-            <Truck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
-            <span className="font-medium text-white/90">Pan-India Insured Dispatch</span>
-          </div>
-        </div>
-
-        <div className="flex w-full flex-col items-start justify-between gap-3 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-10">
-          <div className="flex items-center gap-3">
-            <img
-              src="/brand/label-anvi-logo-gold.png"
-              alt={`${config.storeName} Logo`}
-              className="h-8 w-8 shrink-0 object-contain"
-            />
-            <div>
-              <p className="flex flex-wrap items-center gap-x-2">
-                <span
+      <footer className="mt-8 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] px-4 py-6 text-xs text-white/85 sm:px-6 lg:px-10">
+        <div className="mx-auto flex w-full flex-col gap-5">
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            {/* Brand Identity */}
+            <div className="flex items-start gap-3 sm:items-center">
+              <img
+                src="/brand/label-anvi-logo-gold.png"
+                alt={`${config.storeName} Logo`}
+                className="h-9 w-9 shrink-0 object-contain"
+              />
+              <div className="min-w-0">
+                <p
                   style={{ fontFamily: "var(--font-brand)" }}
-                  className="whitespace-nowrap text-sm font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase"
+                  className="text-sm font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase"
                 >
                   {config.storeName}
-                </span>
-                <span className="text-white/75">&middot; {config.tagline}</span>
-              </p>
-              <p className="mt-0.5 text-[11px] text-[var(--accent-gold-soft)]">
-                &copy; {new Date().getFullYear()} {config.storeName}. All rights reserved.
-                {config.supportPhone ? ` · Support: ${config.supportPhone}` : ""}
-              </p>
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-white/75">
+                  {config.tagline}
+                </p>
+              </div>
             </div>
+
+            {/* Structured Links (2-column grid on mobile, inline on desktop) */}
+            <nav
+              aria-label="Footer navigation"
+              className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-white/90 sm:flex sm:flex-wrap sm:items-center sm:gap-6"
+            >
+              <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
+                Track Order
+              </Link>
+              <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
+                Checkout
+              </Link>
+              <Link href="/policies" className="hover:text-[var(--accent-gold-bright)]">
+                Shipping &amp; Returns
+              </Link>
+              <Link href="/admin" className="hover:text-[var(--accent-gold-bright)]">
+                Admin &amp; Sync
+              </Link>
+            </nav>
           </div>
-          <div className="flex flex-wrap gap-5 text-white/90">
-            <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
-              Track Order
-            </Link>
-            <Link href="/policies" className="hover:text-[var(--accent-gold-bright)]">
-              Shipping, Returns &amp; Privacy
-            </Link>
-            <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
-              Checkout
-            </Link>
-            <Link href="/admin" className="hover:text-[var(--accent-gold-bright)]">
-              Admin &amp; myBillBook Sync
-            </Link>
+
+          {/* Integrated Trust Pillars + Copyright inside Footer */}
+          <div className="flex flex-col justify-between gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+              <span className="inline-flex items-center gap-2 text-[11px] text-white/85">
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+                <span>Direct Billbook Availability</span>
+              </span>
+              <span className="inline-flex items-center gap-2 text-[11px] text-white/85">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+                <span>GST-Inclusive Pricing</span>
+              </span>
+              <span className="inline-flex items-center gap-2 text-[11px] text-white/85">
+                <Truck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+                <span>Pan-India Insured Dispatch</span>
+              </span>
+            </div>
+
+            <p className="text-[11px] text-[var(--accent-gold-soft)]">
+              &copy; {new Date().getFullYear()} {config.storeName}. All rights reserved.
+              {config.supportPhone ? ` · Support: ${config.supportPhone}` : ""}
+            </p>
           </div>
         </div>
       </footer>
