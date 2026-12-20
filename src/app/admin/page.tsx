@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import * as XLSX from "xlsx";
 import {
   ArrowLeft,
   Download,
@@ -228,6 +227,7 @@ export default function AdminPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (/\.(xlsx|xls)$/i.test(file.name)) {
+      const XLSX = await import("xlsx");
       const buf = await file.arrayBuffer();
       const wb = XLSX.read(buf, { type: "array" });
       const firstSheet = wb.SheetNames[0];
