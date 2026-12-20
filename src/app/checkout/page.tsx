@@ -62,7 +62,7 @@ export default function CheckoutPage() {
   );
 
   useEffect(() => {
-    fetch("/api/auth/me")
+    fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d.user) {

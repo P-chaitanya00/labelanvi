@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Menu, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
-import {
-  CustomerAuthModal,
-  type CustomerProfile,
-} from "./CustomerAuthModal";
+import { CustomerAuthModal } from "./CustomerAuthModal";
 import { CustomizationModal } from "./CustomizationModal";
 
 export function Navbar({
@@ -19,20 +17,11 @@ export function Navbar({
   onSelectCategory?: (category: string) => void;
 }) {
   const { totalCount, setDrawerOpen } = useCart();
+  const { user: customerUser, setUser: setCustomerUser } = useCustomerAuth();
   const config = useStoreConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
-  const [customerUser, setCustomerUser] = useState<CustomerProfile | null>(null);
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.user) setCustomerUser(d.user);
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
