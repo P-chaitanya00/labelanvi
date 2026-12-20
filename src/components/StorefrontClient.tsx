@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
+import { SplashIntro } from "./SplashIntro";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -281,6 +282,7 @@ export function StorefrontClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <SplashIntro />
       <Navbar
         onSelectCategory={(cat) => setActiveCategory(cat)}
         onFocusSearch={() => {
