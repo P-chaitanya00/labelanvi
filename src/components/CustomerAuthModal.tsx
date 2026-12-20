@@ -164,20 +164,28 @@ export function CustomerAuthModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)] shadow-2xl sm:p-7"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 text-[var(--text-primary)] shadow-2xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close login modal"
-          className="anvi-interactive absolute top-4 right-4 rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5">
+          <span
+            style={{ fontFamily: "var(--font-brand)" }}
+            className="text-xs font-bold tracking-[0.16em] text-[var(--accent-primary)] uppercase"
+          >
+            {config.storeName} Account
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close login modal"
+            className="anvi-interactive inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
         {user ? (
-          <div>
+          <div className="mt-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--accent-primary)]">
                 <User className="h-5 w-5" />
@@ -223,15 +231,15 @@ export function CustomerAuthModal({
             </div>
           </div>
         ) : (
-          <div>
+          <div className="mt-4">
             {/* Login / Sign Up Mode Switcher */}
-            <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 pr-10">
+            <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1">
               <button
                 type="button"
                 onClick={() => switchMode("LOGIN")}
-                className={`h-9 rounded-full text-xs font-semibold transition-colors ${
+                className={`h-9 w-full rounded-full text-xs font-semibold transition-colors ${
                   mode === "LOGIN"
-                    ? "bg-[var(--bg-dark)] text-white"
+                    ? "bg-[var(--bg-dark)] text-white shadow-sm"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -240,9 +248,9 @@ export function CustomerAuthModal({
               <button
                 type="button"
                 onClick={() => switchMode("SIGNUP")}
-                className={`h-9 rounded-full text-xs font-semibold transition-colors ${
+                className={`h-9 w-full rounded-full text-xs font-semibold transition-colors ${
                   mode === "SIGNUP"
-                    ? "bg-[var(--bg-dark)] text-white"
+                    ? "bg-[var(--bg-dark)] text-white shadow-sm"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
