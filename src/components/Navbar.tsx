@@ -68,7 +68,7 @@ export function Navbar({
 
           <nav
             aria-label="Primary categories"
-            className="hidden items-center gap-8 text-sm font-medium tracking-wide text-white/90 uppercase lg:flex"
+            className="hidden items-center gap-3 text-xs font-medium tracking-wide text-white uppercase lg:flex xl:gap-4 xl:text-sm"
           >
             {navCategories.map((cat) =>
               onSelectCategory ? (
@@ -81,7 +81,7 @@ export function Navbar({
                       .getElementById("catalog")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="anvi-interactive hover:text-[var(--accent-gold-bright)]"
+                  className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
                 </button>
@@ -89,7 +89,7 @@ export function Navbar({
                 <Link
                   key={cat}
                   href="/#catalog"
-                  className="anvi-interactive hover:text-[var(--accent-gold-bright)]"
+                  className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
                 </Link>
