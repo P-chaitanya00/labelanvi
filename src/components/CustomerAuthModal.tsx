@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, LogOut, ShieldCheck, User, X } from "lucide-react";
+import { CheckCircle2, LogOut, ShieldCheck, Sparkles, User, X } from "lucide-react";
 import { useStoreConfig } from "./StoreConfigProvider";
 
 export interface CustomerProfile {
@@ -24,44 +24,87 @@ export function CustomerAuthModal({
   onAuthChange: (user: CustomerProfile | null) => void;
 }) {
   const config = useStoreConfig();
+  const [mode, setMode] = useState<"LOGIN" | "SIGNUP">("LOGIN");
   const [step, setStep] = useState<"DETAILS" | "OTP">("DETAILS");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [testOtp, setTestOtp] = useState<string | null>(null);
+  const [welcomeBackName, setWelcomeBackName] = useState<string | null>(null);
+  const [maskedEmail, setMaskedEmail] = useState<string | null>(null);
+  const [noticeCode, setNoticeCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setError(null);
+      setNoticeCode(null);
+    }
+  }, [open]);
 
   if (!open) return null;
 
   const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
+  function switchMode(nextMode: "LOGIN" | "SIGNUP") {
+    setMode(nextMode);
+    setStep("DETAILS");
+    setError(null);
+    setNoticeCode(null);
+    setOtp("");
+    setTestOtp(null);
+    setWelcomeBackName(null);
+    setMaskedEmail(null);
+  }
+
   async function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setNoticeCode(null);
     setTestOtp(null);
+    setWelcomeBackName(null);
 
     if (!/^\d{10}$/.test(phone)) {
       setError("Please enter an exact 10-digit mobile number (numbers only).");
       return;
     }
-    if (!EMAIL_REGEX.test(email.trim())) {
-      setError("Please enter a valid personal or business email address.");
-      return;
+
+    if (mode === "SIGNUP") {
+      if (name.trim().length < 2) {
+        setError("Please enter your full name.");
+        return;
+      }
+      if (!EMAIL_REGEX.test(email.trim())) {
+        setError("Please enter a valid personal or business email address.");
+        return;
+      }
     }
 
     setLoading(true);
     try {
+      const payload =
+        mode === "LOGIN"
+          ? { mode: "LOGIN", phone }
+          : { mode: "SIGNUP", name: name.trim(), phone, email: email.trim() };
+
       const res = await fetch("/api/auth/send-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, email }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Could not send OTP.");
+        setNoticeCode(data.code || null);
         return;
+      }
+      if (data.welcomeBackName) {
+        setWelcomeBackName(data.welcomeBackName);
+      }
+      if (data.maskedEmail) {
+        setMaskedEmail(data.maskedEmail);
       }
       if (data.testOtp) {
         setTestOtp(data.testOtp);
@@ -82,7 +125,11 @@ export function CustomerAuthModal({
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, email, otp }),
+        body: JSON.stringify({
+          phone,
+          email: mode === "SIGNUP" ? email.trim() : "",
+          otp,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -93,6 +140,7 @@ export function CustomerAuthModal({
       setStep("DETAILS");
       setOtp("");
       setTestOtp(null);
+      setWelcomeBackName(null);
       onClose();
     } catch {
       setError("Network error while verifying OTP.");
@@ -109,12 +157,16 @@ export function CustomerAuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Customer Account"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)] sm:p-7">
+      <div
+        className="relative w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)] shadow-2xl sm:p-7"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           onClick={onClose}
@@ -172,36 +224,96 @@ export function CustomerAuthModal({
           </div>
         ) : (
           <div>
+            {/* Login / Sign Up Mode Switcher */}
+            <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1 pr-10">
+              <button
+                type="button"
+                onClick={() => switchMode("LOGIN")}
+                className={`h-9 rounded-full text-xs font-semibold transition-colors ${
+                  mode === "LOGIN"
+                    ? "bg-[var(--bg-dark)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode("SIGNUP")}
+                className={`h-9 rounded-full text-xs font-semibold transition-colors ${
+                  mode === "SIGNUP"
+                    ? "bg-[var(--bg-dark)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+
             <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)]">
-              {step === "DETAILS" ? "Sign In or Create Account" : "Verify OTP"}
+              {step === "OTP"
+                ? "Verify OTP"
+                : mode === "LOGIN"
+                  ? "Customer Login"
+                  : "Create New Account"}
             </h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {step === "DETAILS"
-                ? `Enter your details to receive a 6-digit verification code from ${config.storeName}.`
-                : `Enter the 6-digit OTP sent to ${email}.`}
+              {step === "OTP"
+                ? `Enter the 6-digit OTP sent to ${maskedEmail || email || "your registered email"}.`
+                : mode === "LOGIN"
+                  ? "Enter your registered 10-digit mobile number to sign in."
+                  : `New to ${config.storeName}? Fill your details below (one account per mobile number).`}
             </p>
 
+            {welcomeBackName && step === "OTP" && (
+              <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                <Sparkles className="h-4 w-4 shrink-0 text-emerald-700" />
+                <span>Welcome back, {welcomeBackName}!</span>
+              </div>
+            )}
+
             {error && (
-              <p className="mt-4 rounded-xl border border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--status-danger)]">
-                {error}
-              </p>
+              <div className="mt-4 rounded-xl border border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--status-danger)]">
+                <p>{error}</p>
+                {noticeCode === "ACCOUNT_NOT_FOUND" && (
+                  <button
+                    type="button"
+                    onClick={() => switchMode("SIGNUP")}
+                    className="mt-1.5 font-semibold text-[var(--accent-primary)] underline underline-offset-4"
+                  >
+                    Create New Account &rarr;
+                  </button>
+                )}
+                {noticeCode === "ACCOUNT_EXISTS" && (
+                  <button
+                    type="button"
+                    onClick={() => switchMode("LOGIN")}
+                    className="mt-1.5 font-semibold text-[var(--accent-primary)] underline underline-offset-4"
+                  >
+                    Switch to Login &rarr;
+                  </button>
+                )}
+              </div>
             )}
 
             {step === "DETAILS" ? (
               <form onSubmit={handleSendOtp} className="mt-5 space-y-3.5">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
-                    Full Name
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Aarav Sharma"
-                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
-                  />
-                </div>
+                {mode === "SIGNUP" && (
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
+                      Full Name
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Aarav Sharma"
+                      className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                    />
+                  </div>
+                )}
+
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
                     10-Digit Mobile Number
@@ -220,25 +332,33 @@ export function CustomerAuthModal({
                     className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                   />
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
-                    Email Address
-                  </label>
-                  <input
-                    required
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="aarav@example.in"
-                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
-                  />
-                </div>
+
+                {mode === "SIGNUP" && (
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-[var(--text-primary)]">
+                      Email Address
+                    </label>
+                    <input
+                      required
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="aarav@example.in"
+                      className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                    />
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={loading}
                   className="anvi-interactive mt-2 h-11 w-full rounded-full bg-[var(--accent-primary)] text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                 >
-                  {loading ? "Sending OTP..." : "Send OTP"}
+                  {loading
+                    ? "Checking..."
+                    : mode === "LOGIN"
+                      ? "Verify & Send OTP"
+                      : "Create Account & Send OTP"}
                 </button>
               </form>
             ) : (
@@ -263,24 +383,17 @@ export function CustomerAuthModal({
                     required
                     type="text"
                     inputMode="numeric"
-                    pattern="\d{6}"
                     maxLength={6}
                     value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) =>
+                      setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
                     placeholder="123456"
-                    className="h-12 w-full rounded-lg border border-[var(--border-strong)] bg-white px-4 text-center font-mono text-xl font-semibold tracking-[0.4em] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                    className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-white px-3.5 text-center font-mono text-lg tracking-[0.35em] text-[var(--text-primary)]"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading || otp.length !== 6}
-                  className="anvi-interactive h-11 w-full rounded-full bg-[var(--accent-primary)] text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
-                >
-                  {loading ? "Verifying..." : "Verify & Create Account"}
-                </button>
-
-                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <div className="flex gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -288,17 +401,16 @@ export function CustomerAuthModal({
                       setOtp("");
                       setError(null);
                     }}
-                    className="underline underline-offset-4 hover:text-[var(--text-primary)]"
+                    className="anvi-interactive h-11 rounded-full border border-[var(--border-strong)] px-4 text-xs font-medium"
                   >
-                    Edit Details
+                    Back
                   </button>
                   <button
-                    type="button"
+                    type="submit"
                     disabled={loading}
-                    onClick={handleSendOtp}
-                    className="underline underline-offset-4 hover:text-[var(--accent-primary)]"
+                    className="anvi-interactive h-11 flex-1 rounded-full bg-[var(--accent-primary)] text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                   >
-                    Resend OTP
+                    {loading ? "Verifying..." : "Verify & Sign In"}
                   </button>
                 </div>
               </form>

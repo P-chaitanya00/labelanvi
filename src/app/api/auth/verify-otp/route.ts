@@ -16,11 +16,8 @@ const VerifyOtpSchema = z.object({
   email: z
     .string()
     .trim()
-    .email("Invalid email")
-    .regex(
-      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-      "Invalid email format"
-    ),
+    .optional()
+    .default(""),
   otp: z
     .string()
     .trim()
@@ -39,12 +36,12 @@ export async function POST(req: Request) {
     }
 
     const { phone, email, otp } = parsed.data;
-    const normalizedEmail = email.toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
 
     const record = await prisma.otpVerification.findFirst({
       where: {
         phone,
-        email: normalizedEmail,
+        ...(normalizedEmail ? { email: normalizedEmail } : {}),
         verified: false,
       },
       orderBy: { createdAt: "desc" },
