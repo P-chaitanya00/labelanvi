@@ -54,7 +54,7 @@ export function SplashIntro() {
         ref={logoRef}
         src="/brand/label-anvi-logo-green.png"
         alt="Label Anvi"
-        className="h-auto w-40 object-contain sm:w-52"
+        className="h-auto w-24 object-contain sm:w-32"
       />
     </div>
   );
