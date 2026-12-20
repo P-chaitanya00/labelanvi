@@ -400,22 +400,6 @@ export function StorefrontClient({
                 </button>
               ))}
             </div>
-
-            {/* Minimal Editorial Trust Strip */}
-            <div className="hero-reveal mt-6 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-secondary)] sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-2 sm:pt-5">
-              <span className="inline-flex items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
-                <span>Direct Billbook Availability</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
-                <span>GST-Inclusive Pricing</span>
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Truck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
-                <span>Pan-India Insured Dispatch</span>
-              </span>
-            </div>
           </div>
 
           <div className="hero-reveal lg:col-span-5">
@@ -872,7 +856,23 @@ export function StorefrontClient({
         </div>
       )}
 
-      <footer className="mt-8 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] py-4 text-white/85">
+      <footer className="mt-8 border-t-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] py-5 text-white/85">
+        {/* Structured Trust Strip */}
+        <div className="mx-auto mb-4 grid w-full grid-cols-1 divide-y divide-white/10 border-b border-white/15 px-4 pb-4 text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-10">
+          <div className="flex items-center justify-center gap-2 py-2 sm:py-0.5">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+            <span className="font-medium text-white/90">Direct Billbook Availability</span>
+          </div>
+          <div className="flex items-center justify-center gap-2 py-2 sm:py-0.5">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+            <span className="font-medium text-white/90">GST-Inclusive Pricing</span>
+          </div>
+          <div className="flex items-center justify-center gap-2 py-2 sm:py-0.5">
+            <Truck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+            <span className="font-medium text-white/90">Pan-India Insured Dispatch</span>
+          </div>
+        </div>
+
         <div className="flex w-full flex-col items-start justify-between gap-3 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
             <img
