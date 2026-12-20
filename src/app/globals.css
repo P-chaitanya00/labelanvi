@@ -39,6 +39,7 @@
 html,
 body {
   overflow-x: clip;
+  scrollbar-gutter: stable;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);

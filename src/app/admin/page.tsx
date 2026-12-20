@@ -111,7 +111,7 @@ export default function AdminPage() {
   const [prodForm, setProdForm] = useState({
     itemCode: "",
     name: "",
-    category: "Apparel",
+    category: "Sarees",
     priceRupees: "",
     mrpRupees: "",
     gstRate: "18",
@@ -422,16 +422,26 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-          <div className="flex items-center gap-4">
+      <header className="sticky top-0 z-30 border-b-2 border-[var(--accent-gold)] bg-[var(--bg-dark)] text-white">
+        <div className="flex h-16 w-full items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-10">
+          <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="font-serif text-xl font-semibold tracking-[0.2em] uppercase"
+              className="inline-flex items-center gap-2.5 sm:gap-3"
             >
-              {activeConfig.storeName}
+              <img
+                src="/brand/label-anvi-logo-gold.png"
+                alt={`${activeConfig.storeName} Logo`}
+                className="h-9 w-9 shrink-0 object-contain sm:h-11 sm:w-11"
+              />
+              <span
+                style={{ fontFamily: "var(--font-brand)" }}
+                className="whitespace-nowrap text-base font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase sm:text-xl"
+              >
+                {activeConfig.storeName}
+              </span>
             </Link>
-            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+            <span className="rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-[var(--accent-gold-bright)]">
               ADMIN
             </span>
           </div>
@@ -439,14 +449,14 @@ export default function AdminPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="anvi-interactive inline-flex h-9 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 text-xs font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15"
             >
               View Live Store
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="anvi-interactive inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="anvi-interactive inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--accent-gold-bright)] px-4 text-xs font-semibold text-[#064424] hover:bg-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign Out</span>
@@ -455,54 +465,54 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <div className="flex flex-wrap gap-2 border-b border-[var(--border-hairline)] pb-4">
+      <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-2 gap-2.5 border-b border-[var(--border-hairline)] pb-4 sm:flex sm:flex-wrap">
           <button
             type="button"
             onClick={() => setTab("sync")}
-            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
               tab === "sync"
                 ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
-                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
             }`}
           >
-            <FileSpreadsheet className="h-4 w-4" />
-            <span>myBillBook CSV Sync</span>
+            <FileSpreadsheet className="h-4 w-4 shrink-0" />
+            <span>myBillBook Sync</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("products")}
-            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
               tab === "products"
                 ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
-                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
             }`}
           >
-            <Package className="h-4 w-4" />
+            <Package className="h-4 w-4 shrink-0" />
             <span>Products ({products.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("orders")}
-            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
               tab === "orders"
                 ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
-                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
             }`}
           >
-            <ShoppingCart className="h-4 w-4" />
-            <span>Orders &amp; Emails ({orders.length})</span>
+            <ShoppingCart className="h-4 w-4 shrink-0" />
+            <span>Orders ({orders.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`anvi-interactive inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium ${
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
               tab === "settings"
                 ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
-                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
             }`}
           >
-            <Settings className="h-4 w-4" />
+            <Settings className="h-4 w-4 shrink-0" />
             <span>Store Settings</span>
           </button>
         </div>
