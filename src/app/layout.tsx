@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
-  Italiana,
   JetBrains_Mono,
+  Playfair_Display,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
@@ -26,10 +26,10 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const italiana = Italiana({
+const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-italiana",
+  weight: ["600", "700"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -69,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${cormorant.variable} ${italiana.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${cormorant.variable} ${playfair.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <Suspense

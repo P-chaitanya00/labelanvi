@@ -851,7 +851,7 @@ export function StorefrontClient({
             <p>
               <span
                 style={{ fontFamily: "var(--font-brand)" }}
-                className="text-base font-normal tracking-[0.22em] text-[var(--accent-gold-bright)] uppercase sm:text-lg"
+                className="text-sm font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase sm:text-base"
               >
                 {config.storeName}
               </span>{" "}
