@@ -90,6 +90,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json(
+      {
+        error:
+          "Database not connected. Add Neon DATABASE_URL in Cloudflare Variables & Secrets.",
+      },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = await req.json();
     const parsed = ProductUpsertSchema.safeParse(body);

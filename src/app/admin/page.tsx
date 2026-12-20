@@ -320,6 +320,22 @@ export default function AdminPage() {
     }
   }
 
+  function handleNewProduct() {
+    const nextNum = 101 + products.length;
+    setProdForm({
+      itemCode: `ANV-${nextNum}`,
+      name: "",
+      category: activeConfig.navCategories[0] || "Sarees",
+      priceRupees: "",
+      mrpRupees: "",
+      gstRate: "5",
+      stock: "15",
+      imageUrl: "/products/anv-101.jpg",
+      description: "",
+    });
+    setProdMessage("Ready to add a new product. Fill in the details and click Save.");
+  }
+
   function handleLoadProductForEdit(p: StoreProduct) {
     setProdForm({
       itemCode: p.itemCode,
@@ -609,10 +625,19 @@ export default function AdminPage() {
               onSubmit={handleSaveProduct}
               className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-5"
             >
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <Plus className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span>Add or Update Product</span>
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-base font-semibold">
+                  <Plus className="h-4 w-4 text-[var(--accent-primary)]" />
+                  <span>Add or Update Product</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleNewProduct}
+                  className="anvi-interactive rounded-full border border-[var(--accent-primary)] px-3 py-1 text-[11px] font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                >
+                  + Add New
+                </button>
+              </div>
 
               {prodMessage && (
                 <p className="mt-3 rounded-lg bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-primary)]">
@@ -635,14 +660,27 @@ export default function AdminPage() {
                 </div>
                 <div>
                   <label className="mb-1 block font-medium">Category</label>
-                  <input
+                  <select
                     required
                     value={prodForm.category}
                     onChange={(e) =>
                       setProdForm({ ...prodForm, category: e.target.value })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
-                  />
+                  >
+                    {Array.from(
+                      new Set([
+                        ...activeConfig.navCategories,
+                        prodForm.category,
+                      ])
+                    )
+                      .filter(Boolean)
+                      .map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                  </select>
                 </div>
                 <div className="col-span-2">
                   <label className="mb-1 block font-medium">Product Name</label>
@@ -750,7 +788,17 @@ export default function AdminPage() {
             </form>
 
             <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
-              <h2 className="text-base font-semibold">Live Catalog</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-semibold">Live Catalog</h2>
+                <button
+                  type="button"
+                  onClick={handleNewProduct}
+                  className="anvi-interactive inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-4 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-primary-hover)]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add New Product</span>
+                </button>
+              </div>
               <table className="mt-4 w-full text-left text-xs">
                 <thead className="border-b border-[var(--border-hairline)] text-[var(--text-secondary)]">
                   <tr>
