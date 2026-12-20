@@ -117,6 +117,7 @@ export default function AdminPage() {
     stock: "10",
     imageUrl: "/products/anv-101.jpg",
     description: "",
+    showInCatalog: true,
   });
   const [prodMessage, setProdMessage] = useState<string | null>(null);
 
@@ -298,12 +299,18 @@ export default function AdminPage() {
         stock: Number(prodForm.stock),
         imageUrl: prodForm.imageUrl,
         description: prodForm.description,
+        showInCatalog: prodForm.showInCatalog,
       }),
     });
     const data = await res.json();
     if (res.ok) {
-      setProdMessage(`Saved product ${data.product.itemCode} to live catalog.`);
-      loadDashboardData();
+      setProdMessage(`Saved product ${data.product.itemCode} to database.`);
+      setProducts((prev) => {
+        const exists = prev.some((p) => p.id === data.product.id);
+        return exists
+          ? prev.map((p) => (p.id === data.product.id ? data.product : p))
+          : [...prev, data.product];
+      });
     } else {
       setProdMessage(data.error || "Failed to save product.");
     }
@@ -332,6 +339,7 @@ export default function AdminPage() {
       stock: "15",
       imageUrl: "/products/anv-101.jpg",
       description: "",
+      showInCatalog: true,
     });
     setProdMessage("Ready to add a new product. Fill in the details and click Save.");
   }
@@ -347,15 +355,41 @@ export default function AdminPage() {
       stock: String(p.stock),
       imageUrl: p.imageUrl,
       description: p.description,
+      showInCatalog: p.showInCatalog ?? true,
     });
     setProdMessage(`Editing ${p.itemCode} — update fields and click Save.`);
   }
 
+  async function handleToggleCatalog(p: StoreProduct) {
+    const nextVal = !(p.showInCatalog ?? true);
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === p.id ? { ...item, showInCatalog: nextVal } : item
+      )
+    );
+    const res = await fetch(`/api/products/${p.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ showInCatalog: nextVal }),
+    });
+    if (!res.ok) {
+      setProducts((prev) =>
+        prev.map((item) =>
+          item.id === p.id ? { ...item, showInCatalog: !nextVal } : item
+        )
+      );
+    }
+  }
+
   async function handleDeleteProduct(id: string, itemCode: string) {
+    const previous = products;
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    setProdMessage(`Removed ${itemCode}.`);
+
     const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setProdMessage(`Removed ${itemCode} from active catalog.`);
-      loadDashboardData();
+    if (!res.ok) {
+      setProducts(previous);
+      setProdMessage(`Could not remove ${itemCode}. Please try again.`);
     }
   }
 
@@ -787,6 +821,22 @@ export default function AdminPage() {
                     className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
                   />
                 </div>
+                <div className="col-span-2">
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+                    <input
+                      type="checkbox"
+                      checked={prodForm.showInCatalog}
+                      onChange={(e) =>
+                        setProdForm({
+                          ...prodForm,
+                          showInCatalog: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[var(--accent-primary)]"
+                    />
+                    <span>Show on main website (Featured / Top Rated)</span>
+                  </label>
+                </div>
               </div>
 
               <button
@@ -816,6 +866,7 @@ export default function AdminPage() {
                     <th className="py-2 pr-3">Item</th>
                     <th className="py-2 pr-3">Price</th>
                     <th className="py-2 pr-3">Stock</th>
+                    <th className="py-2 pr-3">Visibility</th>
                     <th className="py-2 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -828,6 +879,19 @@ export default function AdminPage() {
                       <td className="py-3 pr-3 font-medium">{p.name}</td>
                       <td className="py-3 pr-3">{formatINR(p.pricePaise)}</td>
                       <td className="py-3 pr-3 font-mono">{p.stock}</td>
+                      <td className="py-3 pr-3">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCatalog(p)}
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                            p.showInCatalog !== false
+                              ? "bg-[var(--accent-primary)] text-white"
+                              : "border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                          }`}
+                        >
+                          {p.showInCatalog !== false ? "On Site" : "DB Only"}
+                        </button>
+                      </td>
                       <td className="py-3 text-right">
                         <div className="inline-flex gap-2">
                           <button

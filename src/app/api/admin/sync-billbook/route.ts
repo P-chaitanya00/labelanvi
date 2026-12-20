@@ -150,6 +150,8 @@ export async function POST(req: Request) {
             stock,
             imageUrl: csvImageUrl || "/products/anv-102.svg",
             isActive: true,
+            // Excel-synced products stay in DB for unique code search without cluttering main storefront
+            showInCatalog: false,
           },
         });
         createdCount++;

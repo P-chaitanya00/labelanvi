@@ -18,7 +18,7 @@ async function StorefrontLoader() {
   try {
     await ensureSeeded();
     const products = await prisma.product.findMany({
-      where: { isActive: true },
+      where: { isActive: true, showInCatalog: true },
       orderBy: { itemCode: "asc" },
     });
     return <StorefrontClient initialProducts={products} />;

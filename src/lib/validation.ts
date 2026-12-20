@@ -43,6 +43,7 @@ export const ProductUpsertSchema = z.object({
   stock: z.number().int().min(0).max(100000),
   imageUrl: z.string().trim().min(1),
   isActive: z.boolean().optional().default(true),
+  showInCatalog: z.boolean().optional().default(true),
 });
 
 export const OrderStatusSchema = z.object({

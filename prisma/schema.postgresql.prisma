@@ -20,9 +20,10 @@ model Product {
   pricePaise  Int
   gstRate     Int         @default(18)
   stock       Int         @default(0)
-  imageUrl    String
-  isActive    Boolean     @default(true)
-  createdAt   DateTime    @default(now())
+  imageUrl      String
+  isActive      Boolean     @default(true)
+  showInCatalog Boolean     @default(true)
+  createdAt     DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   orderItems  OrderItem[]
 

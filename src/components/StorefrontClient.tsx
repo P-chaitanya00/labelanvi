@@ -36,6 +36,7 @@ export interface StoreProduct {
   gstRate: number;
   stock: number;
   imageUrl: string;
+  showInCatalog?: boolean;
 }
 
 type PriceFilter = "ALL" | "UNDER_3000" | "3000_5000" | "ABOVE_5000";
@@ -327,7 +328,14 @@ export function StorefrontClient({
                   ref={searchInputRef}
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuery(val);
+                    if (!val.trim()) {
+                      setProducts(initialProducts);
+                      setExactMatchNotice(null);
+                    }
+                  }}
                   placeholder="Enter unique code (e.g. ANV-101) or saree style..."
                   aria-label="Search by unique product code or style"
                   className="h-12 w-full rounded-full border border-[var(--border-strong)] bg-white pr-4 pl-11 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"

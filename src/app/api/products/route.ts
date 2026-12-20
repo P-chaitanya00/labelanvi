@@ -40,6 +40,7 @@ export async function GET(req: Request) {
     const products = await prisma.product.findMany({
       where: {
         ...(includeInactive ? {} : { isActive: true }),
+        ...(!includeInactive && !q ? { showInCatalog: true } : {}),
         ...(category && category !== "All" ? { category } : {}),
         ...(q
           ? {
@@ -127,6 +128,7 @@ export async function POST(req: Request) {
         stock: d.stock,
         imageUrl: d.imageUrl,
         isActive: d.isActive,
+        showInCatalog: d.showInCatalog,
       },
       create: {
         itemCode: d.itemCode,
@@ -140,6 +142,7 @@ export async function POST(req: Request) {
         stock: d.stock,
         imageUrl: d.imageUrl,
         isActive: d.isActive,
+        showInCatalog: d.showInCatalog,
       },
     });
 

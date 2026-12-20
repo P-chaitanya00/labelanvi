@@ -5,6 +5,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 
 const PatchSchema = z.object({
   isActive: z.boolean().optional(),
+  showInCatalog: z.boolean().optional(),
   stock: z.number().int().min(0).max(100000).optional(),
   priceRupees: z.number().positive().optional(),
 });
@@ -29,6 +30,9 @@ export async function PATCH(
     where: { id },
     data: {
       ...(typeof d.isActive === "boolean" ? { isActive: d.isActive } : {}),
+      ...(typeof d.showInCatalog === "boolean"
+        ? { showInCatalog: d.showInCatalog }
+        : {}),
       ...(typeof d.stock === "number" ? { stock: d.stock } : {}),
       ...(typeof d.priceRupees === "number"
         ? { pricePaise: Math.round(d.priceRupees * 100) }
