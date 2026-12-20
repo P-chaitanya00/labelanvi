@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Scissors, Send, X } from "lucide-react";
+import { CheckCircle2, Ruler, Scissors, Send, X } from "lucide-react";
+import { SizeChartModal } from "./SizeChartModal";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -27,6 +28,7 @@ export function CustomizationModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
 
   if (!open) return null;
 
@@ -213,9 +215,19 @@ export function CustomizationModal({
             )}
 
             <div>
-              <label className="mb-1 block font-medium text-[var(--text-primary)]">
-                Customization Requirements *
-              </label>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <label className="font-medium text-[var(--text-primary)]">
+                  Customization Requirements *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setSizeChartOpen(true)}
+                  className="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
+                >
+                  <Ruler className="h-3.5 w-3.5" />
+                  <span>View Blouse Size Chart</span>
+                </button>
+              </div>
               <textarea
                 rows={3}
                 required
@@ -237,6 +249,10 @@ export function CustomizationModal({
           </form>
         )}
       </div>
+      <SizeChartModal
+        open={sizeChartOpen}
+        onClose={() => setSizeChartOpen(false)}
+      />
     </div>
   );
 }

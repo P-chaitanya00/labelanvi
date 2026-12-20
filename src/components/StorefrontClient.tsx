@@ -26,6 +26,7 @@ import {
   CustomizationModal,
   type CustomizationTargetProduct,
 } from "./CustomizationModal";
+import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -76,6 +77,7 @@ export function StorefrontClient({
   );
   const [customProduct, setCustomProduct] =
     useState<CustomizationTargetProduct | null>(null);
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -415,6 +417,10 @@ export function StorefrontClient({
         open={Boolean(customProduct)}
         onClose={() => setCustomProduct(null)}
         product={customProduct}
+      />
+      <SizeChartModal
+        open={sizeChartOpen}
+        onClose={() => setSizeChartOpen(false)}
       />
       <Navbar
         onSelectCategory={(cat) => {
@@ -1028,6 +1034,13 @@ export function StorefrontClient({
               <Link href="/policies" className="hover:text-[var(--accent-gold-bright)]">
                 Shipping &amp; Returns
               </Link>
+              <button
+                type="button"
+                onClick={() => setSizeChartOpen(true)}
+                className="text-left hover:text-[var(--accent-gold-bright)]"
+              >
+                Blouse Size Chart
+              </button>
               <Link href="/admin" className="hover:text-[var(--accent-gold-bright)]">
                 Admin &amp; Sync
               </Link>

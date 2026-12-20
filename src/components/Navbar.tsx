@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Menu, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { CustomerAuthModal } from "./CustomerAuthModal";
 import { CustomizationModal } from "./CustomizationModal";
+import { SizeChartModal } from "./SizeChartModal";
 
 export function Navbar({
   onFocusSearch,
@@ -22,6 +23,7 @@ export function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -237,6 +239,17 @@ export function Navbar({
                 <Scissors className="h-4 w-4 text-[var(--accent-gold)]" />
                 <span>Customization</span>
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setSizeChartOpen(true);
+                }}
+                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                <Ruler className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>Blouse Size Chart</span>
+              </button>
               <Link
                 href="/track"
                 onClick={() => setMobileMenuOpen(false)}
@@ -275,6 +288,10 @@ export function Navbar({
       <CustomizationModal
         open={customModalOpen}
         onClose={() => setCustomModalOpen(false)}
+      />
+      <SizeChartModal
+        open={sizeChartOpen}
+        onClose={() => setSizeChartOpen(false)}
       />
     </header>
   );

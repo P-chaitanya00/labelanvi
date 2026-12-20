@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Minus, Plus, Scissors, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, Check, Minus, Plus, Ruler, Scissors, ShieldCheck, Truck } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { CustomizationModal } from "./CustomizationModal";
+import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -16,6 +17,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const { addItem } = useCart();
   const config = useStoreConfig();
 
@@ -48,6 +50,10 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
         open={customOpen}
         onClose={() => setCustomOpen(false)}
         product={{ itemCode: product.itemCode, name: product.name }}
+      />
+      <SizeChartModal
+        open={sizeChartOpen}
+        onClose={() => setSizeChartOpen(false)}
       />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
@@ -115,19 +121,29 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                 {product.description}
               </p>
 
-              <div className="mt-6 border-t border-b border-[var(--border-hairline)] py-4 text-xs">
-                <span className="font-medium text-[var(--text-primary)]">
-                  Availability:{" "}
-                </span>
-                {isOut ? (
-                  <span className="font-medium text-[var(--status-danger)]">
-                    Out of stock
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-b border-[var(--border-hairline)] py-4 text-xs">
+                <div>
+                  <span className="font-medium text-[var(--text-primary)]">
+                    Availability:{" "}
                   </span>
-                ) : (
-                  <span className="font-medium text-[var(--status-success)]">
-                    {product.stock} unit(s) ready to ship
-                  </span>
-                )}
+                  {isOut ? (
+                    <span className="font-medium text-[var(--status-danger)]">
+                      Out of stock
+                    </span>
+                  ) : (
+                    <span className="font-medium text-[var(--status-success)]">
+                      {product.stock} unit(s) ready to ship
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSizeChartOpen(true)}
+                  className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
+                >
+                  <Ruler className="h-3.5 w-3.5" />
+                  <span>Blouse Size Chart</span>
+                </button>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-4">
