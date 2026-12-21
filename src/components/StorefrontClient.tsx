@@ -944,15 +944,7 @@ export function StorefrontClient({
 
                         <div className="mt-1 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                           <span className="text-sm font-semibold text-[var(--text-primary)]">
-                            {formatINR(
-                              product.pricePaise +
-                                (product.category === "Dress materials" &&
-                                product.pantAvailable &&
-                                (product.pantPricePaise ?? 0) > 0 &&
-                                pantSelectedMap[product.id]
-                                  ? product.pantPricePaise || 0
-                                  : 0)
-                            )}
+                            {formatINR(product.pricePaise)}
                           </span>
                           {product.mrpPaise > product.pricePaise && (
                             <span className="text-xs text-[var(--text-secondary)] line-through">
@@ -967,47 +959,22 @@ export function StorefrontClient({
                         </div>
 
                         {product.category === "Dress materials" && (
-                          <div className="mt-1.5 space-y-1.5">
-                            <div className="flex flex-wrap gap-1 text-[10px]">
-                              <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                                Set:{" "}
-                                <strong className="font-medium text-[var(--text-primary)]">
-                                  {product.pieceType || "NA"}
-                                </strong>
-                              </span>
-                              {(!product.pantAvailable ||
-                                !(product.pantPricePaise && product.pantPricePaise > 0)) && (
-                                <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                                  Pant:{" "}
-                                  <strong className="font-medium text-[var(--text-primary)]">
-                                    NA
-                                  </strong>
-                                </span>
-                              )}
-                            </div>
-
-                            {product.pantAvailable &&
-                              (product.pantPricePaise ?? 0) > 0 && (
-                                <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
-                                  <input
-                                    type="checkbox"
-                                    checked={Boolean(pantSelectedMap[product.id])}
-                                    onChange={(e) => {
-                                      const checked = e.target.checked;
-                                      setPantSelectedMap((prev) => ({
-                                        ...prev,
-                                        [product.id]: checked,
-                                      }));
-                                      toggleItemPant(product.id, checked);
-                                    }}
-                                    className="h-3.5 w-3.5 shrink-0 accent-[var(--accent-primary)]"
-                                  />
-                                  <span className="truncate font-medium">
-                                    Add Pant (+
-                                    {formatINR(product.pantPricePaise || 0)})
-                                  </span>
-                                </label>
-                              )}
+                          <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
+                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                              Set:{" "}
+                              <strong className="font-medium text-[var(--text-primary)]">
+                                {product.pieceType || "NA"}
+                              </strong>
+                            </span>
+                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                              Pant:{" "}
+                              <strong className="font-medium text-[var(--text-primary)]">
+                                {product.pantAvailable &&
+                                (product.pantPricePaise ?? 0) > 0
+                                  ? `+${formatINR(product.pantPricePaise || 0)}`
+                                  : "NA"}
+                              </strong>
+                            </span>
                           </div>
                         )}
 
