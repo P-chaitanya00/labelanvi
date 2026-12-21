@@ -19,7 +19,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [customOpen, setCustomOpen] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [includePant, setIncludePant] = useState(false);
-  const { addItem } = useCart();
+  const { addItem, toggleItemPant } = useCart();
   const config = useStoreConfig();
 
   const isOut = product.stock <= 0;
@@ -45,6 +45,8 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
         stock: product.stock,
         imageUrl: product.imageUrl,
         includePant: pantExtraPaise > 0,
+        basePricePaise: product.pricePaise,
+        pantPricePaise: product.pantPricePaise || 0,
       },
       qty
     );
@@ -66,7 +68,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
         onClose={() => setSizeChartOpen(false)}
       />
 
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+      <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 lg:py-7">
         <button
           type="button"
           onClick={() => {
@@ -82,18 +84,18 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
           <span>Back to Catalog</span>
         </button>
 
-        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+        <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="mx-auto w-full max-w-xs sm:max-w-sm lg:col-span-5 lg:max-w-none">
             <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <img
                 src={product.imageUrl}
                 alt={product.name}
-                className="aspect-[3/4] w-full object-cover"
+                className="aspect-[3/4] max-h-[54vh] w-full object-cover object-top lg:max-h-[62vh]"
               />
             </div>
           </div>
 
-          <div className="flex flex-col justify-between lg:col-span-6">
+          <div className="flex flex-col justify-between lg:col-span-7">
             <div>
               <div className="flex items-center gap-3">
                 <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent-primary)]">
@@ -165,7 +167,11 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                         <input
                           type="checkbox"
                           checked={includePant}
-                          onChange={(e) => setIncludePant(e.target.checked)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setIncludePant(checked);
+                            toggleItemPant(product.id, checked);
+                          }}
                           className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
                         />
                         <span>

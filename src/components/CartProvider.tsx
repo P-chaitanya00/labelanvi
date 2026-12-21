@@ -13,6 +13,8 @@ export interface CartItem {
   imageUrl: string;
   quantity: number;
   includePant?: boolean;
+  basePricePaise?: number;
+  pantPricePaise?: number;
 }
 
 interface CartContextValue {
@@ -22,12 +24,9 @@ interface CartContextValue {
   isDrawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  updateQuantity: (
-    productId: string,
-    quantity: number,
-    includePant?: boolean
-  ) => void;
-  removeItem: (productId: string, includePant?: boolean) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  toggleItemPant: (productId: string, includePant: boolean) => void;
+  removeItem: (productId: string) => void;
   clearCart: () => void;
 }
 
@@ -67,17 +66,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = (newItem: Omit<CartItem, "quantity">, qty = 1) => {
     setItems((prev) => {
-      const existing = prev.find(
-        (i) =>
-          i.productId === newItem.productId &&
-          Boolean(i.includePant) === Boolean(newItem.includePant)
-      );
+      const existing = prev.find((i) => i.productId === newItem.productId);
       if (existing) {
-        const nextQty = Math.min(newItem.stock, existing.quantity + qty);
+        const pantChanged =
+          Boolean(existing.includePant) !== Boolean(newItem.includePant);
+        const nextQty = pantChanged
+          ? existing.quantity
+          : Math.min(newItem.stock, existing.quantity + qty);
         return prev.map((i) =>
-          i.productId === newItem.productId &&
-          Boolean(i.includePant) === Boolean(newItem.includePant)
-            ? { ...i, quantity: nextQty }
+          i.productId === newItem.productId
+            ? {
+                ...i,
+                name: newItem.name,
+                pricePaise: newItem.pricePaise,
+                mrpPaise: newItem.mrpPaise,
+                includePant: newItem.includePant,
+                basePricePaise: newItem.basePricePaise ?? i.basePricePaise,
+                pantPricePaise: newItem.pantPricePaise ?? i.pantPricePaise,
+                quantity: nextQty,
+              }
             : i
         );
       }
@@ -86,35 +93,46 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setDrawerOpen(true);
   };
 
-  const updateQuantity = (
-    productId: string,
-    quantity: number,
-    includePant?: boolean
-  ) => {
-    const matches = (i: CartItem) =>
-      i.productId === productId &&
-      (includePant === undefined || Boolean(i.includePant) === includePant);
+  const toggleItemPant = (productId: string, includePant: boolean) => {
+    setItems((prev) =>
+      prev.map((i) => {
+        if (i.productId !== productId) return i;
+        const pantExtra = i.pantPricePaise || 0;
+        if (pantExtra <= 0) return i;
+        const base =
+          i.basePricePaise ??
+          (i.includePant ? Math.max(0, i.pricePaise - pantExtra) : i.pricePaise);
+        const cleanName = i.name.replace(/\s*\(\+\s*Pant\)$/, "");
+        const nextPrice = includePant ? base + pantExtra : base;
+        const diff = nextPrice - i.pricePaise;
+        return {
+          ...i,
+          name: includePant ? `${cleanName} (+ Pant)` : cleanName,
+          pricePaise: nextPrice,
+          mrpPaise: Math.max(nextPrice, i.mrpPaise + diff),
+          includePant,
+          basePricePaise: base,
+        };
+      })
+    );
+  };
+
+  const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
-      setItems((prev) => prev.filter((i) => !matches(i)));
+      setItems((prev) => prev.filter((i) => i.productId !== productId));
       return;
     }
     setItems((prev) =>
       prev.map((i) =>
-        matches(i) ? { ...i, quantity: Math.min(i.stock, quantity) } : i
+        i.productId === productId
+          ? { ...i, quantity: Math.min(i.stock, quantity) }
+          : i
       )
     );
   };
 
-  const removeItem = (productId: string, includePant?: boolean) => {
-    setItems((prev) =>
-      prev.filter(
-        (i) =>
-          !(
-            i.productId === productId &&
-            (includePant === undefined || Boolean(i.includePant) === includePant)
-          )
-      )
-    );
+  const removeItem = (productId: string) => {
+    setItems((prev) => prev.filter((i) => i.productId !== productId));
   };
 
   const clearCart = () => setItems([]);
@@ -133,6 +151,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setDrawerOpen,
       addItem,
       updateQuantity,
+      toggleItemPant,
       removeItem,
       clearCart,
     };

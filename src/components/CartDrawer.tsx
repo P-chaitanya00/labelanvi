@@ -14,6 +14,7 @@ export function CartDrawer() {
     isDrawerOpen,
     setDrawerOpen,
     updateQuantity,
+    toggleItemPant,
     removeItem,
   } = useCart();
   const config = useStoreConfig();
@@ -91,7 +92,7 @@ export function CartDrawer() {
             <ul className="divide-y divide-[var(--border-hairline)]">
               {items.map((item) => (
                 <li
-                  key={`${item.productId}-${item.includePant ? "pant" : "base"}`}
+                  key={item.productId}
                   className="flex gap-4 py-4"
                 >
                   <img
@@ -111,9 +112,7 @@ export function CartDrawer() {
                       </div>
                       <button
                         type="button"
-                        onClick={() =>
-                          removeItem(item.productId, Boolean(item.includePant))
-                        }
+                        onClick={() => removeItem(item.productId)}
                         aria-label={`Remove ${item.name}`}
                         className="text-[var(--text-secondary)] hover:text-[var(--status-danger)]"
                       >
@@ -126,11 +125,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(
-                              item.productId,
-                              item.quantity - 1,
-                              Boolean(item.includePant)
-                            )
+                            updateQuantity(item.productId, item.quantity - 1)
                           }
                           aria-label="Decrease quantity"
                           className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -143,11 +138,7 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(
-                              item.productId,
-                              item.quantity + 1,
-                              Boolean(item.includePant)
-                            )
+                            updateQuantity(item.productId, item.quantity + 1)
                           }
                           aria-label="Increase quantity"
                           className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -160,6 +151,22 @@ export function CartDrawer() {
                         {formatINR(item.pricePaise * item.quantity)}
                       </span>
                     </div>
+                    {(item.pantPricePaise ?? 0) > 0 && (
+                      <label className="mt-2 flex cursor-pointer items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(item.includePant)}
+                          onChange={(e) =>
+                            toggleItemPant(item.productId, e.target.checked)
+                          }
+                          className="h-3.5 w-3.5 accent-[var(--accent-primary)]"
+                        />
+                        <span>
+                          Include Matching Pant (+
+                          {formatINR(item.pantPricePaise || 0)})
+                        </span>
+                      </label>
+                    )}
                   </div>
                 </li>
               ))}

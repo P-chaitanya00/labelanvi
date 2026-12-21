@@ -96,7 +96,7 @@ export function StorefrontClient({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const restoredRef = useRef(false);
-  const { addItem } = useCart();
+  const { addItem, toggleItemPant } = useCart();
   const config = useStoreConfig();
 
   useEffect(() => {
@@ -351,6 +351,8 @@ export function StorefrontClient({
         stock: product.stock,
         imageUrl: product.imageUrl,
         includePant: withPant,
+        basePricePaise: product.pricePaise,
+        pantPricePaise: product.pantPricePaise || 0,
       },
       1
     );
@@ -990,12 +992,14 @@ export function StorefrontClient({
                                   <input
                                     type="checkbox"
                                     checked={Boolean(pantSelectedMap[product.id])}
-                                    onChange={(e) =>
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
                                       setPantSelectedMap((prev) => ({
                                         ...prev,
-                                        [product.id]: e.target.checked,
-                                      }))
-                                    }
+                                        [product.id]: checked,
+                                      }));
+                                      toggleItemPant(product.id, checked);
+                                    }}
                                     className="h-3.5 w-3.5 shrink-0 accent-[var(--accent-primary)]"
                                   />
                                   <span className="truncate font-medium">
@@ -1211,12 +1215,14 @@ export function StorefrontClient({
                             checked={Boolean(
                               pantSelectedMap[quickViewProduct.id]
                             )}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              const checked = e.target.checked;
                               setPantSelectedMap((prev) => ({
                                 ...prev,
-                                [quickViewProduct.id]: e.target.checked,
-                              }))
-                            }
+                                [quickViewProduct.id]: checked,
+                              }));
+                              toggleItemPant(quickViewProduct.id, checked);
+                            }}
                             className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
                           />
                           <span>
