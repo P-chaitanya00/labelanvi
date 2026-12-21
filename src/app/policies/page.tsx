@@ -28,6 +28,26 @@ export default function PoliciesPage() {
 
         <div className="mt-8 space-y-6">
           <section
+            id="about"
+            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
+          >
+            <h2 className="font-serif text-xl font-semibold">About Us</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
+              {config.aboutUsText}
+            </p>
+          </section>
+
+          <section
+            id="fabric-care"
+            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
+          >
+            <h2 className="font-serif text-xl font-semibold">Fabric Care</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
+              {config.fabricCareText}
+            </p>
+          </section>
+
+          <section
             id="shipping"
             className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
           >
@@ -83,10 +103,8 @@ export default function PoliciesPage() {
             <h2 className="font-serif text-xl font-semibold">
               4. Terms &amp; Conditions
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              All prices listed on {config.storeName} are in Indian Rupees
-              (INR) and inclusive of applicable GST. Product availability is
-              subject to real-time stock verification at checkout.
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
+              {config.termsText}
             </p>
           </section>
 

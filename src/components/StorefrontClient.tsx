@@ -1267,14 +1267,20 @@ export function StorefrontClient({
               aria-label="Footer navigation"
               className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-white/90 sm:flex sm:flex-wrap sm:items-center sm:gap-6"
             >
-              <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
-                Track Order
+              <Link href="/policies#about" className="hover:text-[var(--accent-gold-bright)]">
+                About Us
               </Link>
-              <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
-                Checkout
+              <Link href="/policies#fabric-care" className="hover:text-[var(--accent-gold-bright)]">
+                Fabric Care
+              </Link>
+              <Link href="/policies#terms" className="hover:text-[var(--accent-gold-bright)]">
+                Terms &amp; Conditions
               </Link>
               <Link href="/policies" className="hover:text-[var(--accent-gold-bright)]">
                 Shipping &amp; Returns
+              </Link>
+              <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
+                Track Order
               </Link>
               <button
                 type="button"
@@ -1283,6 +1289,9 @@ export function StorefrontClient({
               >
                 Blouse Size Chart
               </button>
+              <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
+                Checkout
+              </Link>
               <Link href="/admin" className="hover:text-[var(--accent-gold-bright)]">
                 Admin &amp; Sync
               </Link>

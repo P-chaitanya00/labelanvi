@@ -3,7 +3,33 @@ import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
 
 let cachedConfig: StoreConfig | null = null;
 let cacheExpiresAt = 0;
+let settingsColumnsEnsured = false;
 const CACHE_TTL_MS = 60 * 1000; // 60 seconds per warm worker isolate
+
+export async function ensureStoreSettingsColumns() {
+  if (settingsColumnsEnsured) return;
+  try {
+    await prisma.$queryRawUnsafe(
+      `SELECT "aboutUsText", "fabricCareText", "termsText" FROM "StoreSettings" LIMIT 1`
+    );
+    settingsColumnsEnsured = true;
+  } catch {
+    try {
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "aboutUsText" TEXT NOT NULL DEFAULT ''`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "fabricCareText" TEXT NOT NULL DEFAULT ''`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "termsText" TEXT NOT NULL DEFAULT ''`
+      );
+      settingsColumnsEnsured = true;
+    } catch (e) {
+      console.warn("ensureStoreSettingsColumns warning:", e);
+    }
+  }
+}
 
 export function invalidateStoreConfigCache() {
   cachedConfig = null;
@@ -20,6 +46,7 @@ export async function getStoreConfig(): Promise<StoreConfig> {
   }
 
   try {
+    await ensureStoreSettingsColumns();
     const row = await prisma.storeSettings.findUnique({
       where: { id: "default" },
     });
@@ -63,6 +90,9 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       ownerEmail: row.ownerEmail,
       supportPhone: row.supportPhone,
       gstin: row.gstin,
+      aboutUsText: row.aboutUsText || DEFAULT_STORE_CONFIG.aboutUsText,
+      fabricCareText: row.fabricCareText || DEFAULT_STORE_CONFIG.fabricCareText,
+      termsText: row.termsText || DEFAULT_STORE_CONFIG.termsText,
     };
 
     cachedConfig = config;

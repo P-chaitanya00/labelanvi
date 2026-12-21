@@ -18,6 +18,9 @@ export interface StoreConfig {
   ownerEmail: string;
   supportPhone: string;
   gstin: string;
+  aboutUsText: string;
+  fabricCareText: string;
+  termsText: string;
 }
 
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
@@ -41,4 +44,10 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   ownerEmail: process.env.OWNER_EMAIL || "owner@anvi.in",
   supportPhone: "9949178565",
   gstin: "",
+  aboutUsText:
+    "Label Anvi celebrates timeless Indian craftsmanship — bringing together handwoven Kanchi pattu, Banarasi, Chanderi, Ikkath, and heritage ethnic ensembles curated for modern wardrobes. Every piece is quality-checked and backed by direct billbook verification and pan-India insured dispatch.",
+  fabricCareText:
+    "• Pure Silk & Zari Weaves (Kanchi, Banaras, Katan, Mulberry): Dry clean only. Store folded in breathable muslin/cotton cloth away from direct sunlight and moisture.\n• Handloom Cotton, Kota & Chanderi: Gentle cold hand wash separately with mild detergent, or dry clean for zari borders. Dry in shade.\n• Ironing: Steam or iron on low heat from the reverse side using a protective cotton cloth over zari work.",
+  termsText:
+    "All prices listed on Label Anvi are inclusive of applicable GST. Orders are confirmed once payment is verified. Custom-stitched blouses, tailored pieces, and altered sarees are made to order and are non-returnable unless damaged in transit. Please record an unboxing video within 48 hours of delivery for any transit claims.",
 };

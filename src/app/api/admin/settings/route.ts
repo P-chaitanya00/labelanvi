@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getStoreConfig, invalidateStoreConfigCache } from "@/lib/store-config";
+import {
+  ensureStoreSettingsColumns,
+  getStoreConfig,
+  invalidateStoreConfigCache,
+} from "@/lib/store-config";
 
 const SettingsSchema = z.object({
   storeName: z.string().trim().min(2).max(80),
@@ -24,6 +28,9 @@ const SettingsSchema = z.object({
   ownerEmail: z.string().trim().email(),
   supportPhone: z.string().trim().max(30).optional().default(""),
   gstin: z.string().trim().max(20).optional().default(""),
+  aboutUsText: z.string().trim().max(4000).optional().default(""),
+  fabricCareText: z.string().trim().max(4000).optional().default(""),
+  termsText: z.string().trim().max(6000).optional().default(""),
 });
 
 export async function GET() {
@@ -37,6 +44,7 @@ export async function PUT(req: Request) {
   }
 
   try {
+    await ensureStoreSettingsColumns();
     const body = await req.json();
     const parsed = SettingsSchema.safeParse(body);
     if (!parsed.success) {
@@ -69,6 +77,9 @@ export async function PUT(req: Request) {
         ownerEmail: d.ownerEmail,
         supportPhone: d.supportPhone,
         gstin: d.gstin,
+        aboutUsText: d.aboutUsText,
+        fabricCareText: d.fabricCareText,
+        termsText: d.termsText,
       },
       create: {
         id: "default",
@@ -91,6 +102,9 @@ export async function PUT(req: Request) {
         ownerEmail: d.ownerEmail,
         supportPhone: d.supportPhone,
         gstin: d.gstin,
+        aboutUsText: d.aboutUsText,
+        fabricCareText: d.fabricCareText,
+        termsText: d.termsText,
       },
     });
 

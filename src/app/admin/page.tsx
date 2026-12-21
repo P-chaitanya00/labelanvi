@@ -137,6 +137,9 @@ export default function AdminPage() {
     ownerEmail: activeConfig.ownerEmail,
     supportPhone: activeConfig.supportPhone,
     gstin: activeConfig.gstin,
+    aboutUsText: activeConfig.aboutUsText,
+    fabricCareText: activeConfig.fabricCareText,
+    termsText: activeConfig.termsText,
   });
   const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -223,6 +226,9 @@ export default function AdminPage() {
           ownerEmail: c.ownerEmail,
           supportPhone: c.supportPhone || "",
           gstin: c.gstin || "",
+          aboutUsText: c.aboutUsText || activeConfig.aboutUsText,
+          fabricCareText: c.fabricCareText || activeConfig.fabricCareText,
+          termsText: c.termsText || activeConfig.termsText,
         });
       }
     }
@@ -2141,6 +2147,58 @@ export default function AdminPage() {
                       })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+                <div className="sm:col-span-2 mt-2 border-t border-[var(--border-hairline)] pt-4">
+                  <h3 className="font-serif text-lg font-semibold text-[var(--text-primary)]">
+                    Editorial Pages (About Us, Fabric Care &amp; Terms)
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                    These sections appear in your footer and store policies page.
+                  </p>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">About Us</label>
+                  <textarea
+                    rows={3}
+                    value={settingsForm.aboutUsText}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        aboutUsText: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">Fabric Care</label>
+                  <textarea
+                    rows={4}
+                    value={settingsForm.fabricCareText}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        fabricCareText: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Terms &amp; Conditions
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={settingsForm.termsText}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        termsText: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
                   />
                 </div>
               </div>

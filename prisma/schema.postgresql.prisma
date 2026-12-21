@@ -118,6 +118,9 @@ model StoreSettings {
   ownerEmail            String   @default("owner@anvi.in")
   supportPhone          String   @default("9949178565")
   gstin                 String   @default("")
+  aboutUsText           String   @default("")
+  fabricCareText        String   @default("")
+  termsText             String   @default("")
   updatedAt             DateTime @updatedAt
 }
 
