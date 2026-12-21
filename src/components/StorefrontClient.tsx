@@ -317,7 +317,7 @@ export function StorefrontClient({
     }
 
     return list;
-  }, [products, activeCategory, priceFilter, inStockOnly, sortBy]);
+  }, [products, activeCategory, activeSubCategory, priceFilter, inStockOnly, sortBy]);
 
   function handleQuickAdd(product: StoreProduct) {
     addItem(

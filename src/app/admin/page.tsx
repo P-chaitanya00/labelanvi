@@ -573,6 +573,7 @@ export default function AdminPage() {
       itemCode: p.itemCode,
       name: p.name,
       category: p.category,
+      subCategory: p.subCategory || "",
       priceRupees: String(Math.round(p.pricePaise / 100)),
       mrpRupees: String(Math.round(p.mrpPaise / 100)),
       gstRate: String(p.gstRate),
