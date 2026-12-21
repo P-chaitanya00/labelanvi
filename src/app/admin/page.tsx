@@ -117,6 +117,7 @@ export default function AdminPage() {
   // Store Settings (White-label) state
   const [settingsForm, setSettingsForm] = useState({
     storeName: activeConfig.storeName,
+    brandFont: activeConfig.brandFont,
     tagline: activeConfig.tagline,
     announcementText: activeConfig.announcementText,
     heroTitle: activeConfig.heroTitle,
@@ -206,6 +207,7 @@ export default function AdminPage() {
         const c = sData.config;
         setSettingsForm({
           storeName: c.storeName,
+          brandFont: c.brandFont || activeConfig.brandFont,
           tagline: c.tagline,
           announcementText: c.announcementText,
           heroTitle: c.heroTitle,
@@ -1917,6 +1919,37 @@ export default function AdminPage() {
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Brand Title Font Style
+                  </label>
+                  <select
+                    value={settingsForm.brandFont}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        brandFont: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  >
+                    <option value="playfair">
+                      Playfair Display (Classic Editorial Serif)
+                    </option>
+                    <option value="cormorant">
+                      Cormorant Garamond (Luxury Heritage Serif)
+                    </option>
+                    <option value="jakarta">
+                      Plus Jakarta Sans (Modern Clean Sans)
+                    </option>
+                    <option value="georgia">
+                      Georgia Royal (Timeless Serif)
+                    </option>
+                    <option value="mono">
+                      JetBrains Mono (Minimalist Studio)
+                    </option>
+                  </select>
                 </div>
                 <div>
                   <label className="mb-1 block font-medium">

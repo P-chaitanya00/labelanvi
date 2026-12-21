@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -10,6 +11,7 @@ import {
 
 const SettingsSchema = z.object({
   storeName: z.string().trim().min(2).max(80),
+  brandFont: z.string().trim().max(40).optional().default("playfair"),
   tagline: z.string().trim().min(2).max(200),
   announcementText: z.string().trim().max(200),
   heroTitle: z.string().trim().min(2).max(120),
@@ -59,6 +61,7 @@ export async function PUT(req: Request) {
       where: { id: "default" },
       update: {
         storeName: d.storeName,
+        brandFont: d.brandFont,
         tagline: d.tagline,
         announcementText: d.announcementText,
         heroTitle: d.heroTitle,
@@ -84,6 +87,7 @@ export async function PUT(req: Request) {
       create: {
         id: "default",
         storeName: d.storeName,
+        brandFont: d.brandFont,
         tagline: d.tagline,
         announcementText: d.announcementText,
         heroTitle: d.heroTitle,
@@ -109,6 +113,7 @@ export async function PUT(req: Request) {
     });
 
     invalidateStoreConfigCache();
+    revalidatePath("/", "layout");
     const config = await getStoreConfig();
     return NextResponse.json({ config });
   } catch (err) {

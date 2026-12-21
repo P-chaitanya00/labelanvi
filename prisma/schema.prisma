@@ -98,6 +98,7 @@ model EmailLog {
 model StoreSettings {
   id                    String   @id @default("default")
   storeName             String   @default("Label Anvi")
+  brandFont             String   @default("playfair")
   tagline               String   @default("Indian Ethnic Wear & Direct Billbook Code Lookup.")
   announcementText      String   @default("Complimentary Pan-India Shipping Above ₹999 · Instant Billbook Code Lookup")
   heroTitle             String   @default("Timeless Weaves,")

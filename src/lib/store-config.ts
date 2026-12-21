@@ -1,20 +1,24 @@
 import { prisma } from "./prisma";
 import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
 
-let cachedConfig: StoreConfig | null = null;
-let cacheExpiresAt = 0;
 let settingsColumnsEnsured = false;
-const CACHE_TTL_MS = 60 * 1000; // 60 seconds per warm worker isolate
+
+export function invalidateStoreConfigCache() {
+  // Config is fetched fresh per request so admin updates apply immediately across all edge isolates.
+}
 
 export async function ensureStoreSettingsColumns() {
   if (settingsColumnsEnsured) return;
   try {
     await prisma.$queryRawUnsafe(
-      `SELECT "aboutUsText", "fabricCareText", "termsText" FROM "StoreSettings" LIMIT 1`
+      `SELECT "brandFont", "aboutUsText", "fabricCareText", "termsText" FROM "StoreSettings" LIMIT 1`
     );
     settingsColumnsEnsured = true;
   } catch {
     try {
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "brandFont" TEXT NOT NULL DEFAULT 'playfair'`
+      );
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "aboutUsText" TEXT NOT NULL DEFAULT ''`
       );
@@ -31,18 +35,9 @@ export async function ensureStoreSettingsColumns() {
   }
 }
 
-export function invalidateStoreConfigCache() {
-  cachedConfig = null;
-  cacheExpiresAt = 0;
-}
-
 export async function getStoreConfig(): Promise<StoreConfig> {
   if (!process.env.DATABASE_URL) {
     return DEFAULT_STORE_CONFIG;
-  }
-
-  if (cachedConfig && Date.now() < cacheExpiresAt) {
-    return cachedConfig;
   }
 
   try {
@@ -51,8 +46,6 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       where: { id: "default" },
     });
     if (!row) {
-      cachedConfig = DEFAULT_STORE_CONFIG;
-      cacheExpiresAt = Date.now() + CACHE_TTL_MS;
       return DEFAULT_STORE_CONFIG;
     }
 
@@ -66,8 +59,9 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean);
 
-    const config: StoreConfig = {
+    return {
       storeName: row.storeName,
+      brandFont: row.brandFont || DEFAULT_STORE_CONFIG.brandFont,
       tagline: row.tagline,
       announcementText: row.announcementText,
       heroTitle: row.heroTitle,
@@ -94,10 +88,6 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       fabricCareText: row.fabricCareText || DEFAULT_STORE_CONFIG.fabricCareText,
       termsText: row.termsText || DEFAULT_STORE_CONFIG.termsText,
     };
-
-    cachedConfig = config;
-    cacheExpiresAt = Date.now() + CACHE_TTL_MS;
-    return config;
   } catch {
     return DEFAULT_STORE_CONFIG;
   }

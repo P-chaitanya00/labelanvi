@@ -1,5 +1,6 @@
 export interface StoreConfig {
   storeName: string;
+  brandFont: string;
   tagline: string;
   announcementText: string;
   heroTitle: string;
@@ -25,6 +26,7 @@ export interface StoreConfig {
 
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   storeName: process.env.STORE_NAME || "Label Anvi",
+  brandFont: "playfair",
   tagline: "Indian Ethnic Wear & Direct Billbook Code Lookup.",
   announcementText: "",
   heroTitle: "Timeless Weaves,",
