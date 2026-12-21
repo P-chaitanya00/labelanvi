@@ -43,6 +43,8 @@ export interface StoreProduct {
   description: string;
   category: string;
   subCategory?: string;
+  blouseType?: string;
+  stitchingType?: string;
   mrpPaise: number;
   pricePaise: number;
   gstRate: number;
@@ -938,6 +940,23 @@ export function StorefrontClient({
                           )}
                         </div>
 
+                        {product.category === "Sarees" && (
+                          <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
+                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                              Blouse:{" "}
+                              <strong className="font-medium text-[var(--text-primary)]">
+                                {product.blouseType || "NA"}
+                              </strong>
+                            </span>
+                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                              Stitching:{" "}
+                              <strong className="font-medium text-[var(--text-primary)]">
+                                {product.stitchingType || "NA"}
+                              </strong>
+                            </span>
+                          </div>
+                        )}
+
                         <button
                           type="button"
                           disabled={isOut}
@@ -1070,6 +1089,23 @@ export function StorefrontClient({
                 <p className="mt-4 text-xs leading-relaxed text-[var(--text-secondary)]">
                   {quickViewProduct.description}
                 </p>
+
+                {quickViewProduct.category === "Sarees" && (
+                  <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                      Blouse:{" "}
+                      <strong className="font-medium text-[var(--text-primary)]">
+                        {quickViewProduct.blouseType || "NA"}
+                      </strong>
+                    </span>
+                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                      Stitching:{" "}
+                      <strong className="font-medium text-[var(--text-primary)]">
+                        {quickViewProduct.stitchingType || "NA"}
+                      </strong>
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex flex-col gap-2.5">

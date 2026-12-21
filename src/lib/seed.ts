@@ -8,6 +8,9 @@ export const INITIAL_PRODUCTS = [
     description:
       "Handwoven Katan Banarasi silk saree finished with antique zari kadhwa borders and matching unstitched blouse piece. Ideal for weddings and festive evenings.",
     category: "Sarees",
+    subCategory: "Benaras",
+    blouseType: "With Blouse",
+    stitchingType: "Unstitched",
     mrpPaise: 649900,
     pricePaise: 489900,
     gstRate: 5,
@@ -21,6 +24,9 @@ export const INITIAL_PRODUCTS = [
     description:
       "Featherlight Chanderi silk-cotton tissue saree woven with subtle golden zari selvedge and classic pallu tassels.",
     category: "Sarees",
+    subCategory: "Chanderi silk",
+    blouseType: "With Blouse",
+    stitchingType: "Unstitched",
     mrpPaise: 459900,
     pricePaise: 329900,
     gstRate: 5,
@@ -34,6 +40,9 @@ export const INITIAL_PRODUCTS = [
     description:
       "Sheer silk-organza drape accented with delicate floral motifs and scalloped gota patti edging.",
     category: "Sarees",
+    subCategory: "Fancy",
+    blouseType: "With Blouse",
+    stitchingType: "Unstitched",
     mrpPaise: 399900,
     pricePaise: 279900,
     gstRate: 5,
@@ -73,6 +82,9 @@ export const INITIAL_PRODUCTS = [
     description:
       "Pure viscose georgette saree hand-tied in traditional Jaipur bandhani dots with zari pallu detailing.",
     category: "Sarees",
+    subCategory: "Fancy",
+    blouseType: "With Blouse",
+    stitchingType: "Unstitched",
     mrpPaise: 429900,
     pricePaise: 299900,
     gstRate: 5,

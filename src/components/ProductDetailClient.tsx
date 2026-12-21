@@ -121,6 +121,23 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                 {product.description}
               </p>
 
+              {product.category === "Sarees" && (
+                <div className="mt-4 flex flex-wrap gap-2.5 text-xs">
+                  <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
+                    Blouse:{" "}
+                    <strong className="font-semibold text-[var(--text-primary)]">
+                      {product.blouseType || "NA"}
+                    </strong>
+                  </span>
+                  <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
+                    Stitching:{" "}
+                    <strong className="font-semibold text-[var(--text-primary)]">
+                      {product.stitchingType || "NA"}
+                    </strong>
+                  </span>
+                </div>
+              )}
+
               <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-b border-[var(--border-hairline)] py-4 text-xs">
                 <div>
                   <span className="font-medium text-[var(--text-primary)]">

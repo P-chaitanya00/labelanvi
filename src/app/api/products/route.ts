@@ -133,6 +133,10 @@ export async function POST(req: Request) {
       d.description,
       d.subCategory
     );
+    const resolvedBlouseType =
+      d.category.toLowerCase() === "sarees" ? d.blouseType || "NA" : "NA";
+    const resolvedStitchingType =
+      d.category.toLowerCase() === "sarees" ? d.stitchingType || "NA" : "NA";
 
     const product = await prisma.product.upsert({
       where: { itemCode: d.itemCode },
@@ -141,6 +145,8 @@ export async function POST(req: Request) {
         description: d.description,
         category: d.category,
         subCategory: resolvedSubCategory,
+        blouseType: resolvedBlouseType,
+        stitchingType: resolvedStitchingType,
         mrpPaise,
         pricePaise,
         gstRate: d.gstRate,
@@ -156,6 +162,8 @@ export async function POST(req: Request) {
         description: d.description,
         category: d.category,
         subCategory: resolvedSubCategory,
+        blouseType: resolvedBlouseType,
+        stitchingType: resolvedStitchingType,
         mrpPaise,
         pricePaise,
         gstRate: d.gstRate,

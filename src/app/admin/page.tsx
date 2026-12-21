@@ -156,6 +156,8 @@ export default function AdminPage() {
     name: "",
     category: "Sarees",
     subCategory: "",
+    blouseType: "NA",
+    stitchingType: "NA",
     priceRupees: "",
     mrpRupees: "",
     gstRate: "5",
@@ -519,6 +521,12 @@ export default function AdminPage() {
           getSubCategoriesForCategory(prodForm.category).length > 0
             ? prodForm.subCategory
             : "",
+        blouseType:
+          prodForm.category === "Sarees" ? prodForm.blouseType || "NA" : "NA",
+        stitchingType:
+          prodForm.category === "Sarees"
+            ? prodForm.stitchingType || "NA"
+            : "NA",
         priceRupees: Number(prodForm.priceRupees),
         mrpRupees: Number(prodForm.mrpRupees || prodForm.priceRupees),
         gstRate: Number(prodForm.gstRate),
@@ -560,6 +568,8 @@ export default function AdminPage() {
       name: "",
       category: activeConfig.navCategories[0] || "Sarees",
       subCategory: "",
+      blouseType: "NA",
+      stitchingType: "NA",
       priceRupees: "",
       mrpRupees: "",
       gstRate: "5",
@@ -577,6 +587,8 @@ export default function AdminPage() {
       name: p.name,
       category: p.category,
       subCategory: p.subCategory || "",
+      blouseType: p.blouseType || "NA",
+      stitchingType: p.stitchingType || "NA",
       priceRupees: String(Math.round(p.pricePaise / 100)),
       mrpRupees: String(Math.round(p.mrpPaise / 100)),
       gstRate: String(p.gstRate),
@@ -964,6 +976,8 @@ export default function AdminPage() {
                         ...prodForm,
                         category: e.target.value,
                         subCategory: "",
+                        blouseType: "NA",
+                        stitchingType: "NA",
                       })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
@@ -1009,6 +1023,48 @@ export default function AdminPage() {
                       )}
                     </select>
                   </div>
+                )}
+                {prodForm.category === "Sarees" && (
+                  <>
+                    <div>
+                      <label className="mb-1 block font-medium">
+                        Blouse Option
+                      </label>
+                      <select
+                        value={prodForm.blouseType}
+                        onChange={(e) =>
+                          setProdForm({
+                            ...prodForm,
+                            blouseType: e.target.value,
+                          })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                      >
+                        <option value="NA">NA (Not Specified)</option>
+                        <option value="With Blouse">With Blouse</option>
+                        <option value="Without Blouse">Without Blouse</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-medium">
+                        Stitching Option
+                      </label>
+                      <select
+                        value={prodForm.stitchingType}
+                        onChange={(e) =>
+                          setProdForm({
+                            ...prodForm,
+                            stitchingType: e.target.value,
+                          })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                      >
+                        <option value="NA">NA (Not Specified)</option>
+                        <option value="Stitched">Stitched</option>
+                        <option value="Unstitched">Unstitched</option>
+                      </select>
+                    </div>
+                  </>
                 )}
                 <div className="col-span-2">
                   <label className="mb-1 block font-medium">Product Name</label>
