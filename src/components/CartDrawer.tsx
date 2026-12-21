@@ -90,7 +90,10 @@ export function CartDrawer() {
           ) : (
             <ul className="divide-y divide-[var(--border-hairline)]">
               {items.map((item) => (
-                <li key={item.productId} className="flex gap-4 py-4">
+                <li
+                  key={`${item.productId}-${item.includePant ? "pant" : "base"}`}
+                  className="flex gap-4 py-4"
+                >
                   <img
                     src={item.imageUrl}
                     alt={item.name}
@@ -108,7 +111,9 @@ export function CartDrawer() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() =>
+                          removeItem(item.productId, Boolean(item.includePant))
+                        }
                         aria-label={`Remove ${item.name}`}
                         className="text-[var(--text-secondary)] hover:text-[var(--status-danger)]"
                       >
@@ -121,7 +126,11 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.productId, item.quantity - 1)
+                            updateQuantity(
+                              item.productId,
+                              item.quantity - 1,
+                              Boolean(item.includePant)
+                            )
                           }
                           aria-label="Decrease quantity"
                           className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -134,7 +143,11 @@ export function CartDrawer() {
                         <button
                           type="button"
                           onClick={() =>
-                            updateQuantity(item.productId, item.quantity + 1)
+                            updateQuantity(
+                              item.productId,
+                              item.quantity + 1,
+                              Boolean(item.includePant)
+                            )
                           }
                           aria-label="Increase quantity"
                           className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

@@ -56,6 +56,10 @@ export const INITIAL_PRODUCTS = [
     description:
       "Unstitched cotton-silk dress material featuring intricate zari yoke detailing, matching bottom fabric, and an organza dupatta.",
     category: "Dress materials",
+    subCategory: "Chandeti silk",
+    pieceType: "3 Piece",
+    pantAvailable: true,
+    pantPricePaise: 49900,
     mrpPaise: 549900,
     pricePaise: 389900,
     gstRate: 12,
@@ -69,6 +73,10 @@ export const INITIAL_PRODUCTS = [
     description:
       "Three-piece unstitched festive dress material with antique gold placket embroidery, bottom fabric, and woven chanderi dupatta.",
     category: "Dress materials",
+    subCategory: "Maheswari silk",
+    pieceType: "3 Piece",
+    pantAvailable: true,
+    pantPricePaise: 45000,
     mrpPaise: 369900,
     pricePaise: 249900,
     gstRate: 12,

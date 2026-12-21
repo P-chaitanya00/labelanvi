@@ -17,9 +17,12 @@ model Product {
   description String
   category      String
   subCategory   String      @default("")
-  blouseType    String      @default("NA")
-  stitchingType String      @default("NA")
-  mrpPaise      Int
+  blouseType     String      @default("NA")
+  stitchingType  String      @default("NA")
+  pieceType      String      @default("NA")
+  pantAvailable  Boolean     @default(false)
+  pantPricePaise Int         @default(0)
+  mrpPaise       Int
   pricePaise  Int
   gstRate     Int         @default(18)
   stock       Int         @default(0)

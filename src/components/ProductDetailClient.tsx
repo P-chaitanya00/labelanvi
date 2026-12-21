@@ -18,10 +18,19 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [added, setAdded] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  const [includePant, setIncludePant] = useState(false);
   const { addItem } = useCart();
   const config = useStoreConfig();
 
   const isOut = product.stock <= 0;
+  const pantExtraPaise =
+    product.category === "Dress materials" &&
+    product.pantAvailable &&
+    (product.pantPricePaise ?? 0) > 0 &&
+    includePant
+      ? product.pantPricePaise || 0
+      : 0;
+  const effectiveUnitPrice = product.pricePaise + pantExtraPaise;
   const savings = Math.max(0, product.mrpPaise - product.pricePaise);
 
   function handleAdd() {
@@ -29,12 +38,13 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
       {
         productId: product.id,
         itemCode: product.itemCode,
-        name: product.name,
-        pricePaise: product.pricePaise,
-        mrpPaise: product.mrpPaise,
+        name: pantExtraPaise > 0 ? `${product.name} (+ Pant)` : product.name,
+        pricePaise: effectiveUnitPrice,
+        mrpPaise: product.mrpPaise + pantExtraPaise,
         gstRate: product.gstRate,
         stock: product.stock,
         imageUrl: product.imageUrl,
+        includePant: pantExtraPaise > 0,
       },
       qty
     );
@@ -100,8 +110,14 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
 
               <div className="mt-5 flex items-baseline gap-3">
                 <span className="text-2xl font-semibold text-[var(--text-primary)]">
-                  {formatINR(product.pricePaise)}
+                  {formatINR(effectiveUnitPrice)}
                 </span>
+                {pantExtraPaise > 0 && (
+                  <span className="text-xs font-medium text-[var(--accent-primary)]">
+                    (Dress {formatINR(product.pricePaise)} + Pant{" "}
+                    {formatINR(pantExtraPaise)})
+                  </span>
+                )}
                 {savings > 0 && (
                   <>
                     <span className="text-sm text-[var(--text-secondary)] line-through">
@@ -120,6 +136,46 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
               <p className="mt-6 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {product.description}
               </p>
+
+              {product.category === "Dress materials" && (
+                <div className="mt-4 space-y-3 text-xs">
+                  <div className="flex flex-wrap gap-2.5">
+                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
+                      Set:{" "}
+                      <strong className="font-semibold text-[var(--text-primary)]">
+                        {product.pieceType || "NA"}
+                      </strong>
+                    </span>
+                    {(!product.pantAvailable ||
+                      !(
+                        product.pantPricePaise && product.pantPricePaise > 0
+                      )) && (
+                      <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
+                        Pant:{" "}
+                        <strong className="font-semibold text-[var(--text-primary)]">
+                          NA
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+
+                  {product.pantAvailable &&
+                    (product.pantPricePaise ?? 0) > 0 && (
+                      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+                        <input
+                          type="checkbox"
+                          checked={includePant}
+                          onChange={(e) => setIncludePant(e.target.checked)}
+                          className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                        />
+                        <span>
+                          Add Matching Pant (+
+                          {formatINR(product.pantPricePaise || 0)})
+                        </span>
+                      </label>
+                    )}
+                </div>
+              )}
 
               {product.category === "Sarees" && (
                 <div className="mt-4 flex flex-wrap gap-2.5 text-xs">
@@ -202,7 +258,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                       <span>Added to Bag</span>
                     </>
                   ) : (
-                    <span>Add to Bag — {formatINR(product.pricePaise * qty)}</span>
+                    <span>Add to Bag — {formatINR(effectiveUnitPrice * qty)}</span>
                   )}
                 </button>
               </div>

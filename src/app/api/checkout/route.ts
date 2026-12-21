@@ -73,7 +73,12 @@ export async function POST(req: Request) {
         );
       }
 
-      const lineTotalPaise = prod.pricePaise * reqItem.quantity;
+      const extraPantPaise =
+        reqItem.includePant && prod.pantAvailable && prod.pantPricePaise > 0
+          ? prod.pantPricePaise
+          : 0;
+      const unitPricePaise = prod.pricePaise + extraPantPaise;
+      const lineTotalPaise = unitPricePaise * reqItem.quantity;
       // Extract inclusive GST component for transparent tax breakdown
       const lineGstPaise = Math.round(
         lineTotalPaise - lineTotalPaise / (1 + prod.gstRate / 100)
@@ -85,8 +90,8 @@ export async function POST(req: Request) {
       orderItemsData.push({
         productId: prod.id,
         itemCode: prod.itemCode,
-        productName: prod.name,
-        unitPricePaise: prod.pricePaise,
+        productName: extraPantPaise > 0 ? `${prod.name} (+ Pant)` : prod.name,
+        unitPricePaise,
         gstRate: prod.gstRate,
         quantity: reqItem.quantity,
         lineTotalPaise,

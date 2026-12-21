@@ -12,6 +12,7 @@ export interface CartItem {
   stock: number;
   imageUrl: string;
   quantity: number;
+  includePant?: boolean;
 }
 
 interface CartContextValue {
@@ -21,8 +22,12 @@ interface CartContextValue {
   isDrawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   addItem: (item: Omit<CartItem, "quantity">, qty?: number) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
-  removeItem: (productId: string) => void;
+  updateQuantity: (
+    productId: string,
+    quantity: number,
+    includePant?: boolean
+  ) => void;
+  removeItem: (productId: string, includePant?: boolean) => void;
   clearCart: () => void;
 }
 
@@ -62,11 +67,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addItem = (newItem: Omit<CartItem, "quantity">, qty = 1) => {
     setItems((prev) => {
-      const existing = prev.find((i) => i.productId === newItem.productId);
+      const existing = prev.find(
+        (i) =>
+          i.productId === newItem.productId &&
+          Boolean(i.includePant) === Boolean(newItem.includePant)
+      );
       if (existing) {
         const nextQty = Math.min(newItem.stock, existing.quantity + qty);
         return prev.map((i) =>
-          i.productId === newItem.productId ? { ...i, quantity: nextQty } : i
+          i.productId === newItem.productId &&
+          Boolean(i.includePant) === Boolean(newItem.includePant)
+            ? { ...i, quantity: nextQty }
+            : i
         );
       }
       return [...prev, { ...newItem, quantity: Math.min(newItem.stock, qty) }];
@@ -74,22 +86,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setDrawerOpen(true);
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (
+    productId: string,
+    quantity: number,
+    includePant?: boolean
+  ) => {
+    const matches = (i: CartItem) =>
+      i.productId === productId &&
+      (includePant === undefined || Boolean(i.includePant) === includePant);
     if (quantity <= 0) {
-      setItems((prev) => prev.filter((i) => i.productId !== productId));
+      setItems((prev) => prev.filter((i) => !matches(i)));
       return;
     }
     setItems((prev) =>
       prev.map((i) =>
-        i.productId === productId
-          ? { ...i, quantity: Math.min(i.stock, quantity) }
-          : i
+        matches(i) ? { ...i, quantity: Math.min(i.stock, quantity) } : i
       )
     );
   };
 
-  const removeItem = (productId: string) => {
-    setItems((prev) => prev.filter((i) => i.productId !== productId));
+  const removeItem = (productId: string, includePant?: boolean) => {
+    setItems((prev) =>
+      prev.filter(
+        (i) =>
+          !(
+            i.productId === productId &&
+            (includePant === undefined || Boolean(i.includePant) === includePant)
+          )
+      )
+    );
   };
 
   const clearCart = () => setItems([]);

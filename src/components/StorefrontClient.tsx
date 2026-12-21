@@ -45,6 +45,9 @@ export interface StoreProduct {
   subCategory?: string;
   blouseType?: string;
   stitchingType?: string;
+  pieceType?: string;
+  pantAvailable?: boolean;
+  pantPricePaise?: number;
   mrpPaise: number;
   pricePaise: number;
   gstRate: number;
@@ -86,6 +89,9 @@ export function StorefrontClient({
   const [customProduct, setCustomProduct] =
     useState<CustomizationTargetProduct | null>(null);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  const [pantSelectedMap, setPantSelectedMap] = useState<
+    Record<string, boolean>
+  >({});
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -325,16 +331,26 @@ export function StorefrontClient({
   }, [products, activeCategory, activeSubCategory, priceFilter, inStockOnly, sortBy]);
 
   function handleQuickAdd(product: StoreProduct) {
+    const pantExtra =
+      product.category === "Dress materials" &&
+      product.pantAvailable &&
+      (product.pantPricePaise ?? 0) > 0 &&
+      pantSelectedMap[product.id]
+        ? product.pantPricePaise || 0
+        : 0;
+    const withPant = pantExtra > 0;
+
     addItem(
       {
         productId: product.id,
         itemCode: product.itemCode,
-        name: product.name,
-        pricePaise: product.pricePaise,
-        mrpPaise: product.mrpPaise,
+        name: withPant ? `${product.name} (+ Pant)` : product.name,
+        pricePaise: product.pricePaise + pantExtra,
+        mrpPaise: product.mrpPaise + pantExtra,
         gstRate: product.gstRate,
         stock: product.stock,
         imageUrl: product.imageUrl,
+        includePant: withPant,
       },
       1
     );
@@ -926,7 +942,15 @@ export function StorefrontClient({
 
                         <div className="mt-1 flex flex-wrap items-baseline gap-1.5 sm:gap-2">
                           <span className="text-sm font-semibold text-[var(--text-primary)]">
-                            {formatINR(product.pricePaise)}
+                            {formatINR(
+                              product.pricePaise +
+                                (product.category === "Dress materials" &&
+                                product.pantAvailable &&
+                                (product.pantPricePaise ?? 0) > 0 &&
+                                pantSelectedMap[product.id]
+                                  ? product.pantPricePaise || 0
+                                  : 0)
+                            )}
                           </span>
                           {product.mrpPaise > product.pricePaise && (
                             <span className="text-xs text-[var(--text-secondary)] line-through">
@@ -939,6 +963,49 @@ export function StorefrontClient({
                             </span>
                           )}
                         </div>
+
+                        {product.category === "Dress materials" && (
+                          <div className="mt-1.5 space-y-1.5">
+                            <div className="flex flex-wrap gap-1 text-[10px]">
+                              <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                Set:{" "}
+                                <strong className="font-medium text-[var(--text-primary)]">
+                                  {product.pieceType || "NA"}
+                                </strong>
+                              </span>
+                              {(!product.pantAvailable ||
+                                !(product.pantPricePaise && product.pantPricePaise > 0)) && (
+                                <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                  Pant:{" "}
+                                  <strong className="font-medium text-[var(--text-primary)]">
+                                    NA
+                                  </strong>
+                                </span>
+                              )}
+                            </div>
+
+                            {product.pantAvailable &&
+                              (product.pantPricePaise ?? 0) > 0 && (
+                                <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+                                  <input
+                                    type="checkbox"
+                                    checked={Boolean(pantSelectedMap[product.id])}
+                                    onChange={(e) =>
+                                      setPantSelectedMap((prev) => ({
+                                        ...prev,
+                                        [product.id]: e.target.checked,
+                                      }))
+                                    }
+                                    className="h-3.5 w-3.5 shrink-0 accent-[var(--accent-primary)]"
+                                  />
+                                  <span className="truncate font-medium">
+                                    Add Pant (+
+                                    {formatINR(product.pantPricePaise || 0)})
+                                  </span>
+                                </label>
+                              )}
+                          </div>
+                        )}
 
                         {product.category === "Sarees" && (
                           <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
@@ -1071,7 +1138,15 @@ export function StorefrontClient({
 
                 <div className="mt-3 flex items-baseline gap-2.5">
                   <span className="text-xl font-semibold">
-                    {formatINR(quickViewProduct.pricePaise)}
+                    {formatINR(
+                      quickViewProduct.pricePaise +
+                        (quickViewProduct.category === "Dress materials" &&
+                        quickViewProduct.pantAvailable &&
+                        (quickViewProduct.pantPricePaise ?? 0) > 0 &&
+                        pantSelectedMap[quickViewProduct.id]
+                          ? quickViewProduct.pantPricePaise || 0
+                          : 0)
+                    )}
                   </span>
                   {quickViewProduct.mrpPaise > quickViewProduct.pricePaise && (
                     <span className="text-sm text-[var(--text-secondary)] line-through">
@@ -1106,6 +1181,52 @@ export function StorefrontClient({
                     </span>
                   </div>
                 )}
+                {quickViewProduct.category === "Dress materials" && (
+                  <div className="mt-3 space-y-2 text-xs">
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                        Set:{" "}
+                        <strong className="font-medium text-[var(--text-primary)]">
+                          {quickViewProduct.pieceType || "NA"}
+                        </strong>
+                      </span>
+                      {(!quickViewProduct.pantAvailable ||
+                        !(
+                          quickViewProduct.pantPricePaise &&
+                          quickViewProduct.pantPricePaise > 0
+                        )) && (
+                        <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                          Pant:{" "}
+                          <strong className="font-medium text-[var(--text-primary)]">
+                            NA
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                    {quickViewProduct.pantAvailable &&
+                      (quickViewProduct.pantPricePaise ?? 0) > 0 && (
+                        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-white px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(
+                              pantSelectedMap[quickViewProduct.id]
+                            )}
+                            onChange={(e) =>
+                              setPantSelectedMap((prev) => ({
+                                ...prev,
+                                [quickViewProduct.id]: e.target.checked,
+                              }))
+                            }
+                            className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                          />
+                          <span>
+                            Add Matching Pant (+
+                            {formatINR(quickViewProduct.pantPricePaise || 0)})
+                          </span>
+                        </label>
+                      )}
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex flex-col gap-2.5">
@@ -1120,7 +1241,15 @@ export function StorefrontClient({
                 >
                   {quickViewProduct.stock <= 0
                     ? "Sold Out"
-                    : `Add to Bag — ${formatINR(quickViewProduct.pricePaise)}`}
+                    : `Add to Bag — ${formatINR(
+                        quickViewProduct.pricePaise +
+                          (quickViewProduct.category === "Dress materials" &&
+                          quickViewProduct.pantAvailable &&
+                          (quickViewProduct.pantPricePaise ?? 0) > 0 &&
+                          pantSelectedMap[quickViewProduct.id]
+                            ? quickViewProduct.pantPricePaise || 0
+                            : 0)
+                      )}`}
                 </button>
                 <Link
                   href={`/products/${encodeURIComponent(

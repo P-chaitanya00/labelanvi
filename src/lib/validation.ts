@@ -3,6 +3,7 @@ import { z } from "zod";
 export const CheckoutItemSchema = z.object({
   productId: z.string().min(1),
   quantity: z.number().int().min(1).max(50),
+  includePant: z.boolean().optional().default(false),
 });
 
 export const CheckoutSchema = z.object({
@@ -53,6 +54,9 @@ export const ProductUpsertSchema = z.object({
     .enum(["NA", "Stitched", "Unstitched"])
     .optional()
     .default("NA"),
+  pieceType: z.enum(["NA", "2 Piece", "3 Piece"]).optional().default("NA"),
+  pantAvailable: z.boolean().optional().default(false),
+  pantPriceRupees: z.number().min(0).max(50000).optional().default(0),
   mrpRupees: z.number().positive(),
   priceRupees: z.number().positive(),
   gstRate: z.number().int().min(0).max(28).default(18),

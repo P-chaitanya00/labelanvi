@@ -112,6 +112,7 @@ export default function CheckoutPage() {
           items: items.map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
+            includePant: Boolean(i.includePant),
           })),
         }),
       });

@@ -158,6 +158,9 @@ export default function AdminPage() {
     subCategory: "",
     blouseType: "NA",
     stitchingType: "NA",
+    pieceType: "NA",
+    pantAvailable: false,
+    pantPriceRupees: "",
     priceRupees: "",
     mrpRupees: "",
     gstRate: "5",
@@ -527,6 +530,18 @@ export default function AdminPage() {
           prodForm.category === "Sarees"
             ? prodForm.stitchingType || "NA"
             : "NA",
+        pieceType:
+          prodForm.category === "Dress materials"
+            ? prodForm.pieceType || "NA"
+            : "NA",
+        pantAvailable:
+          prodForm.category === "Dress materials" &&
+          prodForm.pantAvailable &&
+          Number(prodForm.pantPriceRupees) > 0,
+        pantPriceRupees:
+          prodForm.category === "Dress materials" && prodForm.pantAvailable
+            ? Number(prodForm.pantPriceRupees) || 0
+            : 0,
         priceRupees: Number(prodForm.priceRupees),
         mrpRupees: Number(prodForm.mrpRupees || prodForm.priceRupees),
         gstRate: Number(prodForm.gstRate),
@@ -570,6 +585,9 @@ export default function AdminPage() {
       subCategory: "",
       blouseType: "NA",
       stitchingType: "NA",
+      pieceType: "NA",
+      pantAvailable: false,
+      pantPriceRupees: "",
       priceRupees: "",
       mrpRupees: "",
       gstRate: "5",
@@ -589,6 +607,12 @@ export default function AdminPage() {
       subCategory: p.subCategory || "",
       blouseType: p.blouseType || "NA",
       stitchingType: p.stitchingType || "NA",
+      pieceType: p.pieceType || "NA",
+      pantAvailable: Boolean(p.pantAvailable),
+      pantPriceRupees:
+        p.pantPricePaise && p.pantPricePaise > 0
+          ? String(Math.round(p.pantPricePaise / 100))
+          : "",
       priceRupees: String(Math.round(p.pricePaise / 100)),
       mrpRupees: String(Math.round(p.mrpPaise / 100)),
       gstRate: String(p.gstRate),
@@ -978,6 +1002,9 @@ export default function AdminPage() {
                         subCategory: "",
                         blouseType: "NA",
                         stitchingType: "NA",
+                        pieceType: "NA",
+                        pantAvailable: false,
+                        pantPriceRupees: "",
                       })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
@@ -1063,6 +1090,64 @@ export default function AdminPage() {
                         <option value="Stitched">Stitched</option>
                         <option value="Unstitched">Unstitched</option>
                       </select>
+                    </div>
+                  </>
+                )}
+                {prodForm.category === "Dress materials" && (
+                  <>
+                    <div>
+                      <label className="mb-1 block font-medium">
+                        Set Option
+                      </label>
+                      <select
+                        value={prodForm.pieceType}
+                        onChange={(e) =>
+                          setProdForm({
+                            ...prodForm,
+                            pieceType: e.target.value,
+                          })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                      >
+                        <option value="NA">NA (Not Specified)</option>
+                        <option value="2 Piece">2 Piece</option>
+                        <option value="3 Piece">3 Piece</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-medium">
+                        Pant Add-on Price (₹)
+                      </label>
+                      <div className="flex h-10 items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={prodForm.pantAvailable}
+                          onChange={(e) =>
+                            setProdForm({
+                              ...prodForm,
+                              pantAvailable: e.target.checked,
+                            })
+                          }
+                          aria-label="Enable pant add-on"
+                          className="h-4 w-4 accent-[var(--accent-primary)]"
+                        />
+                        <input
+                          type="number"
+                          min={0}
+                          disabled={!prodForm.pantAvailable}
+                          value={prodForm.pantPriceRupees}
+                          onChange={(e) =>
+                            setProdForm({
+                              ...prodForm,
+                              pantPriceRupees: e.target.value,
+                            })
+                          }
+                          placeholder={
+                            prodForm.pantAvailable ? "e.g. 499" : "NA"
+                          }
+                          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 disabled:opacity-50"
+                        />
+                      </div>
                     </div>
                   </>
                 )}

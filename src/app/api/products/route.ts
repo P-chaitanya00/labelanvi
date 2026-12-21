@@ -137,6 +137,13 @@ export async function POST(req: Request) {
       d.category.toLowerCase() === "sarees" ? d.blouseType || "NA" : "NA";
     const resolvedStitchingType =
       d.category.toLowerCase() === "sarees" ? d.stitchingType || "NA" : "NA";
+    const isDressMaterial = d.category.toLowerCase() === "dress materials";
+    const resolvedPieceType = isDressMaterial ? d.pieceType || "NA" : "NA";
+    const resolvedPantPricePaise =
+      isDressMaterial && d.pantAvailable && d.pantPriceRupees > 0
+        ? Math.round(d.pantPriceRupees * 100)
+        : 0;
+    const resolvedPantAvailable = resolvedPantPricePaise > 0;
 
     const product = await prisma.product.upsert({
       where: { itemCode: d.itemCode },
@@ -147,6 +154,9 @@ export async function POST(req: Request) {
         subCategory: resolvedSubCategory,
         blouseType: resolvedBlouseType,
         stitchingType: resolvedStitchingType,
+        pieceType: resolvedPieceType,
+        pantAvailable: resolvedPantAvailable,
+        pantPricePaise: resolvedPantPricePaise,
         mrpPaise,
         pricePaise,
         gstRate: d.gstRate,
@@ -164,6 +174,9 @@ export async function POST(req: Request) {
         subCategory: resolvedSubCategory,
         blouseType: resolvedBlouseType,
         stitchingType: resolvedStitchingType,
+        pieceType: resolvedPieceType,
+        pantAvailable: resolvedPantAvailable,
+        pantPricePaise: resolvedPantPricePaise,
         mrpPaise,
         pricePaise,
         gstRate: d.gstRate,
