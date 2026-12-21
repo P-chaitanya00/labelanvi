@@ -287,49 +287,48 @@ export function Navbar({
                 if (subs.length > 0) {
                   return (
                     <div key={cat} className="flex flex-col">
-                      <div className="flex items-center justify-between rounded-lg hover:bg-[var(--bg-subtle)]">
-                        {onSelectCategory ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onSelectCategory(cat, "All");
-                              setMobileMenuOpen(false);
-                              setTimeout(() => {
-                                document
-                                  .getElementById("catalog")
-                                  ?.scrollIntoView({ behavior: "smooth" });
-                              }, 80);
-                            }}
-                            className="flex-1 px-3 py-2.5 text-left text-[var(--text-primary)]"
-                          >
-                            {cat}
-                          </button>
-                        ) : (
-                          <Link
-                            href={`/?category=${encodeURIComponent(cat)}#catalog`}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex-1 px-3 py-2.5 text-[var(--text-primary)]"
-                          >
-                            {cat}
-                          </Link>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedMobileCat(isExpanded ? null : cat)
-                          }
-                          aria-label={`Toggle ${cat} sub-sections`}
-                          className="p-2.5 text-[var(--accent-gold)]"
-                        >
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform ${
-                              isExpanded ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedMobileCat(isExpanded ? null : cat)
+                        }
+                        aria-expanded={isExpanded}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <span>{cat}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-[var(--accent-gold)] transition-transform ${
+                            isExpanded ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
                       {isExpanded && (
                         <div className="mt-1 ml-3 flex flex-col gap-0.5 border-l border-[var(--border-hairline)] pl-3 text-xs">
+                          {onSelectCategory ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onSelectCategory(cat, "All");
+                                setMobileMenuOpen(false);
+                                setTimeout(() => {
+                                  document
+                                    .getElementById("catalog")
+                                    ?.scrollIntoView({ behavior: "smooth" });
+                                }, 80);
+                              }}
+                              className="rounded-md px-2.5 py-2 text-left font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)]"
+                            >
+                              All {cat}
+                            </button>
+                          ) : (
+                            <Link
+                              href={`/?category=${encodeURIComponent(cat)}#catalog`}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="rounded-md px-2.5 py-2 font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)]"
+                            >
+                              All {cat}
+                            </Link>
+                          )}
                           {subs.map((sub) =>
                             onSelectCategory ? (
                               <button
