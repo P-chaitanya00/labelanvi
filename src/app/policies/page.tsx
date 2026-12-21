@@ -28,26 +28,6 @@ export default function PoliciesPage() {
 
         <div className="mt-8 space-y-6">
           <section
-            id="about"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
-          >
-            <h2 className="font-serif text-xl font-semibold">About Us</h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-              {config.aboutUsText}
-            </p>
-          </section>
-
-          <section
-            id="fabric-care"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
-          >
-            <h2 className="font-serif text-xl font-semibold">Fabric Care</h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-              {config.fabricCareText}
-            </p>
-          </section>
-
-          <section
             id="shipping"
             className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
           >
@@ -97,24 +77,12 @@ export default function PoliciesPage() {
           </section>
 
           <section
-            id="terms"
-            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
-          >
-            <h2 className="font-serif text-xl font-semibold">
-              4. Terms &amp; Conditions
-            </h2>
-            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
-              {config.termsText}
-            </p>
-          </section>
-
-          <section
             id="contact"
             className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-6"
           >
             <h2 className="flex items-center gap-2 font-serif text-xl font-semibold">
               <ShieldCheck className="h-5 w-5 text-[var(--accent-primary)]" />
-              <span>5. Contact &amp; Business Details</span>
+              <span>4. Contact &amp; Business Details</span>
             </h2>
             <div className="mt-3 space-y-2 text-sm text-[var(--text-secondary)]">
               <p>
