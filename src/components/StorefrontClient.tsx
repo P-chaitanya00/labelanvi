@@ -31,8 +31,8 @@ import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import {
-  SAREE_SUBCATEGORIES,
-  detectSareeSubCategory,
+  getSubCategoriesForCategory,
+  detectSubCategory,
 } from "@/config/saree-subcategories";
 
 export interface StoreProduct {
@@ -281,12 +281,15 @@ export function StorefrontClient({
 
     if (activeCategory !== "All") {
       list = list.filter((p) => p.category === activeCategory);
-      if (activeCategory === "Sarees" && activeSubCategory !== "All") {
+      if (
+        getSubCategoriesForCategory(activeCategory).length > 0 &&
+        activeSubCategory !== "All"
+      ) {
         list = list.filter((p) => {
           const resolvedSub =
             p.subCategory && p.subCategory.trim().length > 0
               ? p.subCategory
-              : detectSareeSubCategory(p.name, p.description);
+              : detectSubCategory(p.category, p.name, p.description);
           return resolvedSub.toLowerCase() === activeSubCategory.toLowerCase();
         });
       }
@@ -368,7 +371,7 @@ export function StorefrontClient({
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
                   )}
                 </button>
-                {cat === "Sarees" && active && (
+                {getSubCategoriesForCategory(cat).length > 0 && active && (
                   <ul className="mt-1.5 ml-2.5 space-y-1 border-l border-[var(--border-hairline)] pl-3">
                     <li>
                       <button
@@ -380,10 +383,10 @@ export function StorefrontClient({
                             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         }`}
                       >
-                        All Sarees
+                        All {cat}
                       </button>
                     </li>
-                    {SAREE_SUBCATEGORIES.map((sub) => (
+                    {getSubCategoriesForCategory(cat).map((sub) => (
                       <li key={sub}>
                         <button
                           type="button"
@@ -693,8 +696,9 @@ export function StorefrontClient({
             <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
               {activeCategory === "All"
                 ? "All Ethnic Wear"
-                : activeCategory === "Sarees" && activeSubCategory !== "All"
-                  ? `Sarees — ${activeSubCategory}`
+                : getSubCategoriesForCategory(activeCategory).length > 0 &&
+                    activeSubCategory !== "All"
+                  ? `${activeCategory} — ${activeSubCategory}`
                   : activeCategory}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -772,8 +776,8 @@ export function StorefrontClient({
               })}
             </div>
 
-            {/* Saree Sub-Sections Strip (visible when Sarees is selected on mobile & desktop) */}
-            {activeCategory === "Sarees" && (
+            {/* Sub-Sections Strip (visible when Sarees or Dress materials is selected) */}
+            {getSubCategoriesForCategory(activeCategory).length > 0 && (
               <div className="mb-5 flex gap-2 overflow-x-auto pb-1.5">
                 <button
                   type="button"
@@ -784,9 +788,9 @@ export function StorefrontClient({
                       : "border border-[var(--border-strong)] bg-white text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
                   }`}
                 >
-                  All Sarees
+                  All {activeCategory}
                 </button>
-                {SAREE_SUBCATEGORIES.map((sub) => {
+                {getSubCategoriesForCategory(activeCategory).map((sub) => {
                   const subActive = activeSubCategory === sub;
                   return (
                     <button

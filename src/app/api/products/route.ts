@@ -5,7 +5,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { ProductUpsertSchema } from "@/lib/validation";
 import { slugify } from "@/lib/format";
 import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
-import { detectSareeSubCategory } from "@/config/saree-subcategories";
+import { detectSubCategory } from "@/config/saree-subcategories";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -127,10 +127,12 @@ export async function POST(req: Request) {
     const mrpPaise = Math.round(d.mrpRupees * 100);
     const pricePaise = Math.round(d.priceRupees * 100);
     const slug = `${slugify(d.name)}-${slugify(d.itemCode)}`;
-    const resolvedSubCategory =
-      d.category.toLowerCase() === "sarees"
-        ? detectSareeSubCategory(d.name, d.description, d.subCategory)
-        : "";
+    const resolvedSubCategory = detectSubCategory(
+      d.category,
+      d.name,
+      d.description,
+      d.subCategory
+    );
 
     const product = await prisma.product.upsert({
       where: { itemCode: d.itemCode },

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
-import { detectSareeSubCategory } from "@/config/saree-subcategories";
+import { detectSubCategory } from "@/config/saree-subcategories";
 
 function parseCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -189,10 +189,12 @@ export async function POST(req: Request) {
         descIdx !== -1 && cols[descIdx]
           ? cols[descIdx].trim()
           : `${name} — synced from myBillBook (${itemCode}).`;
-      const subCategory =
-        category.toLowerCase() === "sarees"
-          ? detectSareeSubCategory(name, description, rawSubCat)
-          : "";
+      const subCategory = detectSubCategory(
+        category,
+        name,
+        description,
+        rawSubCat
+      );
       const csvImageUrl = imgIdx !== -1 ? (cols[imgIdx] || "").trim() : "";
 
       if (!itemCode || !name || Number.isNaN(rawPrice) || rawPrice <= 0) {

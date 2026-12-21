@@ -21,7 +21,7 @@ import {
 import { formatINR } from "@/lib/format";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
-import { SAREE_SUBCATEGORIES } from "@/config/saree-subcategories";
+import { getSubCategoriesForCategory } from "@/config/saree-subcategories";
 
 interface EmailLog {
   id: string;
@@ -515,7 +515,10 @@ export default function AdminPage() {
         itemCode: prodForm.itemCode,
         name: prodForm.name,
         category: prodForm.category,
-        subCategory: prodForm.category === "Sarees" ? prodForm.subCategory : "",
+        subCategory:
+          getSubCategoriesForCategory(prodForm.category).length > 0
+            ? prodForm.subCategory
+            : "",
         priceRupees: Number(prodForm.priceRupees),
         mrpRupees: Number(prodForm.mrpRupees || prodForm.priceRupees),
         gstRate: Number(prodForm.gstRate),
@@ -960,8 +963,7 @@ export default function AdminPage() {
                       setProdForm({
                         ...prodForm,
                         category: e.target.value,
-                        subCategory:
-                          e.target.value === "Sarees" ? prodForm.subCategory : "",
+                        subCategory: "",
                       })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
@@ -980,10 +982,10 @@ export default function AdminPage() {
                       ))}
                   </select>
                 </div>
-                {prodForm.category === "Sarees" && (
+                {getSubCategoriesForCategory(prodForm.category).length > 0 && (
                   <div className="col-span-2">
                     <label className="mb-1 block font-medium">
-                      Saree Sub-Section
+                      {prodForm.category} Sub-Section
                     </label>
                     <select
                       value={prodForm.subCategory}
@@ -998,11 +1000,13 @@ export default function AdminPage() {
                       <option value="">
                         Auto-detect from Product Name / Description
                       </option>
-                      {SAREE_SUBCATEGORIES.map((sub) => (
-                        <option key={sub} value={sub}>
-                          {sub}
-                        </option>
-                      ))}
+                      {getSubCategoriesForCategory(prodForm.category).map(
+                        (sub) => (
+                          <option key={sub} value={sub}>
+                            {sub}
+                          </option>
+                        )
+                      )}
                     </select>
                   </div>
                 )}

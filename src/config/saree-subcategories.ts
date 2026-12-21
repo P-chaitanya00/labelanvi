@@ -12,7 +12,26 @@ export const SAREE_SUBCATEGORIES = [
   "Maheswari silk",
 ] as const;
 
+export const DRESS_MATERIAL_SUBCATEGORIES = [
+  "Maheswari silk",
+  "Chandeti silk",
+  "Cotton kota",
+  "Ajrak",
+  "Silk kota",
+  "Jamdhani maslin",
+  "Jamdhani chanderi",
+] as const;
+
 export type SareeSubCategory = (typeof SAREE_SUBCATEGORIES)[number];
+export type DressMaterialSubCategory =
+  (typeof DRESS_MATERIAL_SUBCATEGORIES)[number];
+
+export function getSubCategoriesForCategory(category: string): readonly string[] {
+  const norm = category.trim().toLowerCase();
+  if (norm === "sarees") return SAREE_SUBCATEGORIES;
+  if (norm === "dress materials") return DRESS_MATERIAL_SUBCATEGORIES;
+  return [];
+}
 
 /**
  * Auto-detects the closest Saree sub-section from an explicit value,
@@ -67,5 +86,65 @@ export function detectSareeSubCategory(
     return "Fancy";
   }
 
+  return "";
+}
+
+/**
+ * Auto-detects the closest Dress Material sub-section from an explicit value,
+ * product name, or description.
+ */
+export function detectDressMaterialSubCategory(
+  name: string,
+  description = "",
+  explicit = ""
+): string {
+  const cleanExplicit = explicit.trim();
+  if (cleanExplicit) {
+    const exact = DRESS_MATERIAL_SUBCATEGORIES.find(
+      (s) => s.toLowerCase() === cleanExplicit.toLowerCase()
+    );
+    if (exact) return exact;
+  }
+
+  const hay = `${cleanExplicit} ${name} ${description}`.toLowerCase();
+
+  if (/(jamdhani\s*chanderi|jamdani\s*chanderi|jamdhani\s*chandeti)/.test(hay)) {
+    return "Jamdhani chanderi";
+  }
+  if (/(jamdhani\s*maslin|jamdani\s*maslin|jamdhani\s*muslin|jamdani\s*muslin)/.test(hay)) {
+    return "Jamdhani maslin";
+  }
+  if (/silk\s*kota/.test(hay)) {
+    return "Silk kota";
+  }
+  if (/cotton\s*kota/.test(hay)) {
+    return "Cotton kota";
+  }
+  if (/(ajrak|ajrakh)/.test(hay)) {
+    return "Ajrak";
+  }
+  if (/(maheswari|maheshwari)/.test(hay)) {
+    return "Maheswari silk";
+  }
+  if (/(chandeti|chanderi)/.test(hay)) {
+    return "Chandeti silk";
+  }
+
+  return "";
+}
+
+export function detectSubCategory(
+  category: string,
+  name: string,
+  description = "",
+  explicit = ""
+): string {
+  const norm = category.trim().toLowerCase();
+  if (norm === "sarees") {
+    return detectSareeSubCategory(name, description, explicit);
+  }
+  if (norm === "dress materials") {
+    return detectDressMaterialSubCategory(name, description, explicit);
+  }
   return "";
 }
