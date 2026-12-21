@@ -21,6 +21,7 @@ import {
 import { formatINR } from "@/lib/format";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
+import { SAREE_SUBCATEGORIES } from "@/config/saree-subcategories";
 
 interface EmailLog {
   id: string;
@@ -154,6 +155,7 @@ export default function AdminPage() {
     itemCode: "",
     name: "",
     category: "Sarees",
+    subCategory: "",
     priceRupees: "",
     mrpRupees: "",
     gstRate: "5",
@@ -513,6 +515,7 @@ export default function AdminPage() {
         itemCode: prodForm.itemCode,
         name: prodForm.name,
         category: prodForm.category,
+        subCategory: prodForm.category === "Sarees" ? prodForm.subCategory : "",
         priceRupees: Number(prodForm.priceRupees),
         mrpRupees: Number(prodForm.mrpRupees || prodForm.priceRupees),
         gstRate: Number(prodForm.gstRate),
@@ -553,6 +556,7 @@ export default function AdminPage() {
       itemCode: `ANV-${nextNum}`,
       name: "",
       category: activeConfig.navCategories[0] || "Sarees",
+      subCategory: "",
       priceRupees: "",
       mrpRupees: "",
       gstRate: "5",
@@ -952,7 +956,12 @@ export default function AdminPage() {
                     required
                     value={prodForm.category}
                     onChange={(e) =>
-                      setProdForm({ ...prodForm, category: e.target.value })
+                      setProdForm({
+                        ...prodForm,
+                        category: e.target.value,
+                        subCategory:
+                          e.target.value === "Sarees" ? prodForm.subCategory : "",
+                      })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
                   >
@@ -970,6 +979,32 @@ export default function AdminPage() {
                       ))}
                   </select>
                 </div>
+                {prodForm.category === "Sarees" && (
+                  <div className="col-span-2">
+                    <label className="mb-1 block font-medium">
+                      Saree Sub-Section
+                    </label>
+                    <select
+                      value={prodForm.subCategory}
+                      onChange={(e) =>
+                        setProdForm({
+                          ...prodForm,
+                          subCategory: e.target.value,
+                        })
+                      }
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    >
+                      <option value="">
+                        Auto-detect from Product Name / Description
+                      </option>
+                      {SAREE_SUBCATEGORIES.map((sub) => (
+                        <option key={sub} value={sub}>
+                          {sub}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div className="col-span-2">
                   <label className="mb-1 block font-medium">Product Name</label>
                   <input

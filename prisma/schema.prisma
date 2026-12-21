@@ -14,6 +14,7 @@ model Product {
   slug        String      @unique
   description String
   category    String
+  subCategory String      @default("")
   mrpPaise    Int
   pricePaise  Int
   gstRate     Int         @default(18)

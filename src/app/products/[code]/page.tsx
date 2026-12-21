@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
+import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
 import { ProductDetailClient } from "@/components/ProductDetailClient";
 
 async function ProductDetailLoader({
@@ -16,6 +17,7 @@ async function ProductDetailLoader({
 
   let product = null;
   try {
+    await ensureProductSubCategoryColumn();
     product = await prisma.product.findFirst({
       where: {
         OR: [{ itemCode: decodedCode }, { slug: code.toLowerCase() }],

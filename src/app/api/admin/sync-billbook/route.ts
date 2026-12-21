@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { slugify } from "@/lib/format";
+import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
+import { detectSareeSubCategory } from "@/config/saree-subcategories";
 
 function parseCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -48,6 +50,7 @@ interface ParsedRow {
   stock: number;
   gstRate: number;
   category: string;
+  subCategory: string;
   description: string;
   csvImageUrl: string;
 }
@@ -58,6 +61,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    await ensureProductSubCategoryColumn();
     const { csvText } = (await req.json()) as { csvText?: string };
     if (!csvText || typeof csvText !== "string") {
       return NextResponse.json(
@@ -117,6 +121,14 @@ export async function POST(req: Request) {
       "taxRate",
     ]);
     const catIdx = findColumnIndex(headers, ["category", "group"]);
+    const subCatIdx = findColumnIndex(headers, [
+      "subCategory",
+      "sub_category",
+      "subSection",
+      "sub_section",
+      "weave",
+      "type",
+    ]);
     const descIdx = findColumnIndex(headers, ["description", "details"]);
     const imgIdx = findColumnIndex(headers, [
       "imageUrl",
@@ -171,10 +183,16 @@ export async function POST(req: Request) {
           : 18;
       const category =
         catIdx !== -1 && cols[catIdx] ? cols[catIdx].trim() : "Sarees";
+      const rawSubCat =
+        subCatIdx !== -1 && cols[subCatIdx] ? cols[subCatIdx].trim() : "";
       const description =
         descIdx !== -1 && cols[descIdx]
           ? cols[descIdx].trim()
           : `${name} — synced from myBillBook (${itemCode}).`;
+      const subCategory =
+        category.toLowerCase() === "sarees"
+          ? detectSareeSubCategory(name, description, rawSubCat)
+          : "";
       const csvImageUrl = imgIdx !== -1 ? (cols[imgIdx] || "").trim() : "";
 
       if (!itemCode || !name || Number.isNaN(rawPrice) || rawPrice <= 0) {
@@ -195,6 +213,7 @@ export async function POST(req: Request) {
         stock,
         gstRate,
         category,
+        subCategory,
         description,
         csvImageUrl,
       });
@@ -230,6 +249,7 @@ export async function POST(req: Request) {
                 stock: row.stock,
                 gstRate: row.gstRate,
                 category: row.category,
+                subCategory: row.subCategory,
                 description: row.description,
                 ...(row.csvImageUrl ? { imageUrl: row.csvImageUrl } : {}),
                 isActive: true,
@@ -244,6 +264,7 @@ export async function POST(req: Request) {
                 slug: `${slugify(row.name)}-${slugify(row.itemCode)}`,
                 description: row.description,
                 category: row.category,
+                subCategory: row.subCategory,
                 mrpPaise: row.mrpPaise,
                 pricePaise: row.pricePaise,
                 gstRate: row.gstRate,

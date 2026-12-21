@@ -2,20 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { CustomerAuthModal } from "./CustomerAuthModal";
 import { CustomizationModal } from "./CustomizationModal";
 import { SizeChartModal } from "./SizeChartModal";
+import { SAREE_SUBCATEGORIES } from "@/config/saree-subcategories";
 
 export function Navbar({
   onFocusSearch,
   onSelectCategory,
 }: {
   onFocusSearch?: () => void;
-  onSelectCategory?: (category: string) => void;
+  onSelectCategory?: (category: string, subCategory?: string) => void;
 }) {
   const { totalCount, setDrawerOpen } = useCart();
   const { user: customerUser, setUser: setCustomerUser } = useCustomerAuth();
@@ -24,6 +25,7 @@ export function Navbar({
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  const [mobileSareesOpen, setMobileSareesOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -77,12 +79,89 @@ export function Navbar({
             className="hidden items-center gap-3 text-xs font-medium tracking-wide text-white uppercase lg:flex xl:gap-4 xl:text-sm"
           >
             {navCategories.map((cat) =>
-              onSelectCategory ? (
+              cat === "Sarees" ? (
+                <div key={cat} className="group relative">
+                  {onSelectCategory ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectCategory(cat, "All");
+                        document
+                          .getElementById("catalog")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className="anvi-interactive inline-flex h-10 items-center gap-1 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+                    >
+                      <span>{cat}</span>
+                      <ChevronDown className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/?category=${encodeURIComponent(cat)}#catalog`}
+                      className="anvi-interactive inline-flex h-10 items-center gap-1 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+                    >
+                      <span>{cat}</span>
+                      <ChevronDown className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
+                    </Link>
+                  )}
+                  <div className="invisible absolute top-full left-0 z-40 mt-2 w-56 rounded-2xl border border-[var(--accent-gold)]/40 bg-[var(--bg-canvas)] p-2 text-xs text-[var(--text-primary)] opacity-0 shadow-2xl transition-all duration-150 group-hover:visible group-hover:opacity-100">
+                    {onSelectCategory ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectCategory("Sarees", "All");
+                          document
+                            .getElementById("catalog")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <span>All Sarees</span>
+                      </button>
+                    ) : (
+                      <Link
+                        href="/?category=Sarees#catalog"
+                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 font-semibold text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)]"
+                      >
+                        <span>All Sarees</span>
+                      </Link>
+                    )}
+                    <div className="my-1 border-t border-[var(--border-hairline)]" />
+                    <div className="max-h-72 overflow-y-auto">
+                      {SAREE_SUBCATEGORIES.map((sub) =>
+                        onSelectCategory ? (
+                          <button
+                            key={sub}
+                            type="button"
+                            onClick={() => {
+                              onSelectCategory("Sarees", sub);
+                              document
+                                .getElementById("catalog")
+                                ?.scrollIntoView({ behavior: "smooth" });
+                            }}
+                            className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left normal-case hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                          >
+                            <span>{sub}</span>
+                          </button>
+                        ) : (
+                          <Link
+                            key={sub}
+                            href={`/?category=Sarees&sub=${encodeURIComponent(sub)}#catalog`}
+                            className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 normal-case hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                          >
+                            <span>{sub}</span>
+                          </Link>
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : onSelectCategory ? (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => {
-                    onSelectCategory(cat);
+                    onSelectCategory(cat, "All");
                     document
                       .getElementById("catalog")
                       ?.scrollIntoView({ behavior: "smooth" });
@@ -192,17 +271,92 @@ export function Navbar({
               </button>
             </div>
 
-            <nav className="mt-5 flex flex-col gap-1.5 text-sm font-medium text-[var(--text-primary)]">
+            <nav className="mt-5 flex flex-1 flex-col gap-1.5 overflow-y-auto text-sm font-medium text-[var(--text-primary)]">
               <p className="px-2 pb-1 text-[10px] font-semibold tracking-wider text-[var(--text-secondary)] uppercase">
                 Collections
               </p>
               {navCategories.map((cat) =>
-                onSelectCategory ? (
+                cat === "Sarees" ? (
+                  <div key={cat} className="flex flex-col">
+                    <div className="flex items-center justify-between rounded-lg hover:bg-[var(--bg-subtle)]">
+                      {onSelectCategory ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectCategory("Sarees", "All");
+                            setMobileMenuOpen(false);
+                            setTimeout(() => {
+                              document
+                                .getElementById("catalog")
+                                ?.scrollIntoView({ behavior: "smooth" });
+                            }, 80);
+                          }}
+                          className="flex-1 px-3 py-2.5 text-left text-[var(--text-primary)]"
+                        >
+                          Sarees
+                        </button>
+                      ) : (
+                        <Link
+                          href="/?category=Sarees#catalog"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex-1 px-3 py-2.5 text-[var(--text-primary)]"
+                        >
+                          Sarees
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setMobileSareesOpen((v) => !v)}
+                        aria-label="Toggle Saree sub-sections"
+                        className="p-2.5 text-[var(--accent-gold)]"
+                      >
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${
+                            mobileSareesOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                    </div>
+                    {mobileSareesOpen && (
+                      <div className="mt-1 ml-3 flex flex-col gap-0.5 border-l border-[var(--border-hairline)] pl-3 text-xs">
+                        {SAREE_SUBCATEGORIES.map((sub) =>
+                          onSelectCategory ? (
+                            <button
+                              key={sub}
+                              type="button"
+                              onClick={() => {
+                                onSelectCategory("Sarees", sub);
+                                setMobileMenuOpen(false);
+                                setTimeout(() => {
+                                  document
+                                    .getElementById("catalog")
+                                    ?.scrollIntoView({ behavior: "smooth" });
+                                }, 80);
+                              }}
+                              className="rounded-md px-2.5 py-2 text-left text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                            >
+                              {sub}
+                            </button>
+                          ) : (
+                            <Link
+                              key={sub}
+                              href={`/?category=Sarees&sub=${encodeURIComponent(sub)}#catalog`}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="rounded-md px-2.5 py-2 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--accent-primary)]"
+                            >
+                              {sub}
+                            </Link>
+                          )
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : onSelectCategory ? (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => {
-                      onSelectCategory(cat);
+                      onSelectCategory(cat, "All");
                       setMobileMenuOpen(false);
                       setTimeout(() => {
                         document

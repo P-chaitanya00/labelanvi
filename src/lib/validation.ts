@@ -44,6 +44,7 @@ export const ProductUpsertSchema = z.object({
   name: z.string().trim().min(2).max(140),
   description: z.string().trim().min(4).max(2000),
   category: z.string().trim().min(2).max(60),
+  subCategory: z.string().trim().max(80).optional().default(""),
   mrpRupees: z.number().positive(),
   priceRupees: z.number().positive(),
   gstRate: z.number().int().min(0).max(28).default(18),

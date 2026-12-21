@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
+import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
 import { StorefrontClient } from "@/components/StorefrontClient";
 import { HomeLoadingFallback } from "@/components/HomeLoadingFallback";
 
@@ -22,6 +23,7 @@ async function StorefrontLoader() {
   }));
 
   try {
+    await ensureProductSubCategoryColumn();
     let products;
     try {
       products = await prisma.product.findMany({

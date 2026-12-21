@@ -4,6 +4,8 @@ import { INITIAL_PRODUCTS } from "@/lib/seed";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ProductUpsertSchema } from "@/lib/validation";
 import { slugify } from "@/lib/format";
+import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
+import { detectSareeSubCategory } from "@/config/saree-subcategories";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -12,6 +14,7 @@ export async function GET(req: Request) {
   const category = searchParams.get("category")?.trim();
 
   try {
+    await ensureProductSubCategoryColumn();
     const includeInactive =
       searchParams.get("all") === "true" && (await isAdminAuthenticated());
 
@@ -110,6 +113,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    await ensureProductSubCategoryColumn();
     const body = await req.json();
     const parsed = ProductUpsertSchema.safeParse(body);
     if (!parsed.success) {
@@ -123,6 +127,10 @@ export async function POST(req: Request) {
     const mrpPaise = Math.round(d.mrpRupees * 100);
     const pricePaise = Math.round(d.priceRupees * 100);
     const slug = `${slugify(d.name)}-${slugify(d.itemCode)}`;
+    const resolvedSubCategory =
+      d.category.toLowerCase() === "sarees"
+        ? detectSareeSubCategory(d.name, d.description, d.subCategory)
+        : "";
 
     const product = await prisma.product.upsert({
       where: { itemCode: d.itemCode },
@@ -130,6 +138,7 @@ export async function POST(req: Request) {
         name: d.name,
         description: d.description,
         category: d.category,
+        subCategory: resolvedSubCategory,
         mrpPaise,
         pricePaise,
         gstRate: d.gstRate,
@@ -144,6 +153,7 @@ export async function POST(req: Request) {
         slug,
         description: d.description,
         category: d.category,
+        subCategory: resolvedSubCategory,
         mrpPaise,
         pricePaise,
         gstRate: d.gstRate,

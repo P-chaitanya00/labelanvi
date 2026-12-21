@@ -30,6 +30,10 @@ import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
+import {
+  SAREE_SUBCATEGORIES,
+  detectSareeSubCategory,
+} from "@/config/saree-subcategories";
 
 export interface StoreProduct {
   id: string;
@@ -38,6 +42,7 @@ export interface StoreProduct {
   slug: string;
   description: string;
   category: string;
+  subCategory?: string;
   mrpPaise: number;
   pricePaise: number;
   gstRate: number;
@@ -65,6 +70,7 @@ export function StorefrontClient({
   const [products, setProducts] = useState<StoreProduct[]>(initialProducts);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
+  const [activeSubCategory, setActiveSubCategory] = useState("All");
   const [priceFilter, setPriceFilter] = useState<PriceFilter>("ALL");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("FEATURED");
@@ -87,11 +93,14 @@ export function StorefrontClient({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const catParam = new URLSearchParams(window.location.search).get("category");
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get("category");
+    const subParam = params.get("sub");
     if (catParam) {
       window.__anviStorefrontVisited = true;
       const id = requestAnimationFrame(() => {
         setActiveCategory(catParam);
+        setActiveSubCategory(subParam || "All");
         setTimeout(() => {
           document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
         }, 150);
@@ -109,6 +118,9 @@ export function StorefrontClient({
             if (typeof saved.query === "string") setQuery(saved.query);
             if (typeof saved.activeCategory === "string") {
               setActiveCategory(saved.activeCategory);
+            }
+            if (typeof saved.activeSubCategory === "string") {
+              setActiveSubCategory(saved.activeSubCategory);
             }
             if (saved.priceFilter) setPriceFilter(saved.priceFilter);
             if (typeof saved.inStockOnly === "boolean") {
@@ -147,6 +159,7 @@ export function StorefrontClient({
           JSON.stringify({
             query,
             activeCategory,
+            activeSubCategory,
             priceFilter,
             inStockOnly,
             sortBy,
@@ -171,7 +184,7 @@ export function StorefrontClient({
       window.removeEventListener("scroll", onScroll);
       if (timer) clearTimeout(timer);
     };
-  }, [query, activeCategory, priceFilter, inStockOnly, sortBy, exactMatchNotice, products]);
+  }, [query, activeCategory, activeSubCategory, priceFilter, inStockOnly, sortBy, exactMatchNotice, products]);
 
   // Close open modals cleanly on browser Back button
   useEffect(() => {
@@ -255,6 +268,7 @@ export function StorefrontClient({
   function clearAllFilters() {
     setQuery("");
     setActiveCategory("All");
+    setActiveSubCategory("All");
     setPriceFilter("ALL");
     setInStockOnly(false);
     setSortBy("FEATURED");
@@ -267,6 +281,15 @@ export function StorefrontClient({
 
     if (activeCategory !== "All") {
       list = list.filter((p) => p.category === activeCategory);
+      if (activeCategory === "Sarees" && activeSubCategory !== "All") {
+        list = list.filter((p) => {
+          const resolvedSub =
+            p.subCategory && p.subCategory.trim().length > 0
+              ? p.subCategory
+              : detectSareeSubCategory(p.name, p.description);
+          return resolvedSub.toLowerCase() === activeSubCategory.toLowerCase();
+        });
+      }
     }
     if (inStockOnly) {
       list = list.filter((p) => p.stock > 0);
@@ -330,7 +353,10 @@ export function StorefrontClient({
               <li key={cat}>
                 <button
                   type="button"
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setActiveSubCategory("All");
+                  }}
                   className={`anvi-interactive flex w-full items-center justify-between py-1 text-left ${
                     active
                       ? "font-semibold text-[var(--accent-primary)]"
@@ -342,6 +368,38 @@ export function StorefrontClient({
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
                   )}
                 </button>
+                {cat === "Sarees" && active && (
+                  <ul className="mt-1.5 ml-2.5 space-y-1 border-l border-[var(--border-hairline)] pl-3">
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSubCategory("All")}
+                        className={`w-full py-0.5 text-left text-[11px] ${
+                          activeSubCategory === "All"
+                            ? "font-semibold text-[var(--accent-primary)]"
+                            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        All Sarees
+                      </button>
+                    </li>
+                    {SAREE_SUBCATEGORIES.map((sub) => (
+                      <li key={sub}>
+                        <button
+                          type="button"
+                          onClick={() => setActiveSubCategory(sub)}
+                          className={`w-full py-0.5 text-left text-[11px] ${
+                            activeSubCategory === sub
+                              ? "font-semibold text-[var(--accent-primary)]"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {sub}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             );
           })}
@@ -423,8 +481,9 @@ export function StorefrontClient({
         onClose={() => setSizeChartOpen(false)}
       />
       <Navbar
-        onSelectCategory={(cat) => {
+        onSelectCategory={(cat, sub) => {
           setActiveCategory(cat);
+          setActiveSubCategory(sub || "All");
           setQuery("");
           setProducts(initialProducts);
           setExactMatchNotice(null);
@@ -632,7 +691,11 @@ export function StorefrontClient({
         <div className="flex flex-col gap-3.5 border-b border-[var(--border-hairline)] pb-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 lg:flex-col lg:items-start">
             <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
-              {activeCategory === "All" ? "All Ethnic Wear" : activeCategory}
+              {activeCategory === "All"
+                ? "All Ethnic Wear"
+                : activeCategory === "Sarees" && activeSubCategory !== "All"
+                  ? `Sarees — ${activeSubCategory}`
+                  : activeCategory}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
               {displayedProducts.length} style(s) available
@@ -686,15 +749,18 @@ export function StorefrontClient({
           {/* Product Grid */}
           <div className="lg:col-span-10">
             {/* Mobile Quick Category Strip */}
-            <div className="mb-5 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            <div className="mb-3 flex gap-2 overflow-x-auto pb-1 lg:hidden">
               {categories.map((cat) => {
                 const active = activeCategory === cat;
                 return (
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`anvi-interactive shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      setActiveSubCategory("All");
+                    }}
+                    className={`anvi-interactive shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium ${
                       active
                         ? "bg-[var(--accent-gold)] text-white"
                         : "border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
@@ -705,6 +771,40 @@ export function StorefrontClient({
                 );
               })}
             </div>
+
+            {/* Saree Sub-Sections Strip (visible when Sarees is selected on mobile & desktop) */}
+            {activeCategory === "Sarees" && (
+              <div className="mb-5 flex gap-2 overflow-x-auto pb-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveSubCategory("All")}
+                  className={`anvi-interactive shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                    activeSubCategory === "All"
+                      ? "bg-[var(--bg-dark)] text-white"
+                      : "border border-[var(--border-strong)] bg-white text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                  }`}
+                >
+                  All Sarees
+                </button>
+                {SAREE_SUBCATEGORIES.map((sub) => {
+                  const subActive = activeSubCategory === sub;
+                  return (
+                    <button
+                      key={sub}
+                      type="button"
+                      onClick={() => setActiveSubCategory(sub)}
+                      className={`anvi-interactive shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                        subActive
+                          ? "bg-[var(--bg-dark)] text-white"
+                          : "border border-[var(--border-strong)] bg-white text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                      }`}
+                    >
+                      {sub}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {displayedProducts.length === 0 ? (
               <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-12 text-center">
