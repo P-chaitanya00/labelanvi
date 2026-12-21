@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded, INITIAL_PRODUCTS } from "@/lib/seed";
 import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
-import { StorefrontClient } from "@/components/StorefrontClient";
+import { StorefrontClient, type StoreProduct } from "@/components/StorefrontClient";
 import { HomeLoadingFallback } from "@/components/HomeLoadingFallback";
 
 async function StorefrontLoader() {
@@ -17,7 +17,7 @@ async function StorefrontLoader() {
     return <StorefrontClient initialProducts={fallbackProducts} />;
   }
 
-  let loadedProducts = INITIAL_PRODUCTS.map((p) => ({
+  let loadedProducts: StoreProduct[] = INITIAL_PRODUCTS.map((p) => ({
     ...p,
     id: p.itemCode,
   }));
