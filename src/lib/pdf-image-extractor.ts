@@ -34,7 +34,7 @@ function multiplyMatrix(m1: number[], m2: number[]): number[] {
 }
 
 function encodeHighQualityCanvas(canvas: HTMLCanvasElement): string {
-  const maxDim = 1200;
+  const maxDim = 960;
   let targetCanvas = canvas;
   if (canvas.width > maxDim || canvas.height > maxDim) {
     const ratio =
@@ -53,11 +53,15 @@ function encodeHighQualityCanvas(canvas: HTMLCanvasElement): string {
     }
   }
 
-  const webp = targetCanvas.toDataURL("image/webp", 0.9);
-  if (webp.startsWith("data:image/webp") && webp.length < 480_000) {
+  const webp = targetCanvas.toDataURL("image/webp", 0.8);
+  if (webp.startsWith("data:image/webp") && webp.length < 180_000) {
     return webp;
   }
-  const jpg = targetCanvas.toDataURL("image/jpeg", 0.88);
+  const compactWebp = targetCanvas.toDataURL("image/webp", 0.7);
+  if (compactWebp.startsWith("data:image/webp") && compactWebp.length < 280_000) {
+    return compactWebp;
+  }
+  const jpg = targetCanvas.toDataURL("image/jpeg", 0.76);
   if (jpg.length < 480_000) return jpg;
   return targetCanvas.toDataURL("image/jpeg", 0.78);
 }

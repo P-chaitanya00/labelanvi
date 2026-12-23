@@ -122,13 +122,15 @@ async function dispatchSingleEmail(params: {
     }
   }
 
+  const compactHtml = params.htmlBody.replace(/\s{2,}/g, " ").trim();
+
   await prisma.emailLog.create({
     data: {
       orderId: params.orderId,
       recipientRole: params.recipientRole,
       toEmail: params.toEmail,
       subject: params.subject,
-      htmlBody: params.htmlBody,
+      htmlBody: compactHtml,
       status,
       providerId,
     },

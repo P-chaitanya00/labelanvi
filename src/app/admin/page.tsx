@@ -362,7 +362,7 @@ export default function AdminPage() {
       const url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const maxDim = 800;
+        const maxDim = 900;
         let { width, height } = img;
         if (width > maxDim || height > maxDim) {
           if (width > height) {
@@ -381,29 +381,47 @@ export default function AdminPage() {
           resolve(file);
           return;
         }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, 0, 0, width, height);
         canvas.toBlob(
           (blob) => {
-            if (blob && blob.size <= 350 * 1024) {
+            if (blob && blob.size <= 150 * 1024) {
               resolve(new File([blob], "product.webp", { type: "image/webp" }));
             } else {
               canvas.toBlob(
-                (jpgBlob) => {
-                  if (jpgBlob) {
+                (smallerWebp) => {
+                  if (smallerWebp && smallerWebp.size <= 240 * 1024) {
                     resolve(
-                      new File([jpgBlob], "product.jpg", { type: "image/jpeg" })
+                      new File([smallerWebp], "product.webp", {
+                        type: "image/webp",
+                      })
                     );
                   } else {
-                    resolve(file);
+                    canvas.toBlob(
+                      (jpgBlob) => {
+                        if (jpgBlob) {
+                          resolve(
+                            new File([jpgBlob], "product.jpg", {
+                              type: "image/jpeg",
+                            })
+                          );
+                        } else {
+                          resolve(blob ? new File([blob], "product.webp", { type: "image/webp" }) : file);
+                        }
+                      },
+                      "image/jpeg",
+                      0.72
+                    );
                   }
                 },
-                "image/jpeg",
-                0.76
+                "image/webp",
+                0.68
               );
             }
           },
           "image/webp",
-          0.8
+          0.78
         );
       };
       img.onerror = () => {
