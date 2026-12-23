@@ -145,6 +145,8 @@ export async function POST(req: Request) {
         : 0;
     const resolvedPantAvailable = resolvedPantPricePaise > 0;
 
+    const resolvedImageUrl = d.imageUrl.trim() || "/products/placeholder.svg";
+
     const product = await prisma.product.upsert({
       where: { itemCode: d.itemCode },
       update: {
@@ -161,7 +163,7 @@ export async function POST(req: Request) {
         pricePaise,
         gstRate: d.gstRate,
         stock: d.stock,
-        imageUrl: d.imageUrl,
+        imageUrl: resolvedImageUrl,
         isActive: d.isActive,
         showInCatalog: d.showInCatalog,
       },
@@ -181,7 +183,7 @@ export async function POST(req: Request) {
         pricePaise,
         gstRate: d.gstRate,
         stock: d.stock,
-        imageUrl: d.imageUrl,
+        imageUrl: resolvedImageUrl,
         isActive: d.isActive,
         showInCatalog: d.showInCatalog,
       },

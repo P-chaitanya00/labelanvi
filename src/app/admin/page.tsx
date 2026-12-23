@@ -22,6 +22,10 @@ import { formatINR } from "@/lib/format";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
 import { getSubCategoriesForCategory } from "@/config/saree-subcategories";
+import {
+  extractImagesAndCodesFromPdf,
+  type ExtractedPdfProductImage,
+} from "@/lib/pdf-image-extractor";
 
 interface EmailLog {
   id: string;
@@ -175,6 +179,14 @@ export default function AdminPage() {
   });
   const [prodMessage, setProdMessage] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
+
+  // PDF Bulk Product Image Upload state
+  const [pdfExtracting, setPdfExtracting] = useState(false);
+  const [pdfSaving, setPdfSaving] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState<string | null>(null);
+  const [pdfExtractedItems, setPdfExtractedItems] = useState<
+    ExtractedPdfProductImage[]
+  >([]);
 
   async function loadDashboardData() {
     const [prodRes, ordRes, setRes, offRes, custRes] = await Promise.all([
@@ -514,12 +526,93 @@ export default function AdminPage() {
     }
   }
 
+  async function handlePdfImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPdfExtracting(true);
+    setPdfExtractedItems([]);
+    setPdfMessage("Reading PDF pages and extracting high-resolution images...");
+    try {
+      const knownCodes = products.map((p) => p.itemCode);
+      const extracted = await extractImagesAndCodesFromPdf(
+        file,
+        knownCodes,
+        (page, total) =>
+          setPdfMessage(`Extracting images from page ${page} of ${total}...`)
+      );
+      setPdfExtractedItems(extracted);
+      if (extracted.length === 0) {
+        setPdfMessage(
+          "No product codes with images were detected in this PDF. Make sure item codes (e.g. ANV-101) appear near each photo."
+        );
+      } else {
+        setPdfMessage(
+          `Extracted ${extracted.length} high-res image(s). Verify the codes below and click Upload & Tag All Images.`
+        );
+      }
+    } catch (err) {
+      console.error("PDF extract error:", err);
+      setPdfMessage("Could not read this PDF file. Please try another PDF.");
+    } finally {
+      setPdfExtracting(false);
+    }
+  }
+
+  async function handleUploadExtractedPdfImages() {
+    if (pdfExtractedItems.length === 0) return;
+    setPdfSaving(true);
+    setPdfMessage("Saving and tagging images to product codes...");
+    try {
+      const res = await fetch("/api/admin/bulk-images", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: pdfExtractedItems.map((it) => ({
+            itemCode: it.itemCode.trim().toUpperCase(),
+            imageUrl: it.imageDataUrl,
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPdfMessage(data.error || "Failed to save extracted images.");
+        return;
+      }
+
+      const imageMap = new Map(
+        pdfExtractedItems.map((it) => [
+          it.itemCode.trim().toUpperCase(),
+          it.imageDataUrl,
+        ])
+      );
+      setProducts((prev) =>
+        prev.map((p) => {
+          const updatedImg = imageMap.get(p.itemCode.toUpperCase());
+          return updatedImg ? { ...p, imageUrl: updatedImg } : p;
+        })
+      );
+
+      const unmatchedNote =
+        data.unmatchedCodes?.length > 0
+          ? ` Unmatched codes (not in DB yet): ${data.unmatchedCodes.join(", ")}.`
+          : "";
+      setPdfMessage(
+        `Tagged ${data.updatedCount} product(s) with high-resolution images!${unmatchedNote}`
+      );
+      if (!data.unmatchedCodes?.length) {
+        setPdfExtractedItems([]);
+      }
+    } catch {
+      setPdfMessage("Network error while saving extracted images.");
+    } finally {
+      setPdfSaving(false);
+    }
+  }
+
   async function handleSaveProduct(e: React.FormEvent) {
     e.preventDefault();
-    if (!prodForm.imageUrl.trim()) {
-      setProdMessage("Please upload a product photo or paste an image URL.");
-      return;
-    }
     setProdMessage(null);
     const res = await fetch("/api/products", {
       method: "POST",
@@ -1224,12 +1317,11 @@ export default function AdminPage() {
                   </label>
                   <div className="flex gap-2">
                     <input
-                      required
                       value={prodForm.imageUrl}
                       onChange={(e) =>
                         setProdForm({ ...prodForm, imageUrl: e.target.value })
                       }
-                      placeholder="Upload a photo or paste https://... image URL"
+                      placeholder="Optional — upload photo, paste URL, or use PDF Upload below"
                       className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
                     />
                     <label className="anvi-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-primary)] px-3 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white">
@@ -1371,6 +1463,111 @@ export default function AdminPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* Bulk Upload Product Images from PDF */}
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-12">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-serif text-2xl font-semibold">
+                    Upload Product Images (from PDF)
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    Already added products without photos? Upload a catalog PDF
+                    containing product images alongside their Item Codes (e.g.
+                    ANV-101) — each photo is extracted at full resolution
+                    without cropping and auto-tagged to its matching code.
+                  </p>
+                </div>
+                <label className="anvi-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--bg-dark)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary)]">
+                  <Upload className="h-4 w-4" />
+                  <span>
+                    {pdfExtracting ? "Extracting..." : "Select Catalog PDF"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    disabled={pdfExtracting || pdfSaving}
+                    onChange={handlePdfImageSelect}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {pdfMessage && (
+                <p className="mt-4 rounded-xl bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-medium text-[var(--text-primary)]">
+                  {pdfMessage}
+                </p>
+              )}
+
+              {pdfExtractedItems.length > 0 && (
+                <div className="mt-5 space-y-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                    {pdfExtractedItems.map((item, idx) => (
+                      <div
+                        key={`${item.pageNumber}-${idx}`}
+                        className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-2.5 text-xs"
+                      >
+                        <img
+                          src={item.imageDataUrl}
+                          alt={item.itemCode}
+                          className="aspect-[3/4] w-full rounded-lg bg-[var(--bg-subtle)] object-cover object-top"
+                        />
+                        <div className="mt-2">
+                          <label className="mb-1 block text-[10px] text-[var(--text-secondary)]">
+                            Page {item.pageNumber} &middot;{" "}
+                            {products.some(
+                              (p) =>
+                                p.itemCode.toUpperCase() ===
+                                item.itemCode.trim().toUpperCase()
+                            )
+                              ? "Matched in DB"
+                              : "Code not in DB"}
+                          </label>
+                          <input
+                            value={item.itemCode}
+                            onChange={(e) => {
+                              const val = e.target.value.toUpperCase();
+                              setPdfExtractedItems((prev) =>
+                                prev.map((entry, i) =>
+                                  i === idx ? { ...entry, itemCode: val } : entry
+                                )
+                              );
+                            }}
+                            className="h-8 w-full rounded border border-[var(--border-strong)] bg-white px-2 font-mono text-xs font-semibold"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPdfExtractedItems([]);
+                        setPdfMessage(null);
+                      }}
+                      className="rounded-full border border-[var(--border-strong)] px-4 py-2 text-xs font-medium"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pdfSaving}
+                      onClick={handleUploadExtractedPdfImages}
+                      className="anvi-interactive inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                    >
+                      <Upload className="h-3.5 w-3.5" />
+                      <span>
+                        {pdfSaving
+                          ? "Tagging Images..."
+                          : `Upload & Tag ${pdfExtractedItems.length} Image(s)`}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         )}

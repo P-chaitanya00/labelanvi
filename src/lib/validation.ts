@@ -61,7 +61,7 @@ export const ProductUpsertSchema = z.object({
   priceRupees: z.number().positive(),
   gstRate: z.number().int().min(0).max(28).default(18),
   stock: z.number().int().min(0).max(100000),
-  imageUrl: z.string().trim().min(1),
+  imageUrl: z.string().trim().optional().default(""),
   isActive: z.boolean().optional().default(true),
   showInCatalog: z.boolean().optional().default(true),
 });
