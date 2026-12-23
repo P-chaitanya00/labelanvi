@@ -41,12 +41,15 @@ interface AdminOrder {
   id: string;
   orderNumber: string;
   status: string;
+  trackingNote?: string;
   paymentMethod: string;
   razorpayPaymentId: string | null;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  shippingAddress?: string;
   city: string;
+  state?: string;
   pincode: string;
   totalPaise: number;
   createdAt: string;
@@ -666,14 +669,28 @@ export default function AdminPage() {
     }
   }
 
-  async function handleOrderStatusChange(orderId: string, status: string) {
+  async function handleOrderStatusChange(
+    orderId: string,
+    status: string,
+    trackingNote?: string
+  ) {
     const res = await fetch(`/api/admin/orders/${orderId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({
+        status,
+        ...(trackingNote !== undefined ? { trackingNote } : {}),
+      }),
     });
     if (res.ok) {
-      loadDashboardData();
+      const data = await res.json();
+      if (data.order) {
+        setOrders((prev) =>
+          prev.map((o) => (o.id === orderId ? data.order : o))
+        );
+      } else {
+        loadDashboardData();
+      }
     }
   }
 
@@ -1957,18 +1974,31 @@ export default function AdminPage() {
                       </p>
                       <p className="text-xs text-[var(--text-secondary)]">
                         {order.customerName} ({order.customerPhone} &middot;{" "}
-                        {order.customerEmail}) &middot; {order.city} -{" "}
-                        {order.pincode}
+                        {order.customerEmail})
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                        {[
+                          order.shippingAddress,
+                          order.city,
+                          order.state,
+                          order.pincode,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <span className="text-sm font-semibold">
                         {formatINR(order.totalPaise)}
                       </span>
                       <select
                         value={order.status}
                         onChange={(e) =>
-                          handleOrderStatusChange(order.id, e.target.value)
+                          handleOrderStatusChange(
+                            order.id,
+                            e.target.value,
+                            order.trackingNote
+                          )
                         }
                         aria-label={`Order status for ${order.orderNumber}`}
                         className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs font-medium"
@@ -1982,6 +2012,24 @@ export default function AdminPage() {
                         )}
                       </select>
                     </div>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-3 text-xs">
+                    <label className="font-medium text-[var(--text-secondary)]">
+                      Tracking / Courier Note:
+                    </label>
+                    <input
+                      type="text"
+                      defaultValue={order.trackingNote || ""}
+                      onBlur={(e) => {
+                        const val = e.target.value.trim();
+                        if (val !== (order.trackingNote || "")) {
+                          handleOrderStatusChange(order.id, order.status, val);
+                        }
+                      }}
+                      placeholder="e.g. DTDC AWB #123456 or Packed & ready for dispatch"
+                      className="h-8 min-w-[220px] flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs"
+                    />
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs">

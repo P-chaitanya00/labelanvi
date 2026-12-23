@@ -4,9 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { CheckoutSchema } from "@/lib/validation";
 import { generateOrderNumber } from "@/lib/format";
 import { getStoreConfig } from "@/lib/store-config";
+import { getAuthenticatedCustomer } from "@/lib/customer-auth";
+import { ensureOrderColumns } from "@/lib/ensure-order-columns";
 
 export async function POST(req: Request) {
   try {
+    await ensureOrderColumns();
     const body = await req.json();
     const parsed = CheckoutSchema.safeParse(body);
 
@@ -129,6 +132,16 @@ export async function POST(req: Request) {
       razorpayOrderId = rpOrder.id;
     }
 
+    const sessionCustomer = await getAuthenticatedCustomer();
+    let linkedCustomerId: string | null = sessionCustomer?.id ?? null;
+    if (!linkedCustomerId) {
+      const matchedCustomer = await prisma.customerUser.findUnique({
+        where: { phone: input.customerPhone },
+        select: { id: true },
+      });
+      linkedCustomerId = matchedCustomer?.id ?? null;
+    }
+
     const order = await prisma.order.create({
       data: {
         orderNumber,
@@ -136,6 +149,7 @@ export async function POST(req: Request) {
         paymentMethod: hasRazorpay ? "RAZORPAY" : "SIMULATED_TEST",
         razorpayOrderId,
         idempotencyKey: input.idempotencyKey,
+        customerId: linkedCustomerId,
         customerName: input.customerName,
         customerEmail: input.customerEmail,
         customerPhone: input.customerPhone,

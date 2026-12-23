@@ -1,15 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, LogOut, ShieldCheck, Sparkles, User, X } from "lucide-react";
+import {
+  CheckCircle2,
+  LogOut,
+  Package,
+  ShieldCheck,
+  Sparkles,
+  User,
+  X,
+} from "lucide-react";
 import { useStoreConfig } from "./StoreConfigProvider";
+import { formatINR } from "@/lib/format";
 
 export interface CustomerProfile {
   id: string;
   name: string;
   phone: string;
   email: string;
+}
+
+interface CustomerOrderSummary {
+  id: string;
+  orderNumber: string;
+  status: string;
+  trackingNote: string;
+  totalPaise: number;
+  createdAt: string;
+  items: {
+    id: string;
+    itemCode: string;
+    productName: string;
+    quantity: number;
+    lineTotalPaise: number;
+  }[];
 }
 
 export function CustomerAuthModal({
@@ -36,6 +61,29 @@ export function CustomerAuthModal({
   const [noticeCode, setNoticeCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [myOrders, setMyOrders] = useState<CustomerOrderSummary[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open || !user) return;
+    let cancelled = false;
+    const id = requestAnimationFrame(() => setOrdersLoading(true));
+    fetch("/api/auth/orders", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!cancelled && Array.isArray(d?.orders)) {
+          setMyOrders(d.orders);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setOrdersLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(id);
+    };
+  }, [open, user]);
 
   if (!open) return null;
 
@@ -209,6 +257,69 @@ export function CustomerAuthModal({
                 <span className="text-[var(--text-secondary)]">Email: </span>
                 <span className="font-medium">{user.email}</span>
               </p>
+            </div>
+
+            {/* Saved Customer Orders */}
+            <div className="mt-5">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+                  <Package className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  <span>My Previous Orders ({myOrders.length})</span>
+                </h3>
+              </div>
+
+              {ordersLoading ? (
+                <p className="mt-3 text-xs text-[var(--text-secondary)]">
+                  Loading your orders...
+                </p>
+              ) : myOrders.length === 0 ? (
+                <p className="mt-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs text-[var(--text-secondary)]">
+                  No orders yet. Orders you place with your account will appear
+                  here automatically.
+                </p>
+              ) : (
+                <div className="mt-3 max-h-56 space-y-2.5 overflow-y-auto pr-1">
+                  {myOrders.map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-semibold text-[var(--text-primary)]">
+                          {ord.orderNumber}
+                        </span>
+                        <span className="rounded-full bg-[var(--accent-primary)]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                          {ord.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                        {new Date(ord.createdAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}{" "}
+                        &middot;{" "}
+                        <strong className="text-[var(--text-primary)]">
+                          {formatINR(ord.totalPaise)}
+                        </strong>
+                      </p>
+                      <div className="mt-1.5 space-y-0.5 text-[11px] text-[var(--text-secondary)]">
+                        {ord.items.map((it) => (
+                          <p key={it.id} className="truncate">
+                            {it.itemCode} &middot; {it.productName} &times;{" "}
+                            {it.quantity}
+                          </p>
+                        ))}
+                      </div>
+                      {ord.trackingNote && (
+                        <p className="mt-1.5 rounded bg-[var(--bg-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--accent-primary)]">
+                          Tracking: {ord.trackingNote}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="mt-5 flex gap-3">

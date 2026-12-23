@@ -111,6 +111,13 @@ export async function POST(req: Request) {
     const otpHash = hashOtp(otp, targetPhone);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
+    // Clean up expired or already-verified OTP records to keep DB lean
+    await prisma.otpVerification.deleteMany({
+      where: {
+        OR: [{ expiresAt: { lt: new Date() } }, { verified: true }],
+      },
+    });
+
     await prisma.otpVerification.create({
       data: {
         name: targetName,

@@ -68,4 +68,5 @@ export const ProductUpsertSchema = z.object({
 
 export const OrderStatusSchema = z.object({
   status: z.enum(["PENDING", "PAID", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"]),
+  trackingNote: z.string().trim().max(240).optional(),
 });
