@@ -958,42 +958,57 @@ export function StorefrontClient({
                           )}
                         </div>
 
-                        {product.category === "Dress materials" && (
-                          <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
-                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                              Set:{" "}
-                              <strong className="font-medium text-[var(--text-primary)]">
-                                {product.pieceType || "NA"}
-                              </strong>
-                            </span>
-                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                              Pant:{" "}
-                              <strong className="font-medium text-[var(--text-primary)]">
-                                {product.pantAvailable &&
-                                (product.pantPricePaise ?? 0) > 0
-                                  ? `+${formatINR(product.pantPricePaise || 0)}`
-                                  : "NA"}
-                              </strong>
-                            </span>
-                          </div>
-                        )}
+                        {product.category === "Dress materials" &&
+                          ((product.pieceType && product.pieceType !== "NA") ||
+                            (product.pantAvailable &&
+                              (product.pantPricePaise ?? 0) > 0)) && (
+                            <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
+                              {product.pieceType &&
+                                product.pieceType !== "NA" && (
+                                  <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                    Set:{" "}
+                                    <strong className="font-medium text-[var(--text-primary)]">
+                                      {product.pieceType}
+                                    </strong>
+                                  </span>
+                                )}
+                              {product.pantAvailable &&
+                                (product.pantPricePaise ?? 0) > 0 && (
+                                  <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                    Pant:{" "}
+                                    <strong className="font-medium text-[var(--text-primary)]">
+                                      +{formatINR(product.pantPricePaise || 0)}
+                                    </strong>
+                                  </span>
+                                )}
+                            </div>
+                          )}
 
-                        {product.category === "Sarees" && (
-                          <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
-                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                              Blouse:{" "}
-                              <strong className="font-medium text-[var(--text-primary)]">
-                                {product.blouseType || "NA"}
-                              </strong>
-                            </span>
-                            <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
-                              Stitching:{" "}
-                              <strong className="font-medium text-[var(--text-primary)]">
-                                {product.stitchingType || "NA"}
-                              </strong>
-                            </span>
-                          </div>
-                        )}
+                        {product.category === "Sarees" &&
+                          ((product.blouseType && product.blouseType !== "NA") ||
+                            (product.stitchingType &&
+                              product.stitchingType !== "NA")) && (
+                            <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
+                              {product.blouseType &&
+                                product.blouseType !== "NA" && (
+                                  <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                    Blouse:{" "}
+                                    <strong className="font-medium text-[var(--text-primary)]">
+                                      {product.blouseType}
+                                    </strong>
+                                  </span>
+                                )}
+                              {product.stitchingType &&
+                                product.stitchingType !== "NA" && (
+                                  <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+                                    Stitching:{" "}
+                                    <strong className="font-medium text-[var(--text-primary)]">
+                                      {product.stitchingType}
+                                    </strong>
+                                  </span>
+                                )}
+                            </div>
+                          )}
 
                         <button
                           type="button"
@@ -1136,70 +1151,75 @@ export function StorefrontClient({
                   {quickViewProduct.description}
                 </p>
 
-                {quickViewProduct.category === "Sarees" && (
-                  <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
-                      Blouse:{" "}
-                      <strong className="font-medium text-[var(--text-primary)]">
-                        {quickViewProduct.blouseType || "NA"}
-                      </strong>
-                    </span>
-                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
-                      Stitching:{" "}
-                      <strong className="font-medium text-[var(--text-primary)]">
-                        {quickViewProduct.stitchingType || "NA"}
-                      </strong>
-                    </span>
-                  </div>
-                )}
-                {quickViewProduct.category === "Dress materials" && (
-                  <div className="mt-3 space-y-2 text-xs">
-                    <div className="flex flex-wrap gap-2 text-[11px]">
-                      <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
-                        Set:{" "}
-                        <strong className="font-medium text-[var(--text-primary)]">
-                          {quickViewProduct.pieceType || "NA"}
-                        </strong>
-                      </span>
-                      {(!quickViewProduct.pantAvailable ||
-                        !(
-                          quickViewProduct.pantPricePaise &&
-                          quickViewProduct.pantPricePaise > 0
-                        )) && (
-                        <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
-                          Pant:{" "}
-                          <strong className="font-medium text-[var(--text-primary)]">
-                            NA
-                          </strong>
-                        </span>
-                      )}
-                    </div>
-                    {quickViewProduct.pantAvailable &&
-                      (quickViewProduct.pantPricePaise ?? 0) > 0 && (
-                        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-white px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(
-                              pantSelectedMap[quickViewProduct.id]
-                            )}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              setPantSelectedMap((prev) => ({
-                                ...prev,
-                                [quickViewProduct.id]: checked,
-                              }));
-                              toggleItemPant(quickViewProduct.id, checked);
-                            }}
-                            className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
-                          />
-                          <span>
-                            Add Matching Pant (+
-                            {formatINR(quickViewProduct.pantPricePaise || 0)})
+                {quickViewProduct.category === "Sarees" &&
+                  ((quickViewProduct.blouseType &&
+                    quickViewProduct.blouseType !== "NA") ||
+                    (quickViewProduct.stitchingType &&
+                      quickViewProduct.stitchingType !== "NA")) && (
+                    <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+                      {quickViewProduct.blouseType &&
+                        quickViewProduct.blouseType !== "NA" && (
+                          <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                            Blouse:{" "}
+                            <strong className="font-medium text-[var(--text-primary)]">
+                              {quickViewProduct.blouseType}
+                            </strong>
                           </span>
-                        </label>
-                      )}
-                  </div>
-                )}
+                        )}
+                      {quickViewProduct.stitchingType &&
+                        quickViewProduct.stitchingType !== "NA" && (
+                          <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                            Stitching:{" "}
+                            <strong className="font-medium text-[var(--text-primary)]">
+                              {quickViewProduct.stitchingType}
+                            </strong>
+                          </span>
+                        )}
+                    </div>
+                  )}
+                {quickViewProduct.category === "Dress materials" &&
+                  ((quickViewProduct.pieceType &&
+                    quickViewProduct.pieceType !== "NA") ||
+                    (quickViewProduct.pantAvailable &&
+                      (quickViewProduct.pantPricePaise ?? 0) > 0)) && (
+                    <div className="mt-3 space-y-2 text-xs">
+                      {quickViewProduct.pieceType &&
+                        quickViewProduct.pieceType !== "NA" && (
+                          <div className="flex flex-wrap gap-2 text-[11px]">
+                            <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)]">
+                              Set:{" "}
+                              <strong className="font-medium text-[var(--text-primary)]">
+                                {quickViewProduct.pieceType}
+                              </strong>
+                            </span>
+                          </div>
+                        )}
+                      {quickViewProduct.pantAvailable &&
+                        (quickViewProduct.pantPricePaise ?? 0) > 0 && (
+                          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-white px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(
+                                pantSelectedMap[quickViewProduct.id]
+                              )}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setPantSelectedMap((prev) => ({
+                                  ...prev,
+                                  [quickViewProduct.id]: checked,
+                                }));
+                                toggleItemPant(quickViewProduct.id, checked);
+                              }}
+                              className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                            />
+                            <span>
+                              Add Matching Pant (+
+                              {formatINR(quickViewProduct.pantPricePaise || 0)})
+                            </span>
+                          </label>
+                        )}
+                    </div>
+                  )}
               </div>
 
               <div className="mt-6 flex flex-col gap-2.5">

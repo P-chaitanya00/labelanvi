@@ -139,66 +139,68 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                 {product.description}
               </p>
 
-              {product.category === "Dress materials" && (
-                <div className="mt-4 space-y-3 text-xs">
-                  <div className="flex flex-wrap gap-2.5">
-                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
-                      Set:{" "}
-                      <strong className="font-semibold text-[var(--text-primary)]">
-                        {product.pieceType || "NA"}
-                      </strong>
-                    </span>
-                    {(!product.pantAvailable ||
-                      !(
-                        product.pantPricePaise && product.pantPricePaise > 0
-                      )) && (
+              {product.category === "Dress materials" &&
+                ((product.pieceType && product.pieceType !== "NA") ||
+                  (product.pantAvailable &&
+                    (product.pantPricePaise ?? 0) > 0)) && (
+                  <div className="mt-4 space-y-3 text-xs">
+                    {product.pieceType && product.pieceType !== "NA" && (
+                      <div className="flex flex-wrap gap-2.5">
+                        <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
+                          Set:{" "}
+                          <strong className="font-semibold text-[var(--text-primary)]">
+                            {product.pieceType}
+                          </strong>
+                        </span>
+                      </div>
+                    )}
+
+                    {product.pantAvailable &&
+                      (product.pantPricePaise ?? 0) > 0 && (
+                        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+                          <input
+                            type="checkbox"
+                            checked={includePant}
+                            onChange={(e) => {
+                              const checked = e.target.checked;
+                              setIncludePant(checked);
+                              toggleItemPant(product.id, checked);
+                            }}
+                            className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                          />
+                          <span>
+                            Add Matching Pant (+
+                            {formatINR(product.pantPricePaise || 0)})
+                          </span>
+                        </label>
+                      )}
+                  </div>
+                )}
+
+              {product.category === "Sarees" &&
+                ((product.blouseType && product.blouseType !== "NA") ||
+                  (product.stitchingType &&
+                    product.stitchingType !== "NA")) && (
+                  <div className="mt-4 flex flex-wrap gap-2.5 text-xs">
+                    {product.blouseType && product.blouseType !== "NA" && (
                       <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
-                        Pant:{" "}
+                        Blouse:{" "}
                         <strong className="font-semibold text-[var(--text-primary)]">
-                          NA
+                          {product.blouseType}
                         </strong>
                       </span>
                     )}
-                  </div>
-
-                  {product.pantAvailable &&
-                    (product.pantPricePaise ?? 0) > 0 && (
-                      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
-                        <input
-                          type="checkbox"
-                          checked={includePant}
-                          onChange={(e) => {
-                            const checked = e.target.checked;
-                            setIncludePant(checked);
-                            toggleItemPant(product.id, checked);
-                          }}
-                          className="h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
-                        />
-                        <span>
-                          Add Matching Pant (+
-                          {formatINR(product.pantPricePaise || 0)})
+                    {product.stitchingType &&
+                      product.stitchingType !== "NA" && (
+                        <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
+                          Stitching:{" "}
+                          <strong className="font-semibold text-[var(--text-primary)]">
+                            {product.stitchingType}
+                          </strong>
                         </span>
-                      </label>
-                    )}
-                </div>
-              )}
-
-              {product.category === "Sarees" && (
-                <div className="mt-4 flex flex-wrap gap-2.5 text-xs">
-                  <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
-                    Blouse:{" "}
-                    <strong className="font-semibold text-[var(--text-primary)]">
-                      {product.blouseType || "NA"}
-                    </strong>
-                  </span>
-                  <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-[var(--text-secondary)]">
-                    Stitching:{" "}
-                    <strong className="font-semibold text-[var(--text-primary)]">
-                      {product.stitchingType || "NA"}
-                    </strong>
-                  </span>
-                </div>
-              )}
+                      )}
+                  </div>
+                )}
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-b border-[var(--border-hairline)] py-4 text-xs">
                 <div>
