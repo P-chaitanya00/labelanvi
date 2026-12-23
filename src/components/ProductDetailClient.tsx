@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Minus, Plus, Ruler, Scissors, ShieldCheck, Truck } fr
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { CustomizationModal } from "./CustomizationModal";
+import { ProductReviewsSection } from "./ProductReviewsSection";
 import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
@@ -298,6 +299,8 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
             </div>
           </div>
         </div>
+
+        <ProductReviewsSection productId={product.id} />
       </main>
     </div>
   );

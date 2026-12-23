@@ -70,3 +70,24 @@ export const OrderStatusSchema = z.object({
   status: z.enum(["PENDING", "PAID", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"]),
   trackingNote: z.string().trim().max(240).optional(),
 });
+
+export const ProductReviewSchema = z.object({
+  productId: z.string().min(1, "Product is required"),
+  reviewerName: z
+    .string()
+    .trim()
+    .min(2, "Please enter your name (at least 2 characters)")
+    .max(80, "Name must be 80 characters or fewer"),
+  rating: z
+    .number()
+    .min(1, "Please select a rating")
+    .max(5, "Rating cannot exceed 5")
+    .refine((v) => Math.round(v * 2) === v * 2, {
+      message: "Rating must be in 0.5 star steps",
+    }),
+  comment: z
+    .string()
+    .trim()
+    .min(5, "Please write at least 5 characters")
+    .max(600, "Review must be 600 characters or fewer"),
+});

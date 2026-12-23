@@ -32,6 +32,7 @@ model Product {
   createdAt     DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   orderItems  OrderItem[]
+  reviews     ProductReview[]
 
   @@index([category])
   @@index([name])
@@ -181,4 +182,17 @@ model CustomizationRequest {
   updatedAt    DateTime @updatedAt
 
   @@index([createdAt])
+}
+
+model ProductReview {
+  id           String   @id @default(cuid())
+  productId    String
+  customerId   String?
+  reviewerName String
+  rating       Float
+  comment      String
+  createdAt    DateTime @default(now())
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, rating, createdAt])
 }
