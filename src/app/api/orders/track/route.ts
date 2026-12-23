@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ensureOrderColumns } from "@/lib/ensure-order-columns";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -12,6 +15,8 @@ export async function GET(req: Request) {
       { status: 400 }
     );
   }
+
+  await ensureOrderColumns();
 
   const order = await prisma.order.findFirst({
     where: {
@@ -31,16 +36,20 @@ export async function GET(req: Request) {
     );
   }
 
-  return NextResponse.json({
-    order: {
-      orderNumber: order.orderNumber,
-      status: order.status,
-      city: order.city,
-      state: order.state,
-      pincode: order.pincode,
-      totalPaise: order.totalPaise,
-      createdAt: order.createdAt,
-      items: order.items,
+  return NextResponse.json(
+    {
+      order: {
+        orderNumber: order.orderNumber,
+        status: order.status,
+        trackingNote: order.trackingNote,
+        city: order.city,
+        state: order.state,
+        pincode: order.pincode,
+        totalPaise: order.totalPaise,
+        createdAt: order.createdAt,
+        items: order.items,
+      },
     },
-  });
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
