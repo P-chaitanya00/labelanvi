@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
       );
     }
 
+    revalidatePath("/", "layout");
     return NextResponse.json({
       updatedCount,
       matchedCodes: matched.map((m) => m.itemCode),

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { INITIAL_PRODUCTS } from "@/lib/seed";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -189,6 +190,7 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidatePath("/", "layout");
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("Product upsert error:", err);

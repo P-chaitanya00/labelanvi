@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { slugify } from "@/lib/format";
@@ -283,6 +284,7 @@ export async function POST(req: Request) {
       );
     }
 
+    revalidatePath("/", "layout");
     return NextResponse.json({
       createdCount,
       updatedCount,

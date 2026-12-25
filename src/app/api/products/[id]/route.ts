@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
@@ -40,6 +41,7 @@ export async function PATCH(
     },
   });
 
+  revalidatePath("/", "layout");
   return NextResponse.json({ product });
 }
 
@@ -60,9 +62,11 @@ export async function DELETE(
       where: { id },
       data: { isActive: false },
     });
+    revalidatePath("/", "layout");
     return NextResponse.json({ archived: true, product });
   }
 
   await prisma.product.delete({ where: { id } });
+  revalidatePath("/", "layout");
   return NextResponse.json({ deleted: true });
 }
