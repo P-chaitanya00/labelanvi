@@ -54,6 +54,7 @@ export interface StoreProduct {
   stock: number;
   imageUrl: string;
   showInCatalog?: boolean;
+  isClearance?: boolean;
 }
 
 type PriceFilter = "ALL" | "UNDER_3000" | "3000_5000" | "ABOVE_5000";
@@ -610,45 +611,59 @@ export function StorefrontClient({
           </div>
 
           <div className="hero-reveal lg:col-span-5">
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              <Link
-                href={`/products/${encodeURIComponent(config.heroItemCode)}`}
-                className="group overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white"
-              >
-                <img
-                  src={config.heroImageUrl}
-                  alt={`${config.storeName} ${config.heroItemLabel}`}
-                  className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
-                />
-                <div className="border-t border-[var(--border-hairline)] px-3 py-2.5">
-                  <p className="font-mono text-[10px] font-medium text-[var(--accent-gold)]">
-                    {config.heroItemCode}
-                  </p>
-                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                    {config.heroItemLabel}
-                  </p>
-                </div>
-              </Link>
+            {(() => {
+              const clearanceItems = initialProducts.filter(
+                (p) => p.isClearance
+              );
+              const firstImg =
+                clearanceItems[0]?.imageUrl || config.heroImageUrl;
+              const secondImg =
+                clearanceItems[1]?.imageUrl || "/products/anv-102.jpg";
 
-              <Link
-                href="/products/ANV-102"
-                className="group overflow-hidden rounded-xl border border-[var(--border-strong)] bg-white sm:translate-y-4"
-              >
-                <img
-                  src="/products/anv-102.jpg"
-                  alt="Chanderi Zari Tissue Saree — Champagne"
-                  className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
-                />
-                <div className="border-t border-[var(--border-hairline)] px-3 py-2.5">
-                  <p className="font-mono text-[10px] font-medium text-[var(--accent-gold)]">
-                    ANV-102
-                  </p>
-                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                    Chanderi Tissue Saree
-                  </p>
-                </div>
-              </Link>
-            </div>
+              return (
+                <Link
+                  href="/clearance"
+                  className="group relative block overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-white shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <div className="grid grid-cols-2 divide-x divide-white/30">
+                    <img
+                      src={firstImg}
+                      alt="Clearance Sale Featured Style 1"
+                      className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
+                    />
+                    <img
+                      src={secondImg}
+                      alt="Clearance Sale Featured Style 2"
+                      className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                  <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-3 py-1 text-[10px] font-semibold tracking-widest text-white uppercase shadow">
+                    <Sparkles className="h-3 w-3 text-[var(--accent-gold-bright)]" />
+                    <span>
+                      Clearance Sale
+                      {clearanceItems.length > 0
+                        ? ` · ${clearanceItems.length} Style${clearanceItems.length === 1 ? "" : "s"}`
+                        : ""}
+                    </span>
+                  </div>
+                  <div className="absolute right-0 bottom-0 left-0 flex items-end justify-between gap-3 p-4 text-white">
+                    <div>
+                      <p className="font-serif text-xl font-semibold sm:text-2xl">
+                        Clearance Sale
+                      </p>
+                      <p className="text-[11px] text-white/85">
+                        Limited pieces at special markdown prices
+                      </p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-gold)] px-3.5 py-2 text-[11px] font-semibold text-[var(--bg-dark)] transition-transform group-hover:translate-x-0.5">
+                      <span>Shop Now</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })()}
           </div>
         </div>
       </section>

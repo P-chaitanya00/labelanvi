@@ -167,6 +167,7 @@ export async function POST(req: Request) {
         imageUrl: resolvedImageUrl,
         isActive: d.isActive,
         showInCatalog: d.showInCatalog,
+        isClearance: d.isClearance,
       },
       create: {
         itemCode: d.itemCode,
@@ -187,6 +188,7 @@ export async function POST(req: Request) {
         imageUrl: resolvedImageUrl,
         isActive: d.isActive,
         showInCatalog: d.showInCatalog,
+        isClearance: d.isClearance,
       },
     });
 

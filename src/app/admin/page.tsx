@@ -179,6 +179,7 @@ export default function AdminPage() {
     imageUrl: "",
     description: "",
     showInCatalog: true,
+    isClearance: false,
   });
   const [prodMessage, setProdMessage] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -671,6 +672,7 @@ export default function AdminPage() {
         imageUrl: prodForm.imageUrl,
         description: prodForm.description,
         showInCatalog: prodForm.showInCatalog,
+        isClearance: prodForm.isClearance,
       }),
     });
     const data = await res.json();
@@ -731,6 +733,7 @@ export default function AdminPage() {
       imageUrl: "",
       description: "",
       showInCatalog: true,
+      isClearance: false,
     });
     setProdMessage("Ready to add a new product. Fill in the details and click Save.");
   }
@@ -756,6 +759,7 @@ export default function AdminPage() {
       imageUrl: p.imageUrl,
       description: p.description,
       showInCatalog: p.showInCatalog ?? true,
+      isClearance: Boolean(p.isClearance),
     });
     setProdMessage(`Editing ${p.itemCode} — update fields and click Save.`);
   }
@@ -776,6 +780,27 @@ export default function AdminPage() {
       setProducts((prev) =>
         prev.map((item) =>
           item.id === p.id ? { ...item, showInCatalog: !nextVal } : item
+        )
+      );
+    }
+  }
+
+  async function handleToggleClearance(p: StoreProduct) {
+    const nextVal = !Boolean(p.isClearance);
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === p.id ? { ...item, isClearance: nextVal } : item
+      )
+    );
+    const res = await fetch(`/api/products/${p.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isClearance: nextVal }),
+    });
+    if (!res.ok) {
+      setProducts((prev) =>
+        prev.map((item) =>
+          item.id === p.id ? { ...item, isClearance: !nextVal } : item
         )
       );
     }
@@ -1404,7 +1429,7 @@ export default function AdminPage() {
                     className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
                   />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-2 space-y-2">
                   <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
                     <input
                       type="checkbox"
@@ -1418,6 +1443,20 @@ export default function AdminPage() {
                       className="h-4 w-4 accent-[var(--accent-primary)]"
                     />
                     <span>Show on main website (Featured / Top Rated)</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--accent-primary)]">
+                    <input
+                      type="checkbox"
+                      checked={prodForm.isClearance}
+                      onChange={(e) =>
+                        setProdForm({
+                          ...prodForm,
+                          isClearance: e.target.checked,
+                        })
+                      }
+                      className="h-4 w-4 accent-[var(--accent-primary)]"
+                    />
+                    <span>Add to Clearance Sale</span>
                   </label>
                 </div>
               </div>
@@ -1464,17 +1503,30 @@ export default function AdminPage() {
                       <td className="py-3 pr-3">{formatINR(p.pricePaise)}</td>
                       <td className="py-3 pr-3 font-mono">{p.stock}</td>
                       <td className="py-3 pr-3">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleCatalog(p)}
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                            p.showInCatalog !== false
-                              ? "bg-[var(--accent-primary)] text-white"
-                              : "border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
-                          }`}
-                        >
-                          {p.showInCatalog !== false ? "On Site" : "DB Only"}
-                        </button>
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleCatalog(p)}
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                              p.showInCatalog !== false
+                                ? "bg-[var(--accent-primary)] text-white"
+                                : "border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                            }`}
+                          >
+                            {p.showInCatalog !== false ? "On Site" : "DB Only"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleClearance(p)}
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                              p.isClearance
+                                ? "bg-[var(--accent-gold)] text-[var(--bg-dark)]"
+                                : "border border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)]"
+                            }`}
+                          >
+                            {p.isClearance ? "Clearance" : "+ Clearance"}
+                          </button>
+                        </div>
                       </td>
                       <td className="py-3 text-right">
                         <div className="inline-flex gap-2">

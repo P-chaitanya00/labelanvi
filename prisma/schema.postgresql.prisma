@@ -29,6 +29,7 @@ model Product {
   imageUrl      String
   isActive      Boolean     @default(true)
   showInCatalog Boolean     @default(true)
+  isClearance   Boolean     @default(false)
   createdAt     DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   reviews     ProductReview[]
