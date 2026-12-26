@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { OrderStatusSchema } from "@/lib/validation";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
+import { parseOrderItems } from "@/lib/order-items";
 
 export async function PATCH(
   req: Request,
@@ -24,7 +25,7 @@ export async function PATCH(
     );
   }
 
-  const order = await prisma.order.update({
+  const rawOrder = await prisma.order.update({
     where: { id },
     data: {
       status: parsed.data.status,
@@ -32,8 +33,10 @@ export async function PATCH(
         ? { trackingNote: parsed.data.trackingNote }
         : {}),
     },
-    include: { items: true, emails: true },
+    include: { emails: true },
   });
 
-  return NextResponse.json({ order });
+  return NextResponse.json({
+    order: { ...rawOrder, items: parseOrderItems(rawOrder.itemsJson) },
+  });
 }

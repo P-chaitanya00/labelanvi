@@ -2,10 +2,11 @@ import { Resend } from "resend";
 import { prisma } from "./prisma";
 import { escapeHtml, formatINR } from "./format";
 import { getStoreConfig } from "./store-config";
-import type { Order, OrderItem } from "@prisma/client";
+import type { Order } from "@prisma/client";
+import type { OrderLineItem } from "./order-items";
 import type { StoreConfig } from "@/config/store";
 
-type OrderWithItems = Order & { items: OrderItem[] };
+type OrderWithItems = Order & { items: OrderLineItem[] };
 
 function buildOrderReceiptHtml(
   order: OrderWithItems,

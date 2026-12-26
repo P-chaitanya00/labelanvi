@@ -6,7 +6,7 @@ export async function ensureOrderColumns() {
   if (ensured) return;
   try {
     await prisma.$queryRawUnsafe(
-      `SELECT "customerId", "trackingNote" FROM "Order" LIMIT 1`
+      `SELECT "customerId", "trackingNote", "itemsJson" FROM "Order" LIMIT 1`
     );
     ensured = true;
   } catch {
@@ -17,6 +17,36 @@ export async function ensureOrderColumns() {
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "trackingNote" TEXT NOT NULL DEFAULT ''`
       );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "itemsJson" TEXT NOT NULL DEFAULT '[]'`
+      );
+
+      // Migrate any legacy OrderItem rows into Order.itemsJson before dropping OrderItem
+      try {
+        await prisma.$executeRawUnsafe(`
+          UPDATE "Order" o
+          SET "itemsJson" = COALESCE((
+            SELECT json_agg(json_build_object(
+              'id', oi."id",
+              'productId', oi."productId",
+              'itemCode', oi."itemCode",
+              'productName', oi."productName",
+              'unitPricePaise', oi."unitPricePaise",
+              'gstRate', oi."gstRate",
+              'quantity', oi."quantity",
+              'lineTotalPaise', oi."lineTotalPaise"
+            ))::text
+            FROM "OrderItem" oi
+            WHERE oi."orderId" = o."id"
+          ), '[]')
+          WHERE o."itemsJson" = '[]'
+        `);
+      } catch {
+        // OrderItem table may already be absent
+      }
+
+      await prisma.$executeRawUnsafe(`DROP TABLE IF EXISTS "OrderItem"`);
+      await prisma.$executeRawUnsafe(`DROP TABLE IF EXISTS "OtpVerification"`);
       ensured = true;
     } catch (e) {
       console.warn("ensureOrderColumns warning:", e);

@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +7,8 @@ import {
   createCustomerSessionToken,
   CUSTOMER_COOKIE_NAME,
   hashOtp,
+  OTP_CHALLENGE_COOKIE_NAME,
+  verifyOtpChallengeToken,
 } from "@/lib/customer-auth";
 
 const VerifyOtpSchema = z.object({
@@ -13,11 +16,7 @@ const VerifyOtpSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
-  email: z
-    .string()
-    .trim()
-    .optional()
-    .default(""),
+  email: z.string().trim().optional().default(""),
   otp: z
     .string()
     .trim()
@@ -35,60 +34,32 @@ export async function POST(req: Request) {
       );
     }
 
-    const { phone, email, otp } = parsed.data;
-    const normalizedEmail = email.trim().toLowerCase();
+    const { phone, otp } = parsed.data;
+    const cookieStore = await cookies();
+    const challengeToken = cookieStore.get(OTP_CHALLENGE_COOKIE_NAME)?.value;
+    const challenge = verifyOtpChallengeToken(challengeToken);
 
-    const record = await prisma.otpVerification.findFirst({
-      where: {
-        phone,
-        ...(normalizedEmail ? { email: normalizedEmail } : {}),
-        verified: false,
-      },
-      orderBy: { createdAt: "desc" },
-    });
-
-    if (!record) {
+    if (!challenge || challenge.phone !== phone) {
       return NextResponse.json(
-        { error: "No active OTP found. Please request a new OTP." },
+        { error: "OTP expired or not found. Please request a new OTP." },
         { status: 400 }
-      );
-    }
-
-    if (record.expiresAt < new Date()) {
-      return NextResponse.json(
-        { error: "OTP has expired. Please request a new OTP." },
-        { status: 400 }
-      );
-    }
-
-    if (record.attempts >= 5) {
-      return NextResponse.json(
-        { error: "Too many failed attempts. Please request a new OTP." },
-        { status: 429 }
       );
     }
 
     const expectedHash = hashOtp(otp, phone);
-    const a = Buffer.from(record.otpHash, "utf8");
+    const a = Buffer.from(challenge.otpHash, "utf8");
     const b = Buffer.from(expectedHash, "utf8");
 
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      await prisma.otpVerification.update({
-        where: { id: record.id },
-        data: { attempts: { increment: 1 } },
-      });
       return NextResponse.json(
         { error: "Incorrect OTP. Please try again." },
         { status: 401 }
       );
     }
 
-    await prisma.otpVerification.update({
-      where: { id: record.id },
-      data: { verified: true },
-    });
+    const verifiedEmail = challenge.email.toLowerCase();
 
-    // Create or update CustomerUser account with their verified phone & details
+    // Reuse the single CustomerUser record per phone number
     const existingByPhone = await prisma.customerUser.findUnique({
       where: { phone },
     });
@@ -96,15 +67,15 @@ export async function POST(req: Request) {
     const user = existingByPhone
       ? await prisma.customerUser.update({
           where: { id: existingByPhone.id },
-          data: { name: record.name, email: normalizedEmail },
+          data: { name: challenge.name, email: verifiedEmail },
         })
       : await prisma.customerUser.upsert({
-          where: { email: normalizedEmail },
-          update: { name: record.name, phone },
+          where: { email: verifiedEmail },
+          update: { name: challenge.name, phone },
           create: {
-            name: record.name,
+            name: challenge.name,
             phone,
-            email: normalizedEmail,
+            email: verifiedEmail,
           },
         });
 
@@ -117,6 +88,7 @@ export async function POST(req: Request) {
 
     const token = createCustomerSessionToken(sessionUser);
     const res = NextResponse.json({ user: sessionUser });
+    res.cookies.delete(OTP_CHALLENGE_COOKIE_NAME);
     res.cookies.set(CUSTOMER_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
@@ -128,7 +100,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Verify OTP error:", err);
     return NextResponse.json(
-      { error: "Verification failed. Please try again." },
+      { error: "Unable to verify OTP." },
       { status: 500 }
     );
   }

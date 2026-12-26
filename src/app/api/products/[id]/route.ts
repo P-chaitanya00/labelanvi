@@ -54,7 +54,9 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const orderRefs = await prisma.orderItem.count({ where: { productId: id } });
+  const orderRefs = await prisma.order.count({
+    where: { itemsJson: { contains: id } },
+  });
 
   if (orderRefs > 0) {
     // Archive instead of hard-delete to preserve order history

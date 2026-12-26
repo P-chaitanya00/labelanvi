@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
+import { parseOrderItems } from "@/lib/order-items";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,6 @@ export async function GET(req: Request) {
         { customerPhone: contact },
       ],
     },
-    include: { items: true },
   });
 
   if (!order) {
@@ -47,7 +47,7 @@ export async function GET(req: Request) {
         pincode: order.pincode,
         totalPaise: order.totalPaise,
         createdAt: order.createdAt,
-        items: order.items,
+        items: parseOrderItems(order.itemsJson),
       },
     },
     { headers: { "Cache-Control": "no-store" } }

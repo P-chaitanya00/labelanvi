@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +7,7 @@ import { generateOrderNumber } from "@/lib/format";
 import { getStoreConfig } from "@/lib/store-config";
 import { getAuthenticatedCustomer } from "@/lib/customer-auth";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
+import { parseOrderItems, type OrderLineItem } from "@/lib/order-items";
 
 export async function POST(req: Request) {
   try {
@@ -25,12 +27,11 @@ export async function POST(req: Request) {
     // Idempotency: return existing order if the client retries the exact checkout request
     const existingOrder = await prisma.order.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
-      include: { items: true },
     });
 
     if (existingOrder) {
       return NextResponse.json({
-        order: existingOrder,
+        order: { ...existingOrder, items: parseOrderItems(existingOrder.itemsJson) },
         mode:
           process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
             ? "RAZORPAY"
@@ -49,15 +50,7 @@ export async function POST(req: Request) {
     let subtotalPaise = 0;
     let gstPaise = 0;
 
-    const orderItemsData: {
-      productId: string;
-      itemCode: string;
-      productName: string;
-      unitPricePaise: number;
-      gstRate: number;
-      quantity: number;
-      lineTotalPaise: number;
-    }[] = [];
+    const orderItemsData: OrderLineItem[] = [];
 
     for (const reqItem of input.items) {
       const prod = productMap.get(reqItem.productId);
@@ -91,6 +84,7 @@ export async function POST(req: Request) {
       gstPaise += lineGstPaise;
 
       orderItemsData.push({
+        id: crypto.randomUUID(),
         productId: prod.id,
         itemCode: prod.itemCode,
         productName: extraPantPaise > 0 ? `${prod.name} (+ Pant)` : prod.name,
@@ -132,14 +126,37 @@ export async function POST(req: Request) {
       razorpayOrderId = rpOrder.id;
     }
 
+    // Ensure every customer (including repeated or guest customers) has one single CustomerUser ID
+    const normalizedEmail = input.customerEmail.toLowerCase();
     const sessionCustomer = await getAuthenticatedCustomer();
     let linkedCustomerId: string | null = sessionCustomer?.id ?? null;
+
     if (!linkedCustomerId) {
-      const matchedCustomer = await prisma.customerUser.findUnique({
+      const existingByPhone = await prisma.customerUser.findUnique({
         where: { phone: input.customerPhone },
         select: { id: true },
       });
-      linkedCustomerId = matchedCustomer?.id ?? null;
+      if (existingByPhone) {
+        linkedCustomerId = existingByPhone.id;
+      } else {
+        const existingByEmail = await prisma.customerUser.findUnique({
+          where: { email: normalizedEmail },
+          select: { id: true },
+        });
+        if (existingByEmail) {
+          linkedCustomerId = existingByEmail.id;
+        } else {
+          const createdCustomer = await prisma.customerUser.create({
+            data: {
+              name: input.customerName,
+              phone: input.customerPhone,
+              email: normalizedEmail,
+            },
+            select: { id: true },
+          });
+          linkedCustomerId = createdCustomer.id;
+        }
+      }
     }
 
     const order = await prisma.order.create({
@@ -151,7 +168,7 @@ export async function POST(req: Request) {
         idempotencyKey: input.idempotencyKey,
         customerId: linkedCustomerId,
         customerName: input.customerName,
-        customerEmail: input.customerEmail,
+        customerEmail: normalizedEmail,
         customerPhone: input.customerPhone,
         shippingAddress: input.shippingAddress,
         city: input.city,
@@ -161,16 +178,13 @@ export async function POST(req: Request) {
         gstPaise,
         shippingPaise,
         totalPaise,
-        items: {
-          create: orderItemsData,
-        },
+        itemsJson: JSON.stringify(orderItemsData),
       },
-      include: { items: true },
     });
 
     return NextResponse.json(
       {
-        order,
+        order: { ...order, items: orderItemsData },
         mode: hasRazorpay ? "RAZORPAY" : "SIMULATED_TEST",
         razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
       },

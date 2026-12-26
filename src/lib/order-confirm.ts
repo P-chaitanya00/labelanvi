@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
 import { sendOrderConfirmationEmails } from "./email";
+import { parseOrderItems } from "./order-items";
 
 export async function confirmPaidOrder(params: {
   orderId: string;
@@ -14,29 +15,32 @@ export async function confirmPaidOrder(params: {
         { id: params.orderId, status: { not: "PENDING" } },
       ],
     },
-    include: { items: true },
   });
 
   if (existingPaid) {
-    return { order: existingPaid, alreadyConfirmed: true };
+    return {
+      order: { ...existingPaid, items: parseOrderItems(existingPaid.itemsJson) },
+      alreadyConfirmed: true,
+    };
   }
 
   const confirmedOrder = await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id: params.orderId },
-      include: { items: true },
     });
 
     if (!order) {
       throw new Error("Order not found");
     }
 
+    const items = parseOrderItems(order.itemsJson);
+
     if (order.status !== "PENDING") {
-      return order;
+      return { ...order, items };
     }
 
     // Atomic stock decrement for every item in the order
-    for (const item of order.items) {
+    for (const item of items) {
       const updated = await tx.product.updateMany({
         where: {
           id: item.productId,
@@ -54,15 +58,16 @@ export async function confirmPaidOrder(params: {
       }
     }
 
-    return tx.order.update({
+    const updatedOrder = await tx.order.update({
       where: { id: order.id },
       data: {
         status: "PAID",
         paymentMethod: params.paymentMethod,
         razorpayPaymentId: params.razorpayPaymentId,
       },
-      include: { items: true },
     });
+
+    return { ...updatedOrder, items };
   });
 
   await sendOrderConfirmationEmails(confirmedOrder);

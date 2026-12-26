@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedCustomer } from "@/lib/customer-auth";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
+import { parseOrderItems } from "@/lib/order-items";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export async function GET() {
   }
 
   await ensureOrderColumns();
-  const orders = await prisma.order.findMany({
+  const rawOrders = await prisma.order.findMany({
     where: {
       OR: [{ customerId: user.id }, { customerPhone: user.phone }],
     },
@@ -29,18 +30,25 @@ export async function GET() {
       pincode: true,
       totalPaise: true,
       createdAt: true,
-      items: {
-        select: {
-          id: true,
-          itemCode: true,
-          productName: true,
-          quantity: true,
-          lineTotalPaise: true,
-        },
-      },
+      itemsJson: true,
     },
     take: 50,
   });
+
+  const orders = rawOrders.map((o) => ({
+    id: o.id,
+    orderNumber: o.orderNumber,
+    status: o.status,
+    trackingNote: o.trackingNote,
+    paymentMethod: o.paymentMethod,
+    shippingAddress: o.shippingAddress,
+    city: o.city,
+    state: o.state,
+    pincode: o.pincode,
+    totalPaise: o.totalPaise,
+    createdAt: o.createdAt,
+    items: parseOrderItems(o.itemsJson),
+  }));
 
   return NextResponse.json(
     { orders },

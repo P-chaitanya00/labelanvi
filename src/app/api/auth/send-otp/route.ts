@@ -3,7 +3,11 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { hashOtp } from "@/lib/customer-auth";
+import {
+  createOtpChallengeToken,
+  hashOtp,
+  OTP_CHALLENGE_COOKIE_NAME,
+} from "@/lib/customer-auth";
 import { getStoreConfig } from "@/lib/store-config";
 import { escapeHtml } from "@/lib/format";
 
@@ -109,23 +113,11 @@ export async function POST(req: Request) {
 
     const otp = String(crypto.randomInt(100000, 999999));
     const otpHash = hashOtp(otp, targetPhone);
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-
-    // Clean up expired or already-verified OTP records to keep DB lean
-    await prisma.otpVerification.deleteMany({
-      where: {
-        OR: [{ expiresAt: { lt: new Date() } }, { verified: true }],
-      },
-    });
-
-    await prisma.otpVerification.create({
-      data: {
-        name: targetName,
-        phone: targetPhone,
-        email: targetEmail,
-        otpHash,
-        expiresAt,
-      },
+    const challengeToken = createOtpChallengeToken({
+      name: targetName,
+      phone: targetPhone,
+      email: targetEmail,
+      otpHash,
     });
 
     const config = await getStoreConfig();
@@ -160,13 +152,21 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({
+    const res = NextResponse.json({
       sent: true,
       sentViaEmail,
       welcomeBackName,
       maskedEmail: maskEmail(targetEmail),
       ...(sentViaEmail ? {} : { testOtp: otp }),
     });
+    res.cookies.set(OTP_CHALLENGE_COOKIE_NAME, challengeToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 10,
+    });
+    return res;
   } catch (err) {
     console.error("Send OTP error:", err);
     return NextResponse.json(

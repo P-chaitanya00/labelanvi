@@ -31,7 +31,6 @@ model Product {
   showInCatalog Boolean     @default(true)
   createdAt     DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
-  orderItems  OrderItem[]
   reviews     ProductReview[]
 
   @@index([category])
@@ -59,10 +58,10 @@ model Order {
   gstPaise          Int
   shippingPaise     Int
   totalPaise        Int
+  itemsJson         String        @default("[]")
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   customer          CustomerUser? @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  items             OrderItem[]
   emails            EmailLog[]
 
   @@index([orderNumber])
@@ -70,22 +69,6 @@ model Order {
   @@index([customerPhone])
   @@index([customerId])
   @@index([status])
-}
-
-model OrderItem {
-  id             String  @id @default(cuid())
-  orderId        String
-  productId      String
-  itemCode       String
-  productName    String
-  unitPricePaise Int
-  gstRate        Int
-  quantity       Int
-  lineTotalPaise Int
-  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product        Product @relation(fields: [productId], references: [id])
-
-  @@index([orderId])
 }
 
 model EmailLog {
@@ -139,20 +122,6 @@ model CustomerUser {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   orders    Order[]
-}
-
-model OtpVerification {
-  id        String   @id @default(cuid())
-  name      String
-  phone     String
-  email     String
-  otpHash   String
-  expiresAt DateTime
-  attempts  Int      @default(0)
-  verified  Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  @@index([phone, email])
 }
 
 model Offer {
