@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Plus, Scissors, Sparkles } from "lucide-react";
+import { Check, Plus, Sparkles } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { BackButton } from "./BackButton";
@@ -221,19 +221,6 @@ export function ClearanceClient({
                           <span>{isOut ? "Sold Out" : "Add to Bag"}</span>
                         </>
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustomProduct({
-                          itemCode: product.itemCode,
-                          name: product.name,
-                        })
-                      }
-                      className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--accent-gold)] bg-white px-3 text-[11px] font-medium text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)]"
-                    >
-                      <Scissors className="h-3 w-3" />
-                      <span>Customization</span>
                     </button>
                   </div>
                 </div>

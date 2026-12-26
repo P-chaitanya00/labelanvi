@@ -272,16 +272,14 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                 </button>
               </div>
 
-              {product.showInCatalog !== false && (
-                <button
-                  type="button"
-                  onClick={() => setCustomOpen(true)}
-                  className="anvi-interactive mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)] bg-[var(--bg-surface)] px-6 text-xs font-semibold tracking-wider text-[var(--accent-primary)] uppercase hover:bg-[var(--accent-primary)] hover:text-white"
-                >
-                  <Scissors className="h-4 w-4" />
-                  <span>Request Customization for This Style</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setCustomOpen(true)}
+                className="anvi-interactive mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--accent-gold)] bg-[var(--bg-surface)] px-6 text-xs font-semibold tracking-wider text-[var(--accent-primary)] uppercase hover:bg-[var(--accent-primary)] hover:text-white"
+              >
+                <Scissors className="h-4 w-4" />
+                <span>Request Customization for This Style</span>
+              </button>
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:grid-cols-2">

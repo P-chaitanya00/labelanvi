@@ -141,7 +141,12 @@ export default function CheckoutPage() {
   }, [user, setUser, items.length]);
 
   const [loading, setLoading] = useState(false);
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [awaitingRzpOrder, setAwaitingRzpOrder] = useState<{
+    orderNumber: string;
+    contact: string;
+  } | null>(null);
   const [pendingOrder, setPendingOrder] = useState<{
     id: string;
     orderNumber: string;
@@ -159,6 +164,61 @@ export default function CheckoutPage() {
     [subtotalPaise, config.freeShippingPaise, config.standardShippingPaise]
   );
   const totalPaise = subtotalPaise + shippingPaise;
+
+  // Fallback poller: if Razorpay webhook confirms payment while QR/UPI modal is open, show confirmation screen automatically
+  useEffect(() => {
+    if (!awaitingRzpOrder || confirmedOrder) return;
+    let active = true;
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(
+          `/api/orders/track?orderNumber=${encodeURIComponent(
+            awaitingRzpOrder.orderNumber
+          )}&contact=${encodeURIComponent(awaitingRzpOrder.contact)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const d = await res.json();
+        if (active && d?.order && d.order.status && d.order.status !== "PENDING") {
+          setAwaitingRzpOrder(null);
+          setConfirmedOrder({
+            id: d.order.orderNumber,
+            orderNumber: d.order.orderNumber,
+            razorpayPaymentId: null,
+            customerName: form.customerName,
+            customerEmail: form.customerEmail,
+            customerPhone: form.customerPhone,
+            shippingAddress: form.shippingAddress,
+            city: d.order.city,
+            state: d.order.state,
+            pincode: d.order.pincode,
+            subtotalPaise,
+            gstPaise: 0,
+            shippingPaise,
+            totalPaise: d.order.totalPaise,
+            items: Array.isArray(d.order.items) ? d.order.items : [],
+          });
+          clearCart();
+        }
+      } catch {
+        // ignore transient poll errors
+      }
+    }, 3000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [
+    awaitingRzpOrder,
+    confirmedOrder,
+    form.customerName,
+    form.customerEmail,
+    form.customerPhone,
+    form.shippingAddress,
+    subtotalPaise,
+    shippingPaise,
+    clearCart,
+  ]);
 
   function handleSelectSavedAddress(addr: SavedAddress) {
     setSelectedAddressId(addr.id);
@@ -282,22 +342,45 @@ export default function CheckoutPage() {
             razorpay_payment_id: string;
             razorpay_signature: string;
           }) => {
-            const verifyRes = await fetch("/api/checkout/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                orderId: data.order.id,
-                ...response,
-              }),
-            });
-            const verifyData = await verifyRes.json();
-            if (verifyRes.ok) {
-              setConfirmedOrder(verifyData.order);
-              clearCart();
-            } else {
-              setError(verifyData.error || "Payment verification failed.");
+            setVerifyingPayment(true);
+            setError(null);
+            try {
+              const verifyRes = await fetch("/api/checkout/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  orderId: data.order.id,
+                  ...response,
+                }),
+              });
+              const verifyData = await verifyRes.json();
+              if (verifyRes.ok && verifyData.order) {
+                setAwaitingRzpOrder(null);
+                setConfirmedOrder(verifyData.order);
+                clearCart();
+              } else {
+                setError(
+                  verifyData.error ||
+                    "Payment received, but verification is pending. Check Track Order or My Previous Orders."
+                );
+              }
+            } catch {
+              setError(
+                "Network error while confirming payment. Please check Track Order with your Order ID."
+              );
+            } finally {
+              setVerifyingPayment(false);
             }
           },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+            },
+          },
+        });
+        setAwaitingRzpOrder({
+          orderNumber: data.order.orderNumber,
+          contact: form.customerPhone || form.customerEmail,
         });
         rzp.open();
       } else {
@@ -502,6 +585,13 @@ export default function CheckoutPage() {
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Shipping Form or Payment Verification */}
             <div className="lg:col-span-7">
+              {verifyingPayment && (
+                <div className="mb-5 rounded-xl border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-4 py-3 text-xs font-medium text-[var(--accent-primary)]">
+                  Payment received — confirming your order and sending your email
+                  receipt...
+                </div>
+              )}
+
               {error && (
                 <div className="mb-5 rounded-xl border border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10 px-4 py-3 text-xs font-medium text-[var(--status-danger)]">
                   {error}

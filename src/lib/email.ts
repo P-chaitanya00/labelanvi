@@ -126,17 +126,21 @@ async function dispatchSingleEmail(params: {
 
   const compactHtml = params.htmlBody.replace(/\s{2,}/g, " ").trim();
 
-  await prisma.emailLog.create({
-    data: {
-      orderId: params.orderId,
-      recipientRole: params.recipientRole,
-      toEmail: params.toEmail,
-      subject: params.subject,
-      htmlBody: compactHtml,
-      status,
-      providerId,
-    },
-  });
+  try {
+    await prisma.emailLog.create({
+      data: {
+        orderId: params.orderId,
+        recipientRole: params.recipientRole,
+        toEmail: params.toEmail,
+        subject: params.subject,
+        htmlBody: compactHtml,
+        status,
+        providerId,
+      },
+    });
+  } catch (logErr) {
+    console.warn("EmailLog create warning:", logErr);
+  }
 }
 
 export async function sendOrderConfirmationEmails(order: OrderWithItems) {

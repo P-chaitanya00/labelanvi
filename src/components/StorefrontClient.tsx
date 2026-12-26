@@ -1057,22 +1057,6 @@ export function StorefrontClient({
                             </>
                           )}
                         </button>
-
-                        {product.showInCatalog !== false && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setCustomProduct({
-                                itemCode: product.itemCode,
-                                name: product.name,
-                              })
-                            }
-                            className="anvi-interactive mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-[var(--accent-gold)]/60 bg-[var(--bg-surface)] text-[11px] font-medium text-[var(--accent-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
-                          >
-                            <Scissors className="h-3 w-3 shrink-0" />
-                            <span>Customization</span>
-                          </button>
-                        )}
                       </div>
                     </article>
                   );
