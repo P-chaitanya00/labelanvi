@@ -654,8 +654,8 @@ export function StorefrontClient({
       </section>
 
       {/* Editorial 3-Category Showcase Band */}
-      <section className="w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-8 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <section className="w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-6 sm:px-6 lg:px-10">
+        <div className="mx-auto grid max-w-4xl grid-cols-3 divide-x divide-white/25 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] shadow-sm">
           {[
             {
               title: config.navCategories[0] || "Sarees",
@@ -682,25 +682,25 @@ export function StorefrontClient({
                   .getElementById("catalog")
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="group relative w-full overflow-hidden text-left"
+              className="group relative w-full min-w-0 overflow-hidden text-left"
             >
               <img
                 src={catCard.image}
                 alt={catCard.title}
-                className="anvi-interactive aspect-[16/10] w-full object-cover object-top group-hover:scale-[1.03]"
+                className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03] sm:aspect-[4/3]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-              <div className="absolute right-0 bottom-0 left-0 flex items-end justify-between p-4 text-white">
-                <div>
-                  <p className="font-serif text-xl font-semibold sm:text-2xl">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute right-0 bottom-0 left-0 flex items-end justify-between gap-1.5 p-2.5 text-white sm:p-4">
+                <div className="min-w-0">
+                  <p className="font-serif text-xs leading-tight font-semibold sm:text-lg lg:text-xl">
                     {catCard.title}
                   </p>
-                  <p className="text-[11px] text-white/80">
+                  <p className="mt-0.5 hidden truncate text-[10px] text-white/80 sm:block sm:text-[11px]">
                     {catCard.subtitle}
                   </p>
                 </div>
-                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
-                  <ArrowRight className="h-4 w-4" />
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm sm:h-8 sm:w-8">
+                  <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
                 </span>
               </div>
             </button>
