@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
+import { CustomerAuthModal } from "@/components/CustomerAuthModal";
+import { useCustomerAuth } from "@/components/CustomerAuthProvider";
 import { useCart } from "@/components/CartProvider";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import { formatINR } from "@/lib/format";
@@ -43,7 +45,9 @@ interface ConfirmedOrder {
 
 export default function CheckoutPage() {
   const { items, subtotalPaise, clearCart } = useCart();
+  const { user, setUser } = useCustomerAuth();
   const config = useStoreConfig();
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [form, setForm] = useState({
     customerName: "",
@@ -62,20 +66,35 @@ export default function CheckoutPage() {
   );
 
   useEffect(() => {
+    if (user) {
+      const id = requestAnimationFrame(() => {
+        setForm((prev) => ({
+          ...prev,
+          customerName: user.name || prev.customerName,
+          customerEmail: user.email || prev.customerEmail,
+          customerPhone: user.phone || prev.customerPhone,
+        }));
+      });
+      return () => cancelAnimationFrame(id);
+    }
+
     fetch("/api/auth/me", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d.user) {
+          setUser(d.user);
           setForm((prev) => ({
             ...prev,
-            customerName: prev.customerName || d.user.name,
-            customerEmail: prev.customerEmail || d.user.email,
-            customerPhone: prev.customerPhone || d.user.phone,
+            customerName: d.user.name || prev.customerName,
+            customerEmail: d.user.email || prev.customerEmail,
+            customerPhone: d.user.phone || prev.customerPhone,
           }));
+        } else if (items.length > 0) {
+          setAuthModalOpen(true);
         }
       })
       .catch(() => {});
-  }, []);
+  }, [user, setUser, items.length]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -345,6 +364,23 @@ export default function CheckoutPage() {
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <Navbar />
       <CartDrawer />
+      <CustomerAuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        user={user}
+        onAuthChange={(loggedInUser) => {
+          setUser(loggedInUser);
+          if (loggedInUser) {
+            setForm((prev) => ({
+              ...prev,
+              customerName: loggedInUser.name,
+              customerEmail: loggedInUser.email,
+              customerPhone: loggedInUser.phone,
+            }));
+            setAuthModalOpen(false);
+          }
+        }}
+      />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
         <Link
@@ -381,7 +417,28 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              {pendingOrder ? (
+              {!user ? (
+                <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-center sm:p-8">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <h2 className="mt-4 font-serif text-2xl font-semibold text-[var(--text-primary)]">
+                    Sign In to Proceed to Payment
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                    Please login or create your {config.storeName} account first.
+                    Your name, phone number, and email will automatically fill
+                    in, and your order will be saved to your account.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="anvi-interactive mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-7 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)]"
+                  >
+                    <span>Login / Create Account</span>
+                  </button>
+                </div>
+              ) : pendingOrder ? (
                 <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-primary)]">
                     <ShieldCheck className="h-4 w-4" />

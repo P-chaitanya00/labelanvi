@@ -126,38 +126,19 @@ export async function POST(req: Request) {
       razorpayOrderId = rpOrder.id;
     }
 
-    // Ensure every customer (including repeated or guest customers) has one single CustomerUser ID
+    // Ensure customer is logged in before creating an order / proceeding to payment
     const normalizedEmail = input.customerEmail.toLowerCase();
     const sessionCustomer = await getAuthenticatedCustomer();
-    let linkedCustomerId: string | null = sessionCustomer?.id ?? null;
-
-    if (!linkedCustomerId) {
-      const existingByPhone = await prisma.customerUser.findUnique({
-        where: { phone: input.customerPhone },
-        select: { id: true },
-      });
-      if (existingByPhone) {
-        linkedCustomerId = existingByPhone.id;
-      } else {
-        const existingByEmail = await prisma.customerUser.findUnique({
-          where: { email: normalizedEmail },
-          select: { id: true },
-        });
-        if (existingByEmail) {
-          linkedCustomerId = existingByEmail.id;
-        } else {
-          const createdCustomer = await prisma.customerUser.create({
-            data: {
-              name: input.customerName,
-              phone: input.customerPhone,
-              email: normalizedEmail,
-            },
-            select: { id: true },
-          });
-          linkedCustomerId = createdCustomer.id;
-        }
-      }
+    if (!sessionCustomer) {
+      return NextResponse.json(
+        {
+          error:
+            "Please login or create an account before proceeding to payment.",
+        },
+        { status: 401 }
+      );
     }
+    const linkedCustomerId = sessionCustomer.id;
 
     const order = await prisma.order.create({
       data: {
