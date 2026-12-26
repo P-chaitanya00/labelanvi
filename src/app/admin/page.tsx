@@ -803,6 +803,13 @@ export default function AdminPage() {
           item.id === p.id ? { ...item, isClearance: !nextVal } : item
         )
       );
+      setProdMessage(`Could not update Clearance Sale for ${p.itemCode}.`);
+    } else {
+      setProdMessage(
+        nextVal
+          ? `Added ${p.itemCode} to Clearance Sale.`
+          : `Removed ${p.itemCode} from Clearance Sale.`
+      );
     }
   }
 

@@ -8,6 +8,8 @@ import { slugify } from "@/lib/format";
 import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
 import { detectSubCategory } from "@/config/saree-subcategories";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const code = searchParams.get("code")?.trim().toUpperCase();
@@ -193,6 +195,7 @@ export async function POST(req: Request) {
     });
 
     revalidatePath("/", "layout");
+    revalidatePath("/clearance");
     return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
     console.error("Product upsert error:", err);

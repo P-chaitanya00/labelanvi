@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { ensureProductSubCategoryColumn } from "@/lib/ensure-product-subcategory";
 
 const PatchSchema = z.object({
   isActive: z.boolean().optional(),
@@ -20,6 +21,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  await ensureProductSubCategoryColumn();
   const { id } = await context.params;
   const body = await req.json();
   const parsed = PatchSchema.safeParse(body);
@@ -46,6 +48,7 @@ export async function PATCH(
   });
 
   revalidatePath("/", "layout");
+  revalidatePath("/clearance");
   return NextResponse.json({ product });
 }
 
@@ -57,6 +60,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  await ensureProductSubCategoryColumn();
   const { id } = await context.params;
   const orderRefs = await prisma.order.count({
     where: { itemsJson: { contains: id } },
