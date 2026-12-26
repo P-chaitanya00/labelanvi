@@ -7,6 +7,8 @@ import {
   CheckCircle2,
   Lock,
   Mail,
+  MapPin,
+  Plus,
   Printer,
   ShieldCheck,
 } from "lucide-react";
@@ -43,11 +45,27 @@ interface ConfirmedOrder {
   }[];
 }
 
+interface SavedAddress {
+  id: string;
+  recipientName: string;
+  phone: string;
+  shippingAddress: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
 export default function CheckoutPage() {
   const { items, subtotalPaise, clearCart } = useCart();
   const { user, setUser } = useCustomerAuth();
   const config = useStoreConfig();
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null
+  );
+  const [addingNewAddress, setAddingNewAddress] = useState(false);
+  const [savingAddress, setSavingAddress] = useState(false);
 
   const [form, setForm] = useState({
     customerName: "",
@@ -67,15 +85,41 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (user) {
-      const id = requestAnimationFrame(() => {
-        setForm((prev) => ({
-          ...prev,
-          customerName: user.name || prev.customerName,
-          customerEmail: user.email || prev.customerEmail,
-          customerPhone: user.phone || prev.customerPhone,
-        }));
-      });
-      return () => cancelAnimationFrame(id);
+      let active = true;
+      fetch("/api/auth/addresses", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!active) return;
+          const list: SavedAddress[] = Array.isArray(d?.addresses)
+            ? d.addresses
+            : [];
+          setSavedAddresses(list);
+          if (list.length > 0) {
+            const first = list[0];
+            setSelectedAddressId(first.id);
+            setForm((prev) => ({
+              ...prev,
+              customerName: first.recipientName || user.name,
+              customerEmail: user.email || prev.customerEmail,
+              customerPhone: first.phone || user.phone,
+              shippingAddress: first.shippingAddress,
+              city: first.city,
+              state: first.state,
+              pincode: first.pincode,
+            }));
+          } else {
+            setForm((prev) => ({
+              ...prev,
+              customerName: user.name || prev.customerName,
+              customerEmail: user.email || prev.customerEmail,
+              customerPhone: user.phone || prev.customerPhone,
+            }));
+          }
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
     }
 
     fetch("/api/auth/me", { cache: "no-store" })
@@ -115,6 +159,53 @@ export default function CheckoutPage() {
     [subtotalPaise, config.freeShippingPaise, config.standardShippingPaise]
   );
   const totalPaise = subtotalPaise + shippingPaise;
+
+  function handleSelectSavedAddress(addr: SavedAddress) {
+    setSelectedAddressId(addr.id);
+    setAddingNewAddress(false);
+    setForm((prev) => ({
+      ...prev,
+      customerName: addr.recipientName,
+      customerPhone: addr.phone,
+      shippingAddress: addr.shippingAddress,
+      city: addr.city,
+      state: addr.state,
+      pincode: addr.pincode,
+    }));
+  }
+
+  async function handleSaveNewAddress() {
+    setError(null);
+    setSavingAddress(true);
+    try {
+      const res = await fetch("/api/auth/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipientName: form.customerName,
+          phone: form.customerPhone,
+          shippingAddress: form.shippingAddress,
+          city: form.city,
+          state: form.state,
+          pincode: form.pincode,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not save address.");
+        return;
+      }
+      setSavedAddresses(data.addresses || []);
+      if (data.address?.id) {
+        setSelectedAddressId(data.address.id);
+      }
+      setAddingNewAddress(false);
+    } catch {
+      setError("Network error while saving address.");
+    } finally {
+      setSavingAddress(false);
+    }
+  }
 
   async function handleCreateOrder(e: React.FormEvent) {
     e.preventDefault();
@@ -478,6 +569,68 @@ export default function CheckoutPage() {
                     Your unique Order ID and GST receipt will be sent to this email.
                   </p>
 
+                  {savedAddresses.length > 0 && (
+                    <div className="mt-4 space-y-2.5">
+                      <p className="text-xs font-semibold text-[var(--text-primary)]">
+                        Saved Delivery Addresses (Select one for delivery)
+                      </p>
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        {savedAddresses.map((addr) => {
+                          const isSelected =
+                            !addingNewAddress && selectedAddressId === addr.id;
+                          return (
+                            <label
+                              key={addr.id}
+                              onClick={() => handleSelectSavedAddress(addr)}
+                              className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition-colors ${
+                                isSelected
+                                  ? "border-[var(--accent-primary)] bg-[var(--bg-subtle)]"
+                                  : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="selectedDeliveryAddress"
+                                checked={isSelected}
+                                onChange={() => handleSelectSavedAddress(addr)}
+                                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
+                              />
+                              <div className="min-w-0">
+                                <p className="font-semibold text-[var(--text-primary)]">
+                                  {addr.recipientName} &middot;{" "}
+                                  <span className="font-mono">{addr.phone}</span>
+                                </p>
+                                <p className="mt-0.5 text-[var(--text-secondary)]">
+                                  {addr.shippingAddress}, {addr.city},{" "}
+                                  {addr.state} - {addr.pincode}
+                                </p>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAddingNewAddress(true);
+                          setSelectedAddressId(null);
+                          setForm((prev) => ({
+                            ...prev,
+                            shippingAddress: "",
+                            city: "",
+                            state: "",
+                            pincode: "",
+                          }));
+                        }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-primary)] px-3.5 py-1.5 text-[11px] font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add Another Address &amp; Phone Number</span>
+                      </button>
+                    </div>
+                  )}
+
                   <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
@@ -599,6 +752,24 @@ export default function CheckoutPage() {
                         className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 font-mono text-sm"
                       />
                     </div>
+
+                    {addingNewAddress && (
+                      <div className="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={savingAddress}
+                          onClick={handleSaveNewAddress}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-primary)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white disabled:opacity-50"
+                        >
+                          <MapPin className="h-3.5 w-3.5" />
+                          <span>
+                            {savingAddress
+                              ? "Saving Address..."
+                              : "Save Address to My Account"}
+                          </span>
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <button

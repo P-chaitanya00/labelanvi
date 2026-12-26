@@ -6,6 +6,7 @@ import { CheckoutSchema } from "@/lib/validation";
 import { generateOrderNumber } from "@/lib/format";
 import { getStoreConfig } from "@/lib/store-config";
 import { getAuthenticatedCustomer } from "@/lib/customer-auth";
+import { saveAddressForCustomer } from "@/lib/ensure-customer-columns";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
 import { parseOrderItems, type OrderLineItem } from "@/lib/order-items";
 
@@ -162,6 +163,16 @@ export async function POST(req: Request) {
         itemsJson: JSON.stringify(orderItemsData),
       },
     });
+
+    // Save this delivery address & phone number under the customer's ID
+    await saveAddressForCustomer(linkedCustomerId, {
+      recipientName: input.customerName,
+      phone: input.customerPhone,
+      shippingAddress: input.shippingAddress,
+      city: input.city,
+      state: input.state,
+      pincode: input.pincode,
+    }).catch((err) => console.warn("saveAddressForCustomer warning:", err));
 
     return NextResponse.json(
       {

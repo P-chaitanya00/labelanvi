@@ -5,7 +5,9 @@ import Link from "next/link";
 import {
   CheckCircle2,
   LogOut,
+  MapPin,
   Package,
+  Plus,
   ShieldCheck,
   Sparkles,
   User,
@@ -37,6 +39,16 @@ interface CustomerOrderSummary {
   }[];
 }
 
+interface CustomerAddressSummary {
+  id: string;
+  recipientName: string;
+  phone: string;
+  shippingAddress: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
 export function CustomerAuthModal({
   open,
   onClose,
@@ -63,16 +75,40 @@ export function CustomerAuthModal({
   const [error, setError] = useState<string | null>(null);
   const [myOrders, setMyOrders] = useState<CustomerOrderSummary[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [savedAddresses, setSavedAddresses] = useState<
+    CustomerAddressSummary[]
+  >([]);
+  const [showAddAddress, setShowAddAddress] = useState(false);
+  const [addrForm, setAddrForm] = useState({
+    recipientName: "",
+    phone: "",
+    shippingAddress: "",
+    city: "",
+    state: "",
+    pincode: "",
+  });
+  const [addrSaving, setAddrSaving] = useState(false);
+  const [addrMsg, setAddrMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !user) return;
     let cancelled = false;
     const id = requestAnimationFrame(() => setOrdersLoading(true));
-    fetch("/api/auth/orders", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((d) => {
-        if (!cancelled && Array.isArray(d?.orders)) {
-          setMyOrders(d.orders);
+    Promise.all([
+      fetch("/api/auth/orders", { cache: "no-store" }).then((r) =>
+        r.ok ? r.json() : null
+      ),
+      fetch("/api/auth/addresses", { cache: "no-store" }).then((r) =>
+        r.ok ? r.json() : null
+      ),
+    ])
+      .then(([ordersData, addrData]) => {
+        if (cancelled) return;
+        if (Array.isArray(ordersData?.orders)) {
+          setMyOrders(ordersData.orders);
+        }
+        if (Array.isArray(addrData?.addresses)) {
+          setSavedAddresses(addrData.addresses);
         }
       })
       .catch(() => {})
@@ -202,6 +238,39 @@ export function CustomerAuthModal({
     onClose();
   }
 
+  async function handleSaveAddress(e: React.FormEvent) {
+    e.preventDefault();
+    setAddrMsg(null);
+    setAddrSaving(true);
+    try {
+      const res = await fetch("/api/auth/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(addrForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAddrMsg(data.error || "Could not save address.");
+        return;
+      }
+      setSavedAddresses(Array.isArray(data.addresses) ? data.addresses : []);
+      setAddrForm({
+        recipientName: user?.name || "",
+        phone: user?.phone || "",
+        shippingAddress: "",
+        city: "",
+        state: "",
+        pincode: "",
+      });
+      setShowAddAddress(false);
+      setAddrMsg("Address saved to your account.");
+    } catch {
+      setAddrMsg("Network error while saving address.");
+    } finally {
+      setAddrSaving(false);
+    }
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
@@ -316,6 +385,156 @@ export function CustomerAuthModal({
                           Tracking: {ord.trackingNote}
                         </p>
                       )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 border-t border-[var(--border-hairline)] pt-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
+                    Saved Delivery Addresses ({savedAddresses.length})
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddAddress((v) => !v);
+                    setAddrMsg(null);
+                    setAddrForm((prev) => ({
+                      ...prev,
+                      recipientName: prev.recipientName || user.name,
+                      phone: prev.phone || user.phone,
+                    }));
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+                >
+                  <Plus className="h-3 w-3" />
+                  <span>
+                    {showAddAddress
+                      ? "Cancel"
+                      : "Add Another Address & Phone"}
+                  </span>
+                </button>
+              </div>
+
+              {addrMsg && (
+                <p className="mt-2 text-[11px] font-medium text-[var(--accent-primary)]">
+                  {addrMsg}
+                </p>
+              )}
+
+              {showAddAddress && (
+                <form
+                  onSubmit={handleSaveAddress}
+                  className="mt-2.5 space-y-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-xs"
+                >
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      required
+                      placeholder="Recipient Name"
+                      value={addrForm.recipientName}
+                      onChange={(e) =>
+                        setAddrForm({
+                          ...addrForm,
+                          recipientName: e.target.value,
+                        })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      required
+                      type="tel"
+                      inputMode="numeric"
+                      pattern="\d{10}"
+                      maxLength={10}
+                      placeholder="10-digit Phone"
+                      value={addrForm.phone}
+                      onChange={(e) =>
+                        setAddrForm({
+                          ...addrForm,
+                          phone: e.target.value.replace(/\D/g, "").slice(0, 10),
+                        })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 font-mono text-xs"
+                    />
+                  </div>
+                  <input
+                    required
+                    placeholder="Street Address / House No."
+                    value={addrForm.shippingAddress}
+                    onChange={(e) =>
+                      setAddrForm({
+                        ...addrForm,
+                        shippingAddress: e.target.value,
+                      })
+                    }
+                    className="h-9 w-full rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                  />
+                  <div className="grid grid-cols-3 gap-2">
+                    <input
+                      required
+                      placeholder="City"
+                      value={addrForm.city}
+                      onChange={(e) =>
+                        setAddrForm({ ...addrForm, city: e.target.value })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      required
+                      placeholder="State"
+                      value={addrForm.state}
+                      onChange={(e) =>
+                        setAddrForm({ ...addrForm, state: e.target.value })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      required
+                      placeholder="PIN (6 digits)"
+                      pattern="\d{6}"
+                      maxLength={6}
+                      value={addrForm.pincode}
+                      onChange={(e) =>
+                        setAddrForm({
+                          ...addrForm,
+                          pincode: e.target.value
+                            .replace(/\D/g, "")
+                            .slice(0, 6),
+                        })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 font-mono text-xs"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={addrSaving}
+                    className="w-full rounded-full bg-[var(--accent-primary)] py-2 text-[11px] font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                  >
+                    {addrSaving ? "Saving..." : "Save Address"}
+                  </button>
+                </form>
+              )}
+
+              {savedAddresses.length > 0 && (
+                <div className="mt-2 max-h-32 space-y-1.5 overflow-y-auto pr-1">
+                  {savedAddresses.map((addr) => (
+                    <div
+                      key={addr.id}
+                      className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-2 text-[11px]"
+                    >
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {addr.recipientName} &middot;{" "}
+                        <span className="font-mono">{addr.phone}</span>
+                      </p>
+                      <p className="text-[var(--text-secondary)]">
+                        {addr.shippingAddress}, {addr.city}, {addr.state} -{" "}
+                        {addr.pincode}
+                      </p>
                     </div>
                   ))}
                 </div>
