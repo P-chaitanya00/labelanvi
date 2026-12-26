@@ -1320,7 +1320,7 @@ export function StorefrontClient({
               <div className="min-w-0">
                 <p
                   style={{ fontFamily: "var(--font-brand)" }}
-                  className="text-sm font-bold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase"
+                  className="text-sm font-semibold tracking-[0.18em] text-[#F7DF94] uppercase"
                 >
                   {config.storeName}
                 </p>

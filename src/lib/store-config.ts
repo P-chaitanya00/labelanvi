@@ -61,7 +61,10 @@ export async function getStoreConfig(): Promise<StoreConfig> {
 
     return {
       storeName: row.storeName,
-      brandFont: row.brandFont || DEFAULT_STORE_CONFIG.brandFont,
+      brandFont:
+        !row.brandFont || row.brandFont === "playfair"
+          ? "jakarta"
+          : row.brandFont,
       tagline: row.tagline,
       announcementText: row.announcementText,
       heroTitle: row.heroTitle,

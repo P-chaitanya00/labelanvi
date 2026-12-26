@@ -72,7 +72,7 @@ export function Navbar({
               />
               <span
                 style={{ fontFamily: "var(--font-brand)" }}
-                className="truncate whitespace-nowrap text-[13px] font-bold tracking-[0.1em] text-[var(--accent-gold-bright)] uppercase sm:text-xl sm:tracking-[0.2em]"
+                className="truncate whitespace-nowrap text-xs font-semibold tracking-[0.14em] text-[#F7DF94] uppercase sm:text-lg sm:tracking-[0.2em]"
               >
                 {config.storeName}
               </span>

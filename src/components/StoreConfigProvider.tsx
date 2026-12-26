@@ -21,7 +21,7 @@ export function StoreConfigProvider({
   children: React.ReactNode;
 }) {
   const resolvedBrandFont =
-    BRAND_FONT_MAP[config.brandFont] || BRAND_FONT_MAP.playfair;
+    BRAND_FONT_MAP[config.brandFont] || BRAND_FONT_MAP.jakarta;
 
   const themeStyle = {
     "--accent-primary": config.primaryColor,

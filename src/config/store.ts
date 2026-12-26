@@ -26,7 +26,7 @@ export interface StoreConfig {
 
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   storeName: process.env.STORE_NAME || "Label Anvi",
-  brandFont: "playfair",
+  brandFont: "jakarta",
   tagline: "Indian Ethnic Wear & Direct Billbook Code Lookup.",
   announcementText: "",
   heroTitle: "Timeless Weaves,",
