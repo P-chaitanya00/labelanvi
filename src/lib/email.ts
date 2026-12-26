@@ -101,7 +101,7 @@ async function dispatchSingleEmail(params: {
 }) {
   const apiKey = process.env.RESEND_API_KEY;
   const fromEmail =
-    process.env.RESEND_FROM_EMAIL || "Label Anvi <labelanvistudio@gmail.com>";
+    process.env.RESEND_FROM_EMAIL || "Label Anvi <orders@labelanvi.com>";
   let status = "LOGGED_LOCAL";
   let providerId: string | null = null;
 
