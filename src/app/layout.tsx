@@ -48,12 +48,12 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     const cfg = await getStoreConfig();
     return {
-      title: `${cfg.storeName} — Direct Billbook Code Lookup & Storefront`,
+      title: cfg.storeName,
       description: cfg.tagline,
     };
   } catch {
     return {
-      title: `${DEFAULT_STORE_CONFIG.storeName} — Direct Billbook Code Lookup & Storefront`,
+      title: DEFAULT_STORE_CONFIG.storeName,
       description: DEFAULT_STORE_CONFIG.tagline,
     };
   }

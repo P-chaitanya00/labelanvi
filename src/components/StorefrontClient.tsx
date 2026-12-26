@@ -17,6 +17,7 @@ import {
   Sparkles,
   Eye,
   Heart,
+  MapPin,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
@@ -1327,6 +1328,19 @@ export function StorefrontClient({
                 <p className="mt-0.5 text-[11px] leading-snug text-white/75">
                   {config.tagline}
                 </p>
+                <a
+                  href="https://www.google.com/maps/place/Label+Anvi/@17.4697502,78.3578651,20z/data=!4m6!3m5!1s0x3bcb9350b3e72985:0x34cd6093407d7431!8m2!3d17.4697502!4d78.3581196!16s%2Fg%2F11j1ckjg9m?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 inline-flex items-start gap-1.5 text-[11px] leading-snug text-[var(--accent-gold-soft)] hover:text-[var(--accent-gold-bright)]"
+                >
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
+                  <span>
+                    Store Location: 1st Floor, Seshadri Marg, opposite Ratnadeep
+                    Supermarket, Kondapur, Raghavendra Colony, Gachibowli,
+                    Hyderabad, Telangana 500084
+                  </span>
+                </a>
               </div>
             </div>
 
@@ -1350,6 +1364,15 @@ export function StorefrontClient({
               <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
                 Track Order
               </Link>
+              <a
+                href="https://www.google.com/maps/place/Label+Anvi/@17.4697502,78.3578651,20z/data=!4m6!3m5!1s0x3bcb9350b3e72985:0x34cd6093407d7431!8m2!3d17.4697502!4d78.3581196!16s%2Fg%2F11j1ckjg9m?authuser=0&entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 hover:text-[var(--accent-gold-bright)]"
+              >
+                <MapPin className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
+                <span>Store Location</span>
+              </a>
               <button
                 type="button"
                 onClick={() => setSizeChartOpen(true)}
