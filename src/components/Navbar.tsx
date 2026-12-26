@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Heart, Menu, Ruler, Scissors, Search, ShieldCheck, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useWishlist } from "./WishlistProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
