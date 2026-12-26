@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
+import { WishlistProvider } from "@/components/WishlistProvider";
 import { CustomerAuthProvider } from "@/components/CustomerAuthProvider";
 import { StoreConfigProvider } from "@/components/StoreConfigProvider";
 import { getStoreConfig } from "@/lib/store-config";
@@ -67,7 +68,9 @@ async function ConfiguredProviders({
   return (
     <StoreConfigProvider config={config}>
       <CustomerAuthProvider>
-        <CartProvider>{children}</CartProvider>
+        <WishlistProvider>
+          <CartProvider>{children}</CartProvider>
+        </WishlistProvider>
       </CustomerAuthProvider>
     </StoreConfigProvider>
   );
@@ -88,7 +91,9 @@ export default function RootLayout({
           fallback={
             <StoreConfigProvider config={DEFAULT_STORE_CONFIG}>
               <CustomerAuthProvider>
-                <CartProvider>{children}</CartProvider>
+                <WishlistProvider>
+                  <CartProvider>{children}</CartProvider>
+                </WishlistProvider>
               </CustomerAuthProvider>
             </StoreConfigProvider>
           }

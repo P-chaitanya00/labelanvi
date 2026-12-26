@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Plus, Sparkles } from "lucide-react";
+import { Check, Heart, Plus, Sparkles } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { BackButton } from "./BackButton";
 import { CustomizationModal } from "./CustomizationModal";
 import { useCart } from "./CartProvider";
+import { useWishlist } from "./WishlistProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import type { StoreProduct } from "./StorefrontClient";
@@ -19,6 +20,7 @@ export function ClearanceClient({
 }) {
   const config = useStoreConfig();
   const { addItem, toggleItemPant } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const [addedId, setAddedId] = useState<string | null>(null);
   const [pantSelectedMap, setPantSelectedMap] = useState<
     Record<string, boolean>
@@ -146,10 +148,44 @@ export function ClearanceClient({
                         </span>
                       )}
                       {isOut && (
-                        <span className="absolute top-2.5 right-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold text-white">
                           Sold Out
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toggleWishlist({
+                            id: product.id,
+                            itemCode: product.itemCode,
+                            name: product.name,
+                            slug: product.slug,
+                            category: product.category,
+                            mrpPaise: product.mrpPaise,
+                            pricePaise: product.pricePaise,
+                            gstRate: product.gstRate,
+                            stock: product.stock,
+                            imageUrl: product.imageUrl,
+                            pantAvailable: product.pantAvailable,
+                            pantPricePaise: product.pantPricePaise,
+                          });
+                        }}
+                        aria-label={
+                          isWishlisted(product.id)
+                            ? `Remove ${product.name} from wishlist`
+                            : `Add ${product.name} to wishlist`
+                        }
+                        className="anvi-interactive absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/90 text-[var(--text-primary)] shadow-sm backdrop-blur-sm"
+                      >
+                        <Heart
+                          className={`h-4 w-4 ${
+                            isWishlisted(product.id)
+                              ? "fill-[var(--status-danger)] text-[var(--status-danger)]"
+                              : "text-[var(--text-primary)]"
+                          }`}
+                        />
+                      </button>
                     </Link>
 
                     <div className="p-3 sm:p-4">

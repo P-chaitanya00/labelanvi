@@ -16,7 +16,7 @@ import {
   Truck,
   Sparkles,
   Eye,
-  Scissors,
+  Heart,
 } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
@@ -28,6 +28,7 @@ import {
 } from "./CustomizationModal";
 import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
+import { useWishlist } from "./WishlistProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import {
@@ -83,6 +84,7 @@ export function StorefrontClient({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [exactMatchNotice, setExactMatchNotice] = useState<string | null>(null);
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const [addedId, setAddedId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<StoreProduct | null>(
     null
@@ -911,6 +913,41 @@ export function StorefrontClient({
                             {discountPct}% OFF
                           </span>
                         )}
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            toggleWishlist({
+                              id: product.id,
+                              itemCode: product.itemCode,
+                              name: product.name,
+                              slug: product.slug,
+                              category: product.category,
+                              mrpPaise: product.mrpPaise,
+                              pricePaise: product.pricePaise,
+                              gstRate: product.gstRate,
+                              stock: product.stock,
+                              imageUrl: product.imageUrl,
+                              pantAvailable: product.pantAvailable,
+                              pantPricePaise: product.pantPricePaise,
+                            });
+                          }}
+                          aria-label={
+                            isWishlisted(product.id)
+                              ? `Remove ${product.name} from wishlist`
+                              : `Add ${product.name} to wishlist`
+                          }
+                          className="anvi-interactive absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/90 text-[var(--text-primary)] shadow-sm backdrop-blur-sm hover:border-[var(--accent-primary)]"
+                        >
+                          <Heart
+                            className={`h-4 w-4 ${
+                              isWishlisted(product.id)
+                                ? "fill-[var(--status-danger)] text-[var(--status-danger)]"
+                                : "text-[var(--text-primary)]"
+                            }`}
+                          />
+                        </button>
 
                         <div className="absolute right-2.5 bottom-2.5 left-2.5 hidden gap-1.5 sm:flex sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 anvi-interactive">
                           <button

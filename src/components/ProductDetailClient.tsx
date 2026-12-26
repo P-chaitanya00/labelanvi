@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Minus, Plus, Ruler, Scissors, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, Check, Heart, Minus, Plus, Ruler, Scissors, ShieldCheck, Truck } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { CustomizationModal } from "./CustomizationModal";
 import { ProductReviewsSection } from "./ProductReviewsSection";
 import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
+import { useWishlist } from "./WishlistProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import type { StoreProduct } from "./StorefrontClient";
@@ -21,6 +22,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [includePant, setIncludePant] = useState(false);
   const { addItem, toggleItemPant } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
   const config = useStoreConfig();
 
   const isOut = product.stock <= 0;
@@ -271,6 +273,40 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                   )}
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  toggleWishlist({
+                    id: product.id,
+                    itemCode: product.itemCode,
+                    name: product.name,
+                    slug: product.slug,
+                    category: product.category,
+                    mrpPaise: product.mrpPaise,
+                    pricePaise: product.pricePaise,
+                    gstRate: product.gstRate,
+                    stock: product.stock,
+                    imageUrl: product.imageUrl,
+                    pantAvailable: product.pantAvailable,
+                    pantPricePaise: product.pantPricePaise,
+                  })
+                }
+                className="anvi-interactive mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 text-xs font-semibold tracking-wider text-[var(--text-primary)] uppercase hover:border-[var(--accent-primary)]"
+              >
+                <Heart
+                  className={`h-4 w-4 ${
+                    isWishlisted(product.id)
+                      ? "fill-[var(--status-danger)] text-[var(--status-danger)]"
+                      : "text-[var(--accent-primary)]"
+                  }`}
+                />
+                <span>
+                  {isWishlisted(product.id)
+                    ? "Saved in Wishlist"
+                    : "Add to Wishlist"}
+                </span>
+              </button>
 
               <button
                 type="button"

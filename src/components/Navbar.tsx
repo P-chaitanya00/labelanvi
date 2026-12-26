@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { useWishlist } from "./WishlistProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { CustomerAuthModal } from "./CustomerAuthModal";
 import { CustomizationModal } from "./CustomizationModal";
 import { SizeChartModal } from "./SizeChartModal";
+import { WishlistDrawer } from "./WishlistDrawer";
 import { getSubCategoriesForCategory } from "@/config/saree-subcategories";
 
 export function Navbar({
@@ -19,6 +21,7 @@ export function Navbar({
   onSelectCategory?: (category: string, subCategory?: string) => void;
 }) {
   const { totalCount, setDrawerOpen } = useCart();
+  const { wishlistCount, setDrawerOpen: setWishlistOpen } = useWishlist();
   const { user: customerUser, setUser: setCustomerUser } = useCustomerAuth();
   const config = useStoreConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -230,6 +233,20 @@ export function Navbar({
                   <User className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
                   <span className="hidden sm:inline">Login</span>
                 </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setWishlistOpen(true)}
+              aria-label={`Open wishlist with ${wishlistCount} items`}
+              title="Wishlist"
+              className="anvi-interactive relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:border-[var(--accent-gold)] hover:bg-white/20 sm:h-10 sm:w-10"
+            >
+              <Heart className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-gold-bright)] px-1 font-mono text-[10px] font-bold text-[#064424]">
+                  {wishlistCount}
+                </span>
               )}
             </button>
             <button
@@ -459,6 +476,7 @@ export function Navbar({
         open={sizeChartOpen}
         onClose={() => setSizeChartOpen(false)}
       />
+      <WishlistDrawer />
     </header>
   );
 }
