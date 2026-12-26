@@ -10,6 +10,7 @@ import { formatINR } from "@/lib/format";
 export function CartDrawer() {
   const {
     items,
+    totalCount,
     subtotalPaise,
     isDrawerOpen,
     setDrawerOpen,
@@ -33,8 +34,20 @@ export function CartDrawer() {
   );
 
   return (
-    <div
-      className={`fixed inset-0 z-50 ${
+    <>
+      {!isDrawerOpen && (
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label={`Open shopping bag with ${totalCount} items`}
+          className="anvi-interactive fixed right-4 bottom-4 z-40 inline-flex h-12 items-center gap-2 rounded-full border-2 border-[var(--accent-gold-bright)] bg-[var(--accent-primary)] px-5 text-sm font-semibold text-white shadow-xl hover:bg-[var(--accent-primary-hover)] sm:right-6 sm:bottom-6"
+        >
+          <ShoppingBag className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+          <span>Bag ({totalCount})</span>
+        </button>
+      )}
+      <div
+        className={`fixed inset-0 z-50 ${
         isDrawerOpen ? "pointer-events-auto" : "pointer-events-none"
       }`}
       aria-hidden={!isDrawerOpen}
@@ -194,5 +207,6 @@ export function CartDrawer() {
         )}
       </aside>
     </div>
+    </>
   );
 }

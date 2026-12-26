@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Heart, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
-import { useCart } from "./CartProvider";
+import { ArrowRight, ChevronDown, Heart, Menu, Ruler, Scissors, Search, ShieldCheck, Truck, User, UserCheck, X } from "lucide-react";
 import { useWishlist } from "./WishlistProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
@@ -20,7 +19,6 @@ export function Navbar({
   onFocusSearch?: () => void;
   onSelectCategory?: (category: string, subCategory?: string) => void;
 }) {
-  const { totalCount, setDrawerOpen } = useCart();
   const { wishlistCount, setDrawerOpen: setWishlistOpen } = useWishlist();
   const { user: customerUser, setUser: setCustomerUser } = useCustomerAuth();
   const config = useStoreConfig();
@@ -213,6 +211,20 @@ export function Navbar({
             )}
             <button
               type="button"
+              onClick={() => setWishlistOpen(true)}
+              aria-label={`Open wishlist with ${wishlistCount} items`}
+              title="Wishlist"
+              className="anvi-interactive relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/20 sm:h-10 sm:w-10"
+            >
+              <Heart className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-gold-bright)] px-1 font-mono text-[10px] font-bold text-[#064424]">
+                  {wishlistCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setAuthModalOpen(true)}
               aria-label={
                 customerUser
@@ -234,29 +246,6 @@ export function Navbar({
                   <span className="hidden sm:inline">Login</span>
                 </>
               )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setWishlistOpen(true)}
-              aria-label={`Open wishlist with ${wishlistCount} items`}
-              title="Wishlist"
-              className="anvi-interactive relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:border-[var(--accent-gold)] hover:bg-white/20 sm:h-10 sm:w-10"
-            >
-              <Heart className="h-4 w-4 text-[var(--accent-gold-bright)]" aria-hidden="true" />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-gold-bright)] px-1 font-mono text-[10px] font-bold text-[#064424]">
-                  {wishlistCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={`Open shopping bag with ${totalCount} items`}
-              className="anvi-interactive inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent-gold-bright)] px-3 text-xs font-semibold text-[#064424] hover:bg-white sm:h-10 sm:gap-2 sm:px-5 sm:text-sm"
-            >
-              <ShoppingBag className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
-              <span>Bag ({totalCount})</span>
             </button>
           </div>
         </div>
