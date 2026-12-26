@@ -43,7 +43,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   bannerBgColor: "#FBF9F4",
   freeShippingPaise: 99900,
   standardShippingPaise: 9900,
-  ownerEmail: process.env.OWNER_EMAIL || "owner@anvi.in",
+  ownerEmail: process.env.OWNER_EMAIL || "labelanvistudio@gmail.com",
   supportPhone: "9949178565",
   gstin: "",
   aboutUsText:

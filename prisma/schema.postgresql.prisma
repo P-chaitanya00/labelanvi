@@ -122,7 +122,7 @@ model StoreSettings {
   bannerBgColor         String   @default("#FBF9F4")
   freeShippingPaise     Int      @default(99900)
   standardShippingPaise Int      @default(9900)
-  ownerEmail            String   @default("owner@anvi.in")
+  ownerEmail            String   @default("labelanvistudio@gmail.com")
   supportPhone          String   @default("9949178565")
   gstin                 String   @default("")
   aboutUsText           String   @default("")

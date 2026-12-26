@@ -81,8 +81,11 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       bannerBgColor: row.bannerBgColor,
       freeShippingPaise: row.freeShippingPaise,
       standardShippingPaise: row.standardShippingPaise,
-      ownerEmail: row.ownerEmail,
-      supportPhone: row.supportPhone,
+      ownerEmail:
+        !row.ownerEmail || row.ownerEmail === "owner@anvi.in"
+          ? DEFAULT_STORE_CONFIG.ownerEmail
+          : row.ownerEmail,
+      supportPhone: row.supportPhone || DEFAULT_STORE_CONFIG.supportPhone,
       gstin: row.gstin,
       aboutUsText: row.aboutUsText || DEFAULT_STORE_CONFIG.aboutUsText,
       fabricCareText: row.fabricCareText || DEFAULT_STORE_CONFIG.fabricCareText,

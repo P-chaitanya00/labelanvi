@@ -1335,19 +1335,15 @@ export function StorefrontClient({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
-              <div className="flex items-center gap-2.5">
+            <div className="flex flex-col gap-3 sm:items-end">
+              <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={
-                    config.supportPhone
-                      ? `https://wa.me/91${config.supportPhone.replace(/\D/g, "").slice(-10)}`
-                      : "https://wa.me/"
-                  }
+                  href={`https://wa.me/91${(config.supportPhone || "9949178565").replace(/\D/g, "").slice(-10)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Chat on WhatsApp"
                   title="WhatsApp"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[var(--accent-gold-bright)] transition-colors hover:border-[var(--accent-gold-bright)] hover:bg-white/10"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 text-[11px] font-medium text-[var(--accent-gold-bright)] transition-colors hover:border-[var(--accent-gold-bright)] hover:bg-white/10"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -1356,19 +1352,20 @@ export function StorefrontClient({
                     strokeWidth="1.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-4 w-4"
+                    className="h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   >
                     <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                   </svg>
+                  <span>WhatsApp</span>
                 </a>
                 <a
-                  href="https://www.instagram.com/"
+                  href="https://www.instagram.com/labelanvi.sarees/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Follow on Instagram"
-                  title="Instagram"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[var(--accent-gold-bright)] transition-colors hover:border-[var(--accent-gold-bright)] hover:bg-white/10"
+                  aria-label="Follow @labelanvi.sarees on Instagram"
+                  title="@labelanvi.sarees"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 text-[11px] font-medium text-[var(--accent-gold-bright)] transition-colors hover:border-[var(--accent-gold-bright)] hover:bg-white/10"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -1377,19 +1374,55 @@ export function StorefrontClient({
                     strokeWidth="1.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-4 w-4"
+                    className="h-3.5 w-3.5 shrink-0"
                     aria-hidden="true"
                   >
                     <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                   </svg>
+                  <span>@labelanvi.sarees</span>
+                </a>
+                <a
+                  href="https://www.instagram.com/label.anvi/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow @label.anvi on Instagram"
+                  title="@label.anvi"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 text-[11px] font-medium text-[var(--accent-gold-bright)] transition-colors hover:border-[var(--accent-gold-bright)] hover:bg-white/10"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                  </svg>
+                  <span>@label.anvi</span>
                 </a>
               </div>
 
               <p className="text-[11px] text-[var(--accent-gold-soft)]">
                 &copy; {new Date().getFullYear()} {config.storeName}. All rights reserved.
                 {config.supportPhone ? ` · Support: ${config.supportPhone}` : ""}
+                {config.ownerEmail ? (
+                  <>
+                    {" · "}
+                    <a
+                      href={`mailto:${config.ownerEmail}`}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {config.ownerEmail}
+                    </a>
+                  </>
+                ) : null}
               </p>
             </div>
           </div>

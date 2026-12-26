@@ -131,7 +131,8 @@ export async function POST(req: Request) {
     const config = await getStoreConfig();
     const apiKey = process.env.RESEND_API_KEY;
     const fromEmail =
-      process.env.RESEND_FROM_EMAIL || `${config.storeName} <orders@anvi.in>`;
+      process.env.RESEND_FROM_EMAIL ||
+      `${config.storeName} <labelanvistudio@gmail.com>`;
 
     let sentViaEmail = false;
 
