@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ensureOfferTable } from "@/lib/ensure-offer-table";
 
+export const dynamic = "force-dynamic";
+
 const CreateOfferSchema = z.object({
   title: z.string().trim().min(1, "Offer title is required").max(120),
   description: z.string().trim().max(300).optional().default(""),
@@ -23,7 +25,10 @@ export async function GET() {
   const offers = await prisma.offer.findMany({
     orderBy: { createdAt: "desc" },
   });
-  return NextResponse.json({ offers });
+  return NextResponse.json(
+    { offers },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
 
 export async function POST(req: Request) {

@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { ensureCustomizationTable } from "@/lib/ensure-customization-table";
 
+export const dynamic = "force-dynamic";
+
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 const CreateCustomizationSchema = z.object({
@@ -38,7 +40,10 @@ export async function GET() {
   const requests = await prisma.customizationRequest.findMany({
     orderBy: { createdAt: "desc" },
   });
-  return NextResponse.json({ requests });
+  return NextResponse.json(
+    { requests },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }
 
 export async function POST(req: Request) {
