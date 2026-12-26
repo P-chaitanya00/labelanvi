@@ -655,7 +655,7 @@ export function StorefrontClient({
 
       {/* Editorial 3-Category Showcase Band */}
       <section className="w-full border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-4 py-8 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[
             {
               title: config.navCategories[0] || "Sarees",
@@ -682,7 +682,7 @@ export function StorefrontClient({
                   .getElementById("catalog")
                   ?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="group relative overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-left"
+              className="group relative w-full overflow-hidden text-left"
             >
               <img
                 src={catCard.image}
@@ -699,7 +699,7 @@ export function StorefrontClient({
                     {catCard.subtitle}
                   </p>
                 </div>
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
                   <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
