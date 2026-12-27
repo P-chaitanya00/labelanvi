@@ -10,6 +10,7 @@ import {
 } from "@/lib/customer-auth";
 import { getStoreConfig } from "@/lib/store-config";
 import { escapeHtml } from "@/lib/format";
+import { ensureCustomerColumns } from "@/lib/ensure-customer-columns";
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -49,6 +50,7 @@ function maskEmail(email: string): string {
 
 export async function POST(req: Request) {
   try {
+    await ensureCustomerColumns();
     const raw = await req.json();
     const body = { mode: raw?.mode || "SIGNUP", ...raw };
     const parsed = RequestSchema.safeParse(body);
@@ -67,6 +69,7 @@ export async function POST(req: Request) {
     if (parsed.data.mode === "LOGIN") {
       const existingUser = await prisma.customerUser.findUnique({
         where: { phone: targetPhone },
+        select: { id: true, name: true, email: true, phone: true },
       });
       if (!existingUser) {
         return NextResponse.json(
@@ -86,6 +89,7 @@ export async function POST(req: Request) {
 
       const existingByPhone = await prisma.customerUser.findUnique({
         where: { phone: targetPhone },
+        select: { id: true },
       });
       if (existingByPhone) {
         return NextResponse.json(
@@ -99,6 +103,7 @@ export async function POST(req: Request) {
 
       const existingByEmail = await prisma.customerUser.findUnique({
         where: { email: targetEmail },
+        select: { id: true },
       });
       if (existingByEmail) {
         return NextResponse.json(

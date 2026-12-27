@@ -2521,6 +2521,38 @@ export default function AdminPage() {
         {/* TAB 3: Orders & Confirmation Emails */}
         {tab === "orders" && (
           <section className="mt-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+              <span className="text-[var(--text-secondary)]">
+                Need a fresh start for testing customer logins?
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (
+                    !window.confirm(
+                      "Delete all saved customer login records from the database? Orders will be preserved."
+                    )
+                  ) {
+                    return;
+                  }
+                  const res = await fetch("/api/admin/customers", {
+                    method: "DELETE",
+                  });
+                  const d = await res.json();
+                  if (res.ok) {
+                    alert(
+                      `Deleted ${d.deletedCount ?? 0} customer login record(s). New signups will store cleanly.`
+                    );
+                  } else {
+                    alert(d.error || "Failed to clear customer logins.");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--status-danger)] px-3.5 py-1.5 text-[11px] font-semibold text-[var(--status-danger)] hover:bg-[var(--status-danger)] hover:text-white"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Clear All Customer Login Records</span>
+              </button>
+            </div>
             {orders.length === 0 ? (
               <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
                 No orders placed yet. Complete a test checkout to see Orders and

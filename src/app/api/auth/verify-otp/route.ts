@@ -10,6 +10,7 @@ import {
   OTP_CHALLENGE_COOKIE_NAME,
   verifyOtpChallengeToken,
 } from "@/lib/customer-auth";
+import { ensureCustomerColumns } from "@/lib/ensure-customer-columns";
 
 const VerifyOtpSchema = z.object({
   phone: z
@@ -25,6 +26,7 @@ const VerifyOtpSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    await ensureCustomerColumns();
     const body = await req.json();
     const parsed = VerifyOtpSchema.safeParse(body);
     if (!parsed.success) {
