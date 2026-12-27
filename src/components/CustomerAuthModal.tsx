@@ -339,6 +339,23 @@ export function CustomerAuthModal({
                   <Package className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                   <span>My Previous Orders ({myOrders.length})</span>
                 </h3>
+                <button
+                  type="button"
+                  disabled={ordersLoading}
+                  onClick={() => {
+                    setOrdersLoading(true);
+                    fetch("/api/auth/orders", { cache: "no-store" })
+                      .then((r) => (r.ok ? r.json() : null))
+                      .then((d) => {
+                        if (Array.isArray(d?.orders)) setMyOrders(d.orders);
+                      })
+                      .catch(() => {})
+                      .finally(() => setOrdersLoading(false));
+                  }}
+                  className="text-[11px] font-medium text-[var(--accent-primary)] hover:underline disabled:opacity-50"
+                >
+                  {ordersLoading ? "Refreshing..." : "Refresh"}
+                </button>
               </div>
 
               {ordersLoading ? (

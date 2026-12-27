@@ -25,6 +25,19 @@ export async function POST(req: Request) {
 
     const input = parsed.data;
 
+    // Ensure customer is logged in before creating an order / proceeding to payment
+    const sessionCustomer = await getAuthenticatedCustomer();
+    if (!sessionCustomer) {
+      return NextResponse.json(
+        {
+          error:
+            "Please login or create an account before proceeding to payment.",
+        },
+        { status: 401 }
+      );
+    }
+    const linkedCustomerId = sessionCustomer.id;
+
     // Idempotency: return existing order if the client retries the exact checkout request
     const existingOrder = await prisma.order.findUnique({
       where: { idempotencyKey: input.idempotencyKey },
@@ -127,19 +140,7 @@ export async function POST(req: Request) {
       razorpayOrderId = rpOrder.id;
     }
 
-    // Ensure customer is logged in before creating an order / proceeding to payment
     const normalizedEmail = input.customerEmail.toLowerCase();
-    const sessionCustomer = await getAuthenticatedCustomer();
-    if (!sessionCustomer) {
-      return NextResponse.json(
-        {
-          error:
-            "Please login or create an account before proceeding to payment.",
-        },
-        { status: 401 }
-      );
-    }
-    const linkedCustomerId = sessionCustomer.id;
 
     const order = await prisma.order.create({
       data: {

@@ -168,3 +168,88 @@ export async function sendOrderConfirmationEmails(order: OrderWithItems) {
     }),
   ]);
 }
+
+const STATUS_COPY: Record<
+  string,
+  { title: string; subtitle: string; badgeBg: string; badgeText: string }
+> = {
+  PACKED: {
+    title: "Your order has been packed",
+    subtitle:
+      "Our studio team has carefully packed your pieces and they are ready for dispatch.",
+    badgeBg: "#FEF3C7",
+    badgeText: "#92400E",
+  },
+  SHIPPED: {
+    title: "Your order is on the way",
+    subtitle:
+      "Your Label Anvi order has been dispatched and is in transit to your delivery address.",
+    badgeBg: "#DBEAFE",
+    badgeText: "#1E40AF",
+  },
+  DELIVERED: {
+    title: "Your order has been delivered",
+    subtitle:
+      "Your order has been marked as delivered. We hope you love wearing Label Anvi!",
+    badgeBg: "#DCFCE7",
+    badgeText: "#166534",
+  },
+  CANCELLED: {
+    title: "Your order has been cancelled",
+    subtitle:
+      "Your order has been cancelled. If a payment was captured, our team will process your refund as per policy.",
+    badgeBg: "#FEE2E2",
+    badgeText: "#991B1B",
+  },
+  PAID: {
+    title: "Order status updated",
+    subtitle: "Your order status has been updated by our studio team.",
+    badgeBg: "#FAF7F0",
+    badgeText: "#141413",
+  },
+};
+
+export async function sendOrderStatusUpdateEmail(order: OrderWithItems) {
+  const config = await getStoreConfig();
+  const storeName = config.storeName;
+  const copy = STATUS_COPY[order.status] || STATUS_COPY.PAID;
+
+  const trackingBlock = order.trackingNote
+    ? `<div style="margin:16px 0;padding:12px 14px;background:#FAF7F0;border:1px solid #E6E1D9;border-radius:8px;font-size:13px;">
+         <strong>Tracking / Update Note:</strong> ${escapeHtml(order.trackingNote)}
+       </div>`
+    : "";
+
+  const htmlBody = `
+  <div style="background:#FAF8F5;padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#141413;">
+    <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E1D9;border-radius:12px;overflow:hidden;">
+      <div style="background:#141413;color:#FAF8F5;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:18px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">${escapeHtml(storeName)}</div>
+        <div style="font-family:monospace;font-size:12px;color:#D8CFC2;">#${escapeHtml(order.orderNumber)}</div>
+      </div>
+      <div style="padding:24px;">
+        <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-family:monospace;font-size:11px;font-weight:700;background:${copy.badgeBg};color:${copy.badgeText};">
+          ${escapeHtml(order.status)}
+        </span>
+        <h1 style="margin:12px 0 6px;font-size:20px;font-weight:600;color:#141413;">${copy.title}</h1>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#6B6863;">
+          Hi ${escapeHtml(order.customerName)}, ${copy.subtitle}
+        </p>
+        ${trackingBlock}
+        <div style="background:#FAF8F5;border:1px solid #E6E1D9;border-radius:8px;padding:14px;font-size:13px;line-height:1.7;">
+          <div><strong>Order ID:</strong> <span style="font-family:monospace;">${escapeHtml(order.orderNumber)}</span></div>
+          <div><strong>Order Total:</strong> ${formatINR(order.totalPaise)}</div>
+          <div><strong>Delivery Address:</strong> ${escapeHtml(order.shippingAddress)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  await dispatchSingleEmail({
+    orderId: order.id,
+    recipientRole: "CUSTOMER",
+    toEmail: order.customerEmail,
+    subject: `${storeName} Order #${order.orderNumber} — ${order.status}`,
+    htmlBody,
+  });
+}

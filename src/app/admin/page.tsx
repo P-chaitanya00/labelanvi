@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -192,13 +192,13 @@ export default function AdminPage() {
     ExtractedPdfProductImage[]
   >([]);
 
-  async function loadDashboardData() {
+  const loadDashboardData = useCallback(async () => {
     const [prodRes, ordRes, setRes, offRes, custRes] = await Promise.all([
-      fetch("/api/products?all=true"),
-      fetch("/api/admin/orders"),
-      fetch("/api/admin/settings"),
-      fetch("/api/admin/offers"),
-      fetch("/api/customizations"),
+      fetch("/api/products?all=true", { cache: "no-store" }),
+      fetch("/api/admin/orders", { cache: "no-store" }),
+      fetch("/api/admin/settings", { cache: "no-store" }),
+      fetch("/api/admin/offers", { cache: "no-store" }),
+      fetch("/api/customizations", { cache: "no-store" }),
     ]);
     if (prodRes.ok) {
       const pData = await prodRes.json();
@@ -250,7 +250,12 @@ export default function AdminPage() {
         });
       }
     }
-  }
+  }, [
+    activeConfig.aboutUsText,
+    activeConfig.brandFont,
+    activeConfig.fabricCareText,
+    activeConfig.termsText,
+  ]);
 
   async function handleSaveSettings(e: React.FormEvent) {
     e.preventDefault();
@@ -287,7 +292,7 @@ export default function AdminPage() {
         if (d.authenticated) loadDashboardData();
       })
       .catch(() => setAuthenticated(false));
-  }, []);
+  }, [loadDashboardData]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();

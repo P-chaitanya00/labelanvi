@@ -42,24 +42,27 @@ export async function GET(req: Request) {
       return NextResponse.json({ products: partial, exactMatch: false });
     }
 
-    const products = await prisma.product.findMany({
+    const rawProducts = await prisma.product.findMany({
       where: {
         ...(includeInactive ? {} : { isActive: true }),
         ...(!includeInactive && !q ? { showInCatalog: true } : {}),
         ...(category && category !== "All" ? { category } : {}),
-        ...(q
-          ? {
-              OR: [
-                { itemCode: { contains: q.toUpperCase() } },
-                { name: { contains: q } },
-                { category: { contains: q } },
-                { description: { contains: q } },
-              ],
-            }
-          : {}),
       },
       orderBy: { itemCode: "asc" },
     });
+
+    const products = q
+      ? rawProducts.filter((p) => {
+          const lq = q.toLowerCase();
+          return (
+            p.itemCode.toLowerCase().includes(lq) ||
+            p.name.toLowerCase().includes(lq) ||
+            p.category.toLowerCase().includes(lq) ||
+            (p.subCategory || "").toLowerCase().includes(lq) ||
+            p.description.toLowerCase().includes(lq)
+          );
+        })
+      : rawProducts;
 
     return NextResponse.json(
       { products, exactMatch: false },

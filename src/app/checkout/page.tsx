@@ -467,21 +467,21 @@ export default function CheckoutPage() {
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
               <div>
                 <p className="font-medium text-[var(--text-primary)]">
-                  Dual Confirmation Emails Dispatched
+                  Order Confirmation Email Sent
                 </p>
                 <p className="mt-0.5">
-                  A complete pin-to-pin receipt has been generated for{" "}
+                  A complete receipt has been sent to{" "}
                   <span className="font-medium text-[var(--text-primary)]">
                     {confirmedOrder.customerEmail}
-                  </span>{" "}
-                  and the store owner. You can inspect both emails inside{" "}
+                  </span>
+                  . You can check live order updates anytime on{" "}
                   <Link
-                    href="/admin"
+                    href="/track"
                     className="font-medium text-[var(--accent-primary)] underline underline-offset-4"
                   >
-                    Admin &rarr; Orders &amp; Emails
-                  </Link>
-                  .
+                    Track Your Order
+                  </Link>{" "}
+                  or in your Account &rarr; My Previous Orders.
                 </p>
               </div>
             </div>

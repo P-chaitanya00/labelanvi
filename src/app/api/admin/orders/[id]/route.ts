@@ -4,6 +4,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { OrderStatusSchema } from "@/lib/validation";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
 import { parseOrderItems } from "@/lib/order-items";
+import { sendOrderStatusUpdateEmail } from "@/lib/email";
 
 export async function PATCH(
   req: Request,
@@ -25,7 +26,16 @@ export async function PATCH(
     );
   }
 
-  const rawOrder = await prisma.order.update({
+  const existing = await prisma.order.findUnique({
+    where: { id },
+    select: { status: true, trackingNote: true },
+  });
+
+  if (!existing) {
+    return NextResponse.json({ error: "Order not found" }, { status: 404 });
+  }
+
+  const updatedOrder = await prisma.order.update({
     where: { id },
     data: {
       status: parsed.data.status,
@@ -33,10 +43,31 @@ export async function PATCH(
         ? { trackingNote: parsed.data.trackingNote }
         : {}),
     },
-    include: { emails: true },
+  });
+
+  const items = parseOrderItems(updatedOrder.itemsJson);
+  const statusChanged = existing.status !== updatedOrder.status;
+  const noteChanged =
+    parsed.data.trackingNote !== undefined &&
+    existing.trackingNote !== updatedOrder.trackingNote;
+
+  if (
+    (statusChanged && updatedOrder.status !== "PENDING") ||
+    (noteChanged && updatedOrder.status !== "PENDING")
+  ) {
+    await sendOrderStatusUpdateEmail({ ...updatedOrder, items }).catch((err) =>
+      console.warn("Order status update email warning:", err)
+    );
+  }
+
+  const rawOrder = await prisma.order.findUnique({
+    where: { id },
+    include: { emails: { orderBy: { createdAt: "asc" } } },
   });
 
   return NextResponse.json({
-    order: { ...rawOrder, items: parseOrderItems(rawOrder.itemsJson) },
+    order: rawOrder
+      ? { ...rawOrder, items: parseOrderItems(rawOrder.itemsJson) }
+      : { ...updatedOrder, items, emails: [] },
   });
 }
