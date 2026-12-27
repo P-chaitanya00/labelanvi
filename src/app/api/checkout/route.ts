@@ -119,6 +119,7 @@ export async function POST(req: Request) {
         code: input.couponCode,
         customerId: linkedCustomerId,
         customerPhone: input.customerPhone,
+        customerEmail: input.customerEmail,
         subtotalPaise,
         totalQty,
       });

@@ -34,6 +34,7 @@ export async function GET() {
       ? await getCustomerCompletedOrderCount({
           customerId: customer.id,
           customerPhone: customer.phone,
+          customerEmail: customer.email,
         })
       : null;
 
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
       code: parsed.data.code,
       customerId: customer?.id ?? null,
       customerPhone: customer?.phone ?? null,
+      customerEmail: customer?.email ?? null,
       subtotalPaise: parsed.data.subtotalPaise,
       totalQty: parsed.data.totalQty,
     });

@@ -74,7 +74,11 @@ export async function POST(req: Request) {
 
     const expiresDate =
       d.expiresAt && !Number.isNaN(Date.parse(d.expiresAt))
-        ? new Date(d.expiresAt)
+        ? new Date(
+            d.expiresAt.includes("T")
+              ? d.expiresAt
+              : `${d.expiresAt}T23:59:59.999+05:30`
+          )
         : null;
 
     const coupon = await prisma.coupon.upsert({

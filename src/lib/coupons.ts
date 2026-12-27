@@ -19,10 +19,14 @@ export interface CouponEvaluationResult {
 export async function getCustomerCompletedOrderCount(params: {
   customerId?: string | null;
   customerPhone?: string | null;
+  customerEmail?: string | null;
 }): Promise<number> {
   const filters: Array<Record<string, unknown>> = [];
   if (params.customerId) filters.push({ customerId: params.customerId });
   if (params.customerPhone) filters.push({ customerPhone: params.customerPhone });
+  if (params.customerEmail) {
+    filters.push({ customerEmail: params.customerEmail.trim().toLowerCase() });
+  }
   if (filters.length === 0) return 0;
 
   return prisma.order.count({
@@ -62,6 +66,7 @@ export async function evaluateCoupon(params: {
   code: string;
   customerId?: string | null;
   customerPhone?: string | null;
+  customerEmail?: string | null;
   subtotalPaise: number;
   totalQty: number;
 }): Promise<CouponEvaluationResult> {
@@ -116,12 +121,13 @@ export async function evaluateCoupon(params: {
     const completedCount = await getCustomerCompletedOrderCount({
       customerId: params.customerId,
       customerPhone: params.customerPhone,
+      customerEmail: params.customerEmail,
     });
 
     if (coupon.ruleType === "FIRST_ORDER" && completedCount !== 0) {
       return {
         valid: false,
-        reason: `${coupon.code} is valid only on your 1st order.`,
+        reason: `${coupon.code} is valid only on your 1st order (you have ${completedCount} completed order${completedCount === 1 ? "" : "s"}).`,
         couponCode: normalizedCode,
         discountPaise: 0,
       };
@@ -133,7 +139,7 @@ export async function evaluateCoupon(params: {
         reason:
           completedCount === 0
             ? `${coupon.code} unlocks on your 2nd order.`
-            : `${coupon.code} is valid only on your 2nd order.`,
+            : `${coupon.code} is valid only on your 2nd order (you already have ${completedCount} completed orders).`,
         couponCode: normalizedCode,
         discountPaise: 0,
       };

@@ -59,6 +59,7 @@ interface AvailableCoupon {
   minOrderPaise: number;
   discountType: string;
   discountValue: number;
+  expiresAt: string | null;
 }
 
 interface SavedAddress {
@@ -241,6 +242,40 @@ export default function CheckoutPage() {
       setApplyingCoupon(false);
     }
   }
+
+  // Re-validate applied coupon whenever cart subtotal or item count changes
+  const appliedCode = appliedCoupon?.code;
+  useEffect(() => {
+    if (!appliedCode || subtotalPaise <= 0) return;
+    let active = true;
+    fetch("/api/coupons/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: appliedCode,
+        subtotalPaise,
+        totalQty: Math.max(1, totalQty),
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!active) return;
+        if (!res.ok) {
+          setAppliedCoupon(null);
+          setCouponError(data.error || "Coupon removed: cart no longer eligible.");
+        } else {
+          setAppliedCoupon({
+            code: data.couponCode,
+            title: data.title || data.couponCode,
+            discountPaise: data.discountPaise || 0,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [appliedCode, subtotalPaise, totalQty]);
 
   const discountPaise = appliedCoupon?.discountPaise || 0;
   const discountedSubtotalPaise = Math.max(0, subtotalPaise - discountPaise);
@@ -1126,6 +1161,15 @@ export default function CheckoutPage() {
                                   ? `${c.discountValue}% OFF`
                                   : `${formatINR(c.discountValue)} OFF`}
                               </span>
+                              {c.expiresAt && (
+                                <span className="text-[10px] opacity-80">
+                                  · till{" "}
+                                  {new Date(c.expiresAt).toLocaleDateString(
+                                    "en-IN",
+                                    { day: "numeric", month: "short" }
+                                  )}
+                                </span>
+                              )}
                             </button>
                           ))}
                       </div>

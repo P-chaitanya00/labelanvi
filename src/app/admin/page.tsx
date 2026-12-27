@@ -2110,6 +2110,20 @@ export default function AdminPage() {
                         {c.maxDiscountPaise > 0
                           ? ` · Cap ${formatINR(c.maxDiscountPaise)}`
                           : ""}
+                        {c.expiresAt && (
+                          <span
+                            className={
+                              new Date(c.expiresAt).getTime() < nowMs
+                                ? " font-semibold text-[var(--status-danger)]"
+                                : ""
+                            }
+                          >
+                            {" · "}
+                            {new Date(c.expiresAt).getTime() < nowMs
+                              ? "Expired"
+                              : `Expires ${new Date(c.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`}
+                          </span>
+                        )}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
