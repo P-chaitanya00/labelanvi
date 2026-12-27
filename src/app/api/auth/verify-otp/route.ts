@@ -22,6 +22,7 @@ const VerifyOtpSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{6}$/, "Enter the 6-digit OTP"),
+  challengeToken: z.string().trim().optional().default(""),
 });
 
 export async function POST(req: Request) {
@@ -36,9 +37,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const { phone, otp } = parsed.data;
+    const { phone, otp, challengeToken: bodyChallengeToken } = parsed.data;
     const cookieStore = await cookies();
-    const challengeToken = cookieStore.get(OTP_CHALLENGE_COOKIE_NAME)?.value;
+    const challengeToken =
+      cookieStore.get(OTP_CHALLENGE_COOKIE_NAME)?.value ||
+      bodyChallengeToken ||
+      undefined;
     const challenge = verifyOtpChallengeToken(challengeToken);
 
     if (!challenge || challenge.phone !== phone) {

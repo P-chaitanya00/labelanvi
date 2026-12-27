@@ -162,6 +162,7 @@ export async function POST(req: Request) {
       sentViaEmail,
       welcomeBackName,
       maskedEmail: maskEmail(targetEmail),
+      challengeToken,
       ...(sentViaEmail ? {} : { testOtp: otp }),
     });
     res.cookies.set(OTP_CHALLENGE_COOKIE_NAME, challengeToken, {

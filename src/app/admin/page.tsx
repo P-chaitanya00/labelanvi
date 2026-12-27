@@ -500,12 +500,13 @@ export default function AdminPage() {
 
     const toUpload = files.slice(0, remainingSlots);
     setUploadingImage(true);
-    setProdMessage(`Compressing & uploading ${toUpload.length} crisp WebP photo(s)...`);
+    setProdMessage(`Optimizing & uploading ${toUpload.length} photo(s) for all devices...`);
 
     try {
       const uploadedUrls: string[] = [];
       let totalOrig = 0;
       let totalComp = 0;
+      let lastError = "";
 
       for (const rawFile of toUpload) {
         const { file, originalBytes, compressedBytes } =
@@ -515,12 +516,16 @@ export default function AdminPage() {
 
         const fd = new FormData();
         fd.append("file", file);
-        const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          credentials: "include",
+          body: fd,
+        });
         const data = await res.json();
         if (res.ok && data.url) {
           uploadedUrls.push(data.url);
         } else {
-          setProdMessage(data.error || "Image upload failed.");
+          lastError = data.error || "Image upload failed.";
         }
       }
 
@@ -540,8 +545,10 @@ export default function AdminPage() {
         const origKb = Math.round(totalOrig / 1024);
         const compKb = Math.round(totalComp / 1024);
         setProdMessage(
-          `Uploaded ${uploadedUrls.length} photo(s) (${origKb} KB -> ${compKb} KB, high-res WebP). Click Save to Live Store.`
+          `Uploaded ${uploadedUrls.length} photo(s) (${origKb} KB -> ${compKb} KB, universal crisp JPEG). Click Save to Live Store.`
         );
+      } else if (lastError) {
+        setProdMessage(`Photo upload failed: ${lastError}`);
       }
     } catch {
       setProdMessage("Network error during image upload.");
@@ -1588,7 +1595,7 @@ export default function AdminPage() {
                       <span>{uploadingImage ? "..." : "Upload (Max 4)"}</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp"
                         multiple
                         onChange={handleImageUpload}
                         className="hidden"

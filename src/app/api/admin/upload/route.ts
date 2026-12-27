@@ -3,12 +3,16 @@ import { isAdminAuthenticated } from "@/lib/auth";
 
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
+  "image/jpg",
   "image/png",
   "image/webp",
   "image/svg+xml",
+  "image/heic",
+  "image/heif",
 ]);
-const MAX_CLOUDINARY_BYTES = 5 * 1024 * 1024; // 5MB
-const MAX_INLINE_BYTES = 1500 * 1024; // 1.5MB safe DB inline limit
+const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|svg|heic|heif)$/i;
+const MAX_CLOUDINARY_BYTES = 8 * 1024 * 1024; // 8MB
+const MAX_INLINE_BYTES = 2 * 1024 * 1024; // 2MB safe DB inline limit
 
 export async function POST(req: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -22,9 +26,12 @@ export async function POST(req: Request) {
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
-    if (!ALLOWED_TYPES.has(file.type)) {
+    const normalizedType = (file.type || "").toLowerCase();
+    const hasValidType = ALLOWED_TYPES.has(normalizedType);
+    const hasValidExt = ALLOWED_EXTENSIONS.test(file.name || "");
+    if (!hasValidType && !(normalizedType === "" && hasValidExt)) {
       return NextResponse.json(
-        { error: "Only JPG, PNG, WebP, or SVG images are allowed." },
+        { error: "Only JPG, PNG, WebP, HEIC, or SVG images are allowed." },
         { status: 400 }
       );
     }
@@ -87,7 +94,11 @@ export async function POST(req: Request) {
 
     const bytes = await file.arrayBuffer();
     const b64 = Buffer.from(bytes).toString("base64");
-    const dataUri = `data:${file.type};base64,${b64}`;
+    const mime =
+      normalizedType && normalizedType !== ""
+        ? normalizedType
+        : "image/jpeg";
+    const dataUri = `data:${mime};base64,${b64}`;
 
     return NextResponse.json(
       { url: dataUri, storage: "inline-data-uri" },

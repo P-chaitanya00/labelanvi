@@ -72,6 +72,7 @@ export function CustomerAuthModal({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
+  const [challengeToken, setChallengeToken] = useState("");
   const [testOtp, setTestOtp] = useState<string | null>(null);
   const [welcomeBackName, setWelcomeBackName] = useState<string | null>(null);
   const [maskedEmail, setMaskedEmail] = useState<string | null>(null);
@@ -180,6 +181,7 @@ export function CustomerAuthModal({
 
       const res = await fetch("/api/auth/send-otp", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -188,6 +190,9 @@ export function CustomerAuthModal({
         setError(data.error || "Could not send OTP.");
         setNoticeCode(data.code || null);
         return;
+      }
+      if (data.challengeToken) {
+        setChallengeToken(data.challengeToken);
       }
       if (data.welcomeBackName) {
         setWelcomeBackName(data.welcomeBackName);
@@ -213,11 +218,13 @@ export function CustomerAuthModal({
     try {
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone,
           email: mode === "SIGNUP" ? email.trim() : "",
           otp,
+          challengeToken,
         }),
       });
       const data = await res.json();
@@ -228,6 +235,7 @@ export function CustomerAuthModal({
       onAuthChange(data.user);
       setStep("DETAILS");
       setOtp("");
+      setChallengeToken("");
       setTestOtp(null);
       setWelcomeBackName(null);
       onClose();
