@@ -1383,9 +1383,6 @@ export function StorefrontClient({
               <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
                 Checkout
               </Link>
-              <Link href="/admin" className="hover:text-[var(--accent-gold-bright)]">
-                Admin &amp; Sync
-              </Link>
             </nav>
           </div>
 
