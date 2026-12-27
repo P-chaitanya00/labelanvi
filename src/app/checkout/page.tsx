@@ -18,6 +18,7 @@ import { CustomerAuthModal } from "@/components/CustomerAuthModal";
 import { useCustomerAuth } from "@/components/CustomerAuthProvider";
 import { useCart } from "@/components/CartProvider";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
+import { COUNTRIES, getStatesForCountry } from "@/config/countries-states";
 import { formatINR } from "@/lib/format";
 
 interface ConfirmedOrder {
@@ -51,6 +52,7 @@ interface SavedAddress {
   phone: string;
   shippingAddress: string;
   city: string;
+  country?: string;
   state: string;
   pincode: string;
 }
@@ -73,7 +75,8 @@ export default function CheckoutPage() {
     customerPhone: "",
     shippingAddress: "",
     city: "",
-    state: "",
+    country: "India",
+    state: "Telangana",
     pincode: "",
   });
 
@@ -104,6 +107,7 @@ export default function CheckoutPage() {
               customerPhone: first.phone || user.phone,
               shippingAddress: first.shippingAddress,
               city: first.city,
+              country: first.country || "India",
               state: first.state,
               pincode: first.pincode,
             }));
@@ -229,6 +233,7 @@ export default function CheckoutPage() {
       customerPhone: addr.phone,
       shippingAddress: addr.shippingAddress,
       city: addr.city,
+      country: addr.country || "India",
       state: addr.state,
       pincode: addr.pincode,
     }));
@@ -246,6 +251,7 @@ export default function CheckoutPage() {
           phone: form.customerPhone,
           shippingAddress: form.shippingAddress,
           city: form.city,
+          country: form.country,
           state: form.state,
           pincode: form.pincode,
         }),
@@ -796,6 +802,52 @@ export default function CheckoutPage() {
 
                     <div>
                       <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        Country
+                      </label>
+                      <select
+                        required
+                        value={form.country}
+                        onChange={(e) => {
+                          const nextCountry = e.target.value;
+                          const nextStates = getStatesForCountry(nextCountry);
+                          setForm({
+                            ...form,
+                            country: nextCountry,
+                            state: nextStates[0] || "",
+                          });
+                        }}
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
+                      >
+                        {COUNTRIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
+                        State / Region
+                      </label>
+                      <select
+                        required
+                        value={form.state}
+                        onChange={(e) =>
+                          setForm({ ...form, state: e.target.value })
+                        }
+                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm"
+                      >
+                        {getStatesForCountry(form.country).map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
                         City
                       </label>
                       <input
@@ -805,40 +857,24 @@ export default function CheckoutPage() {
                         onChange={(e) =>
                           setForm({ ...form, city: e.target.value })
                         }
-                        placeholder="Bengaluru"
+                        placeholder="Hyderabad"
                         className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
                       />
                     </div>
 
                     <div>
                       <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
-                        State
+                        {form.country === "India" ? "PIN Code" : "Postal / ZIP Code"}
                       </label>
                       <input
                         required
                         type="text"
-                        value={form.state}
-                        onChange={(e) =>
-                          setForm({ ...form, state: e.target.value })
-                        }
-                        placeholder="Karnataka"
-                        className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 text-sm"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-1.5 block text-xs font-medium text-[var(--text-primary)]">
-                        PIN Code
-                      </label>
-                      <input
-                        required
-                        type="text"
-                        pattern="\d{6}"
+                        pattern={form.country === "India" ? "\\d{6}" : undefined}
                         value={form.pincode}
                         onChange={(e) =>
                           setForm({ ...form, pincode: e.target.value })
                         }
-                        placeholder="560038"
+                        placeholder={form.country === "India" ? "500084" : "Postal code"}
                         className="h-11 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3.5 font-mono text-sm"
                       />
                     </div>

@@ -622,38 +622,45 @@ export function StorefrontClient({
               return (
                 <Link
                   href="/clearance"
-                  className="group relative flex min-h-[290px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[var(--accent-gold)]/70 bg-gradient-to-br from-[#064424] via-[#05351C] to-[#032111] p-6 text-white shadow-lg transition-transform hover:-translate-y-0.5 sm:min-h-[340px] sm:p-7"
+                  className="group relative flex min-h-[300px] flex-col justify-between overflow-hidden rounded-2xl border-2 border-[var(--accent-gold)]/80 bg-[#1B120E] p-6 text-white shadow-xl transition-transform hover:-translate-y-0.5 sm:min-h-[350px] sm:p-7"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase">
+                  <img
+                    src="/brand/clearance-bg.jpg"
+                    alt="Label Anvi Silk Clearance Sale"
+                    className="anvi-interactive absolute inset-0 h-full w-full object-cover object-center group-hover:scale-[1.03]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30" />
+
+                  <div className="relative z-10 flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold-bright)]/60 bg-black/45 px-3.5 py-1 text-[10px] font-semibold tracking-[0.18em] text-[var(--accent-gold-bright)] uppercase backdrop-blur-md">
                       <Sparkles className="h-3 w-3" />
                       <span>Limited Time Offer</span>
                     </span>
                     {clearanceItems.length > 0 && (
-                      <span className="rounded-full bg-[var(--accent-gold)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--bg-dark)]">
+                      <span className="rounded-full bg-[var(--accent-gold-bright)] px-3 py-0.5 font-mono text-[10px] font-bold text-[#1B120E] shadow">
                         {clearanceItems.length}{" "}
                         {clearanceItems.length === 1 ? "Style" : "Styles"}
                       </span>
                     )}
                   </div>
 
-                  <div className="my-5">
-                    <p className="font-mono text-[11px] tracking-[0.22em] text-[var(--accent-gold-soft)] uppercase">
+                  <div className="relative z-10 my-5">
+                    <p className="font-mono text-[11px] font-medium tracking-[0.22em] text-[#F7DF94] uppercase drop-shadow">
                       Label Anvi Special Edit
                     </p>
-                    <h2 className="mt-1.5 font-serif text-3xl leading-tight font-semibold text-white sm:text-4xl">
+                    <h2 className="mt-1.5 font-serif text-3xl leading-tight font-semibold text-white drop-shadow-md sm:text-4xl">
                       Clearance{" "}
-                      <span className="italic text-[var(--accent-gold-bright)]">
+                      <span className="italic text-[#F7DF94]">
                         Sale
                       </span>
                     </h2>
-                    <p className="mt-2 max-w-sm text-xs leading-relaxed text-white/80 sm:text-sm">
+                    <p className="mt-2 max-w-sm text-xs leading-relaxed text-white/90 drop-shadow sm:text-sm">
                       Handpicked sarees, dress materials, and festive pieces at
                       exclusive markdown prices while stocks last.
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-4">
+                  <div className="relative z-10 flex items-center justify-between gap-3 border-t border-white/25 pt-4">
                     {clearanceItems.length > 0 ? (
                       <div className="flex items-center -space-x-2">
                         {clearanceItems.slice(0, 3).map((item) => (
@@ -661,17 +668,17 @@ export function StorefrontClient({
                             key={item.id}
                             src={item.imageUrl}
                             alt={item.name}
-                            className="h-9 w-9 rounded-full border-2 border-[var(--accent-gold)] object-cover object-top"
+                            className="h-9 w-9 rounded-full border-2 border-[#F7DF94] object-cover object-top shadow"
                           />
                         ))}
                       </div>
                     ) : (
-                      <span className="text-[11px] font-medium text-[var(--accent-gold-soft)]">
+                      <span className="text-[11px] font-medium text-[#F7DF94]">
                         Up to 40% Off · Direct Dispatch
                       </span>
                     )}
 
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--accent-gold)] px-4 py-2 text-xs font-semibold text-[var(--bg-dark)] transition-transform group-hover:translate-x-0.5">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F7DF94] px-4 py-2 text-xs font-semibold text-[#1B120E] shadow transition-transform group-hover:translate-x-0.5">
                       <span>Shop Clearance</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>

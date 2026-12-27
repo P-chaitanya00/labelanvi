@@ -27,13 +27,18 @@ export const CheckoutSchema = z.object({
     .min(5, "Complete street address is required")
     .max(300),
   city: z.string().trim().min(2, "City is required").max(80),
+  country: z.string().trim().min(2, "Country is required").max(80).optional().default("India"),
   state: z.string().trim().min(2, "State is required").max(80),
   pincode: z
     .string()
     .trim()
-    .regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
+    .min(3, "Enter a valid PIN / Postal code")
+    .max(12, "Enter a valid PIN / Postal code"),
   items: z.array(CheckoutItemSchema).min(1, "Cart cannot be empty").max(50),
-});
+}).refine(
+  (d) => d.country !== "India" || /^\d{6}$/.test(d.pincode),
+  { message: "Enter a valid 6-digit Indian PIN code", path: ["pincode"] }
+);
 
 export const ProductUpsertSchema = z.object({
   itemCode: z

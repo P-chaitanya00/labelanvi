@@ -170,6 +170,7 @@ export async function POST(req: Request) {
       phone: input.customerPhone,
       shippingAddress: input.shippingAddress,
       city: input.city,
+      country: input.country,
       state: input.state,
       pincode: input.pincode,
     }).catch((err) => console.warn("saveAddressForCustomer warning:", err));

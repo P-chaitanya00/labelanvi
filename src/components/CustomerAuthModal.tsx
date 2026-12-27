@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useStoreConfig } from "./StoreConfigProvider";
+import { COUNTRIES, getStatesForCountry } from "@/config/countries-states";
 import { formatINR } from "@/lib/format";
 
 export interface CustomerProfile {
@@ -45,6 +46,7 @@ interface CustomerAddressSummary {
   phone: string;
   shippingAddress: string;
   city: string;
+  country?: string;
   state: string;
   pincode: string;
 }
@@ -84,7 +86,8 @@ export function CustomerAuthModal({
     phone: "",
     shippingAddress: "",
     city: "",
-    state: "",
+    country: "India",
+    state: "Telangana",
     pincode: "",
   });
   const [addrSaving, setAddrSaving] = useState(false);
@@ -259,7 +262,8 @@ export function CustomerAuthModal({
         phone: user?.phone || "",
         shippingAddress: "",
         city: "",
-        state: "",
+        country: "India",
+        state: "Telangana",
         pincode: "",
       });
       setShowAddAddress(false);
@@ -474,7 +478,46 @@ export function CustomerAuthModal({
                     }
                     className="h-9 w-full rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
                   />
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      required
+                      value={addrForm.country}
+                      onChange={(e) => {
+                        const nextCountry = e.target.value;
+                        const states = getStatesForCountry(nextCountry);
+                        setAddrForm({
+                          ...addrForm,
+                          country: nextCountry,
+                          state: states[0] || "",
+                        });
+                      }}
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2 text-xs"
+                    >
+                      {COUNTRIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      required
+                      value={addrForm.state}
+                      onChange={(e) =>
+                        setAddrForm({ ...addrForm, state: e.target.value })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2 text-xs"
+                    >
+                      <option value="" disabled>
+                        Select state
+                      </option>
+                      {getStatesForCountry(addrForm.country).map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
                     <input
                       required
                       placeholder="City"
@@ -486,25 +529,21 @@ export function CustomerAuthModal({
                     />
                     <input
                       required
-                      placeholder="State"
-                      value={addrForm.state}
-                      onChange={(e) =>
-                        setAddrForm({ ...addrForm, state: e.target.value })
+                      placeholder={
+                        addrForm.country === "India"
+                          ? "PIN (6 digits)"
+                          : "Postal Code"
                       }
-                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
-                    />
-                    <input
-                      required
-                      placeholder="PIN (6 digits)"
-                      pattern="\d{6}"
-                      maxLength={6}
+                      pattern={addrForm.country === "India" ? "\\d{6}" : undefined}
+                      maxLength={addrForm.country === "India" ? 6 : 12}
                       value={addrForm.pincode}
                       onChange={(e) =>
                         setAddrForm({
                           ...addrForm,
-                          pincode: e.target.value
-                            .replace(/\D/g, "")
-                            .slice(0, 6),
+                          pincode:
+                            addrForm.country === "India"
+                              ? e.target.value.replace(/\D/g, "").slice(0, 6)
+                              : e.target.value.slice(0, 12),
                         })
                       }
                       className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 font-mono text-xs"

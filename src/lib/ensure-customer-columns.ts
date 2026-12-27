@@ -9,6 +9,7 @@ export interface SavedCustomerAddress {
   phone: string;
   shippingAddress: string;
   city: string;
+  country?: string;
   state: string;
   pincode: string;
   createdAt: string;
@@ -77,6 +78,7 @@ export async function saveAddressForCustomer(
     phone: normPhone,
     shippingAddress: addr.shippingAddress.trim(),
     city: addr.city.trim(),
+    country: addr.country?.trim() || "India",
     state: addr.state.trim(),
     pincode: normPin,
     createdAt: new Date().toISOString(),

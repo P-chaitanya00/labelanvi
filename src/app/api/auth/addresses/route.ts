@@ -10,24 +10,31 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const AddAddressSchema = z.object({
-  recipientName: z.string().trim().min(2, "Full name is required").max(100),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
-  shippingAddress: z
-    .string()
-    .trim()
-    .min(5, "Complete street address is required")
-    .max(300),
-  city: z.string().trim().min(2, "City is required").max(80),
-  state: z.string().trim().min(2, "State is required").max(80),
-  pincode: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
-});
+const AddAddressSchema = z
+  .object({
+    recipientName: z.string().trim().min(2, "Full name is required").max(100),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
+    shippingAddress: z
+      .string()
+      .trim()
+      .min(5, "Complete street address is required")
+      .max(300),
+    city: z.string().trim().min(2, "City is required").max(80),
+    country: z.string().trim().min(2).max(80).optional().default("India"),
+    state: z.string().trim().min(2, "State is required").max(80),
+    pincode: z
+      .string()
+      .trim()
+      .min(3, "Enter a valid PIN / Postal code")
+      .max(12, "Enter a valid PIN / Postal code"),
+  })
+  .refine((d) => d.country !== "India" || /^\d{6}$/.test(d.pincode), {
+    message: "Enter a valid 6-digit Indian PIN code",
+    path: ["pincode"],
+  });
 
 export async function GET() {
   const user = await getAuthenticatedCustomer();
