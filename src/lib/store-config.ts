@@ -1,10 +1,13 @@
+import { cache } from "react";
 import { prisma } from "./prisma";
 import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
 
 let settingsColumnsEnsured = false;
+let cachedConfig: { data: StoreConfig; expiresAt: number } | null = null;
+const CONFIG_TTL_MS = 30_000;
 
 export function invalidateStoreConfigCache() {
-  // Config is fetched fresh per request so admin updates apply immediately across all edge isolates.
+  cachedConfig = null;
 }
 
 export async function ensureStoreSettingsColumns() {
@@ -35,9 +38,13 @@ export async function ensureStoreSettingsColumns() {
   }
 }
 
-export async function getStoreConfig(): Promise<StoreConfig> {
+export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
   if (!process.env.DATABASE_URL) {
     return DEFAULT_STORE_CONFIG;
+  }
+
+  if (cachedConfig && cachedConfig.expiresAt > Date.now()) {
+    return cachedConfig.data;
   }
 
   try {
@@ -59,7 +66,7 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean);
 
-    return {
+    const resolved: StoreConfig = {
       storeName: row.storeName,
       brandFont:
         !row.brandFont || row.brandFont === "playfair"
@@ -94,7 +101,9 @@ export async function getStoreConfig(): Promise<StoreConfig> {
       fabricCareText: row.fabricCareText || DEFAULT_STORE_CONFIG.fabricCareText,
       termsText: row.termsText || DEFAULT_STORE_CONFIG.termsText,
     };
+    cachedConfig = { data: resolved, expiresAt: Date.now() + CONFIG_TTL_MS };
+    return resolved;
   } catch {
     return DEFAULT_STORE_CONFIG;
   }
-}
+});

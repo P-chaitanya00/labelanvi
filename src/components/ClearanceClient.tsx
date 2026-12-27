@@ -141,6 +141,8 @@ export function ClearanceClient({
                       <img
                         src={product.imageUrl}
                         alt={product.name}
+                        loading="lazy"
+                        decoding="async"
                         className="anvi-interactive aspect-[3/4] w-full object-cover object-top group-hover:scale-[1.03]"
                       />
                       {discountPct > 0 && (
