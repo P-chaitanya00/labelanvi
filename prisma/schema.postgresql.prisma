@@ -25,9 +25,10 @@ model Product {
   mrpPaise       Int
   pricePaise  Int
   gstRate     Int         @default(18)
-  stock       Int         @default(0)
-  imageUrl      String
-  isActive      Boolean     @default(true)
+  stock           Int         @default(0)
+  imageUrl        String
+  extraImagesJson String      @default("[]")
+  isActive        Boolean     @default(true)
   showInCatalog Boolean     @default(true)
   isClearance   Boolean     @default(false)
   createdAt     DateTime    @default(now())
@@ -56,6 +57,8 @@ model Order {
   state             String
   pincode           String
   subtotalPaise     Int
+  discountPaise     Int           @default(0)
+  couponCode        String        @default("")
   gstPaise          Int
   shippingPaise     Int
   totalPaise        Int
@@ -166,4 +169,22 @@ model ProductReview {
   product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId, rating, createdAt])
+}
+
+model Coupon {
+  id               String    @id @default(cuid())
+  code             String    @unique
+  title            String
+  ruleType         String    @default("ALL")
+  minItems         Int       @default(1)
+  minOrderPaise    Int       @default(0)
+  discountType     String    @default("PERCENT")
+  discountValue    Int
+  maxDiscountPaise Int       @default(0)
+  isActive         Boolean   @default(true)
+  expiresAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([isActive, code])
 }
