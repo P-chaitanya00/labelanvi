@@ -41,6 +41,8 @@ export async function GET(req: Request) {
       order: {
         orderNumber: order.orderNumber,
         status: order.status,
+        courierName: order.courierName,
+        trackingNumber: order.trackingNumber,
         trackingNote: order.trackingNote,
         city: order.city,
         state: order.state,

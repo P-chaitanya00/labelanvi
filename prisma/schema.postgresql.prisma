@@ -43,6 +43,8 @@ model Order {
   id                String        @id @default(cuid())
   orderNumber       String        @unique
   status            String        @default("PENDING")
+  courierName       String        @default("")
+  trackingNumber    String        @default("")
   trackingNote      String        @default("")
   paymentMethod     String        @default("RAZORPAY")
   razorpayOrderId   String?       @unique

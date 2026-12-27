@@ -6,10 +6,13 @@ import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { BackButton } from "@/components/BackButton";
 import { formatINR } from "@/lib/format";
+import { buildCourierTrackingUrl } from "@/lib/couriers";
 
 interface TrackedOrder {
   orderNumber: string;
   status: string;
+  courierName?: string;
+  trackingNumber?: string;
   trackingNote?: string;
   city: string;
   state: string;
@@ -176,6 +179,40 @@ export default function TrackOrderPage() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {(order.courierName || order.trackingNumber) && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-gold)]/50 bg-[var(--bg-subtle)] px-4 py-3 text-xs">
+                <div>
+                  <span className="font-semibold text-[var(--accent-primary)]">
+                    Delivery Partner:{" "}
+                  </span>
+                  <span className="font-medium text-[var(--text-primary)]">
+                    {order.courierName || "Assigned Courier"}
+                  </span>
+                  {order.trackingNumber && (
+                    <span className="ml-2 font-mono font-semibold text-[var(--text-primary)]">
+                      · AWB: {order.trackingNumber}
+                    </span>
+                  )}
+                </div>
+                {(() => {
+                  const trackUrl = buildCourierTrackingUrl(
+                    order.courierName,
+                    order.trackingNumber
+                  );
+                  return trackUrl ? (
+                    <a
+                      href={trackUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full bg-[var(--accent-primary)] px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                    >
+                      Track via {order.courierName} &rarr;
+                    </a>
+                  ) : null;
+                })()}
               </div>
             )}
 

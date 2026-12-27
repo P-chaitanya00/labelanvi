@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { prisma } from "./prisma";
 import { escapeHtml, formatINR } from "./format";
 import { getStoreConfig } from "./store-config";
+import { buildCourierTrackingUrl } from "./couriers";
 import type { Order } from "@prisma/client";
 import type { OrderLineItem } from "./order-items";
 import type { StoreConfig } from "@/config/store";
@@ -221,10 +222,27 @@ export async function sendOrderStatusUpdateEmail(order: OrderWithItems) {
   const config = await getStoreConfig();
   const storeName = config.storeName;
   const copy = STATUS_COPY[order.status] || STATUS_COPY.PAID;
+  const trackingUrl = buildCourierTrackingUrl(
+    order.courierName,
+    order.trackingNumber
+  );
+
+  const courierHtml =
+    order.courierName || order.trackingNumber
+      ? `<div style="margin:14px 0;padding:14px;background:#FAF7F0;border:1px solid #C9982E;border-radius:8px;font-size:13px;line-height:1.6;">
+           ${order.courierName ? `<div><strong>Delivery Partner:</strong> ${escapeHtml(order.courierName)}</div>` : ""}
+           ${order.trackingNumber ? `<div><strong>Tracking / AWB No:</strong> <span style="font-family:monospace;font-weight:700;">${escapeHtml(order.trackingNumber)}</span></div>` : ""}
+           ${
+             trackingUrl
+               ? `<div style="margin-top:10px;"><a href="${trackingUrl}" target="_blank" style="display:inline-block;background:#064424;color:#FAF8F5;text-decoration:none;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:600;">Track via ${escapeHtml(order.courierName)} &rarr;</a></div>`
+               : ""
+           }
+         </div>`
+      : "";
 
   const trackingBlock = order.trackingNote
-    ? `<div style="margin:16px 0;padding:12px 14px;background:#FAF7F0;border:1px solid #E6E1D9;border-radius:8px;font-size:13px;">
-         <strong>Tracking / Update Note:</strong> ${escapeHtml(order.trackingNote)}
+    ? `<div style="margin:14px 0;padding:12px 14px;background:#FAF7F0;border:1px solid #E6E1D9;border-radius:8px;font-size:13px;">
+         <strong>Update Note:</strong> ${escapeHtml(order.trackingNote)}
        </div>`
     : "";
 
@@ -243,6 +261,7 @@ export async function sendOrderStatusUpdateEmail(order: OrderWithItems) {
         <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#6B6863;">
           Hi ${escapeHtml(order.customerName)}, ${copy.subtitle}
         </p>
+        ${courierHtml}
         ${trackingBlock}
         <div style="background:#FAF8F5;border:1px solid #E6E1D9;border-radius:8px;padding:14px;font-size:13px;line-height:1.7;">
           <div><strong>Order ID:</strong> <span style="font-family:monospace;">${escapeHtml(order.orderNumber)}</span></div>

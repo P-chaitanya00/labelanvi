@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { compressImageHighQuality } from "@/lib/image-compress";
 import { parseExtraImages } from "@/lib/product-images";
+import { COURIER_OPTIONS } from "@/lib/couriers";
 import { formatINR } from "@/lib/format";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
@@ -44,6 +45,8 @@ interface AdminOrder {
   id: string;
   orderNumber: string;
   status: string;
+  courierName?: string;
+  trackingNumber?: string;
   trackingNote?: string;
   paymentMethod: string;
   razorpayPaymentId: string | null;
@@ -781,14 +784,26 @@ export default function AdminPage() {
   async function handleOrderStatusChange(
     orderId: string,
     status: string,
-    trackingNote?: string
+    extra?: {
+      courierName?: string;
+      trackingNumber?: string;
+      trackingNote?: string;
+    }
   ) {
     const res = await fetch(`/api/admin/orders/${orderId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         status,
-        ...(trackingNote !== undefined ? { trackingNote } : {}),
+        ...(extra?.courierName !== undefined
+          ? { courierName: extra.courierName }
+          : {}),
+        ...(extra?.trackingNumber !== undefined
+          ? { trackingNumber: extra.trackingNumber }
+          : {}),
+        ...(extra?.trackingNote !== undefined
+          ? { trackingNote: extra.trackingNote }
+          : {}),
       }),
     });
     if (res.ok) {
@@ -2591,11 +2606,11 @@ export default function AdminPage() {
                       <select
                         value={order.status}
                         onChange={(e) =>
-                          handleOrderStatusChange(
-                            order.id,
-                            e.target.value,
-                            order.trackingNote
-                          )
+                          handleOrderStatusChange(order.id, e.target.value, {
+                            courierName: order.courierName || "",
+                            trackingNumber: order.trackingNumber || "",
+                            trackingNote: order.trackingNote || "",
+                          })
                         }
                         aria-label={`Order status for ${order.orderNumber}`}
                         className="h-9 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs font-medium"
@@ -2611,22 +2626,75 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-3 text-xs">
-                    <label className="font-medium text-[var(--text-secondary)]">
-                      Tracking / Courier Note:
-                    </label>
-                    <input
-                      type="text"
-                      defaultValue={order.trackingNote || ""}
-                      onBlur={(e) => {
-                        const val = e.target.value.trim();
-                        if (val !== (order.trackingNote || "")) {
-                          handleOrderStatusChange(order.id, order.status, val);
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 border-b border-[var(--border-hairline)] pb-3 text-xs sm:grid-cols-12">
+                    <div className="sm:col-span-3">
+                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
+                        Delivery Partner
+                      </label>
+                      <select
+                        value={order.courierName || ""}
+                        onChange={(e) =>
+                          handleOrderStatusChange(order.id, order.status, {
+                            courierName: e.target.value,
+                            trackingNumber: order.trackingNumber || "",
+                            trackingNote: order.trackingNote || "",
+                          })
                         }
-                      }}
-                      placeholder="e.g. DTDC AWB #123456 or Packed & ready for dispatch"
-                      className="h-8 min-w-[220px] flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-xs"
-                    />
+                        aria-label={`Courier for ${order.orderNumber}`}
+                        className="h-8 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-xs"
+                      >
+                        <option value="">Select Courier...</option>
+                        {COURIER_OPTIONS.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="sm:col-span-4">
+                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
+                        AWB / Tracking No.
+                      </label>
+                      <input
+                        type="text"
+                        defaultValue={order.trackingNumber || ""}
+                        onBlur={(e) => {
+                          const val = e.target.value.trim();
+                          if (val !== (order.trackingNumber || "")) {
+                            handleOrderStatusChange(order.id, order.status, {
+                              courierName: order.courierName || "",
+                              trackingNumber: val,
+                              trackingNote: order.trackingNote || "",
+                            });
+                          }
+                        }}
+                        placeholder="e.g. D12345678 (auto-links courier)"
+                        className="h-8 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 font-mono text-xs"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-5">
+                      <label className="mb-1 block text-[11px] font-medium text-[var(--text-secondary)]">
+                        Optional Update Note
+                      </label>
+                      <input
+                        type="text"
+                        defaultValue={order.trackingNote || ""}
+                        onBlur={(e) => {
+                          const val = e.target.value.trim();
+                          if (val !== (order.trackingNote || "")) {
+                            handleOrderStatusChange(order.id, order.status, {
+                              courierName: order.courierName || "",
+                              trackingNumber: order.trackingNumber || "",
+                              trackingNote: val,
+                            });
+                          }
+                        }}
+                        placeholder="e.g. Packed & dispatched from Hyderabad"
+                        className="h-8 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 text-xs"
+                      />
+                    </div>
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs">

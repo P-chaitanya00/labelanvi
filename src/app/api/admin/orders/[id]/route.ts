@@ -28,7 +28,12 @@ export async function PATCH(
 
   const existing = await prisma.order.findUnique({
     where: { id },
-    select: { status: true, trackingNote: true },
+    select: {
+      status: true,
+      courierName: true,
+      trackingNumber: true,
+      trackingNote: true,
+    },
   });
 
   if (!existing) {
@@ -39,6 +44,12 @@ export async function PATCH(
     where: { id },
     data: {
       status: parsed.data.status,
+      ...(parsed.data.courierName !== undefined
+        ? { courierName: parsed.data.courierName }
+        : {}),
+      ...(parsed.data.trackingNumber !== undefined
+        ? { trackingNumber: parsed.data.trackingNumber }
+        : {}),
       ...(parsed.data.trackingNote !== undefined
         ? { trackingNote: parsed.data.trackingNote }
         : {}),
@@ -47,13 +58,17 @@ export async function PATCH(
 
   const items = parseOrderItems(updatedOrder.itemsJson);
   const statusChanged = existing.status !== updatedOrder.status;
-  const noteChanged =
-    parsed.data.trackingNote !== undefined &&
-    existing.trackingNote !== updatedOrder.trackingNote;
+  const trackingChanged =
+    (parsed.data.courierName !== undefined &&
+      existing.courierName !== updatedOrder.courierName) ||
+    (parsed.data.trackingNumber !== undefined &&
+      existing.trackingNumber !== updatedOrder.trackingNumber) ||
+    (parsed.data.trackingNote !== undefined &&
+      existing.trackingNote !== updatedOrder.trackingNote);
 
   if (
     (statusChanged && updatedOrder.status !== "PENDING") ||
-    (noteChanged && updatedOrder.status !== "PENDING")
+    (trackingChanged && updatedOrder.status !== "PENDING")
   ) {
     await sendOrderStatusUpdateEmail({ ...updatedOrder, items }).catch((err) =>
       console.warn("Order status update email warning:", err)

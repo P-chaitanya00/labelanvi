@@ -16,6 +16,7 @@ import {
 import { useStoreConfig } from "./StoreConfigProvider";
 import { COUNTRIES, getStatesForCountry } from "@/config/countries-states";
 import { formatINR } from "@/lib/format";
+import { buildCourierTrackingUrl } from "@/lib/couriers";
 
 export interface CustomerProfile {
   id: string;
@@ -28,6 +29,8 @@ interface CustomerOrderSummary {
   id: string;
   orderNumber: string;
   status: string;
+  courierName?: string;
+  trackingNumber?: string;
   trackingNote: string;
   totalPaise: number;
   createdAt: string;
@@ -401,9 +404,41 @@ export function CustomerAuthModal({
                           </p>
                         ))}
                       </div>
+                      {(ord.courierName || ord.trackingNumber) && (
+                        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded bg-[var(--bg-subtle)] px-2.5 py-1.5 text-[11px]">
+                          <span className="font-medium text-[var(--text-primary)]">
+                            {ord.courierName || "Courier"}
+                            {ord.trackingNumber ? (
+                              <>
+                                {" "}
+                                &middot; AWB:{" "}
+                                <span className="font-mono font-semibold">
+                                  {ord.trackingNumber}
+                                </span>
+                              </>
+                            ) : null}
+                          </span>
+                          {(() => {
+                            const trackUrl = buildCourierTrackingUrl(
+                              ord.courierName,
+                              ord.trackingNumber
+                            );
+                            return trackUrl ? (
+                              <a
+                                href={trackUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[var(--accent-primary)] underline underline-offset-2"
+                              >
+                                Track via {ord.courierName} &rarr;
+                              </a>
+                            ) : null;
+                          })()}
+                        </div>
+                      )}
                       {ord.trackingNote && (
                         <p className="mt-1.5 rounded bg-[var(--bg-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--accent-primary)]">
-                          Tracking: {ord.trackingNote}
+                          Note: {ord.trackingNote}
                         </p>
                       )}
                     </div>

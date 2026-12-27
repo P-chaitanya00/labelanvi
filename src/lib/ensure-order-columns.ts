@@ -6,13 +6,19 @@ export async function ensureOrderColumns() {
   if (ensured) return;
   try {
     await prisma.$queryRawUnsafe(
-      `SELECT "customerId", "trackingNote", "itemsJson", "discountPaise", "couponCode" FROM "Order" LIMIT 1`
+      `SELECT "customerId", "courierName", "trackingNumber", "trackingNote", "itemsJson", "discountPaise", "couponCode" FROM "Order" LIMIT 1`
     );
     ensured = true;
   } catch {
     try {
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "customerId" TEXT`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "courierName" TEXT NOT NULL DEFAULT ''`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "trackingNumber" TEXT NOT NULL DEFAULT ''`
       );
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "trackingNote" TEXT NOT NULL DEFAULT ''`
