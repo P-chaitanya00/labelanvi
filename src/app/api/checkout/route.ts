@@ -9,6 +9,7 @@ import { getAuthenticatedCustomer } from "@/lib/customer-auth";
 import { saveAddressForCustomer } from "@/lib/ensure-customer-columns";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
 import { parseOrderItems, type OrderLineItem } from "@/lib/order-items";
+import { evaluateCoupon } from "@/lib/coupons";
 
 export async function POST(req: Request) {
   try {
@@ -109,12 +110,40 @@ export async function POST(req: Request) {
       });
     }
 
+    const totalQty = orderItemsData.reduce((sum, i) => sum + i.quantity, 0);
+    let discountPaise = 0;
+    let appliedCouponCode = "";
+
+    if (input.couponCode && input.couponCode.trim().length > 0) {
+      const couponEval = await evaluateCoupon({
+        code: input.couponCode,
+        customerId: linkedCustomerId,
+        customerPhone: input.customerPhone,
+        subtotalPaise,
+        totalQty,
+      });
+      if (!couponEval.valid) {
+        return NextResponse.json(
+          { error: couponEval.reason || "Invalid coupon code." },
+          { status: 400 }
+        );
+      }
+      discountPaise = couponEval.discountPaise;
+      appliedCouponCode = couponEval.couponCode;
+    }
+
+    const discountedSubtotalPaise = Math.max(0, subtotalPaise - discountPaise);
+    const adjustedGstPaise =
+      subtotalPaise > 0
+        ? Math.round((gstPaise * discountedSubtotalPaise) / subtotalPaise)
+        : 0;
+
     const storeConfig = await getStoreConfig();
     const shippingPaise =
-      subtotalPaise >= storeConfig.freeShippingPaise
+      discountedSubtotalPaise >= storeConfig.freeShippingPaise
         ? 0
         : storeConfig.standardShippingPaise;
-    const totalPaise = subtotalPaise + shippingPaise;
+    const totalPaise = discountedSubtotalPaise + shippingPaise;
     const orderNumber = generateOrderNumber();
 
     const hasRazorpay =
@@ -158,7 +187,9 @@ export async function POST(req: Request) {
         state: input.state,
         pincode: input.pincode,
         subtotalPaise,
-        gstPaise,
+        discountPaise,
+        couponCode: appliedCouponCode,
+        gstPaise: adjustedGstPaise,
         shippingPaise,
         totalPaise,
         itemsJson: JSON.stringify(orderItemsData),

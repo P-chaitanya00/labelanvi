@@ -15,9 +15,12 @@ import {
   Settings,
   ShoppingCart,
   Sparkles,
+  Tag,
   Trash2,
   Upload,
 } from "lucide-react";
+import { compressImageHighQuality } from "@/lib/image-compress";
+import { parseExtraImages } from "@/lib/product-images";
 import { formatINR } from "@/lib/format";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
@@ -86,6 +89,21 @@ interface AdminCustomization {
   createdAt: string;
 }
 
+interface AdminCoupon {
+  id: string;
+  code: string;
+  title: string;
+  ruleType: string;
+  minItems: number;
+  minOrderPaise: number;
+  discountType: string;
+  discountValue: number;
+  maxDiscountPaise: number;
+  isActive: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+}
+
 const SAMPLE_BILLBOOK_CSV = `Item Code,Item Name,Sale Price,MRP,Current Stock,GST,Category,Description
 ANV-201,Jaipur Blue Pottery Mug,649,899,35,12,Home & Living,Hand-painted Jaipur ceramic mug glazed for daily coffee or chai.
 ANV-202,Handwoven Khadi Table Runner,1199,1599,20,5,Home & Living,Unbleached organic khadi cotton runner with natural selvedge border.
@@ -98,11 +116,31 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<
-    "sync" | "products" | "offers" | "customizations" | "orders" | "settings"
+    | "sync"
+    | "products"
+    | "offers"
+    | "coupons"
+    | "customizations"
+    | "orders"
+    | "settings"
   >("sync");
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [offers, setOffers] = useState<AdminOffer[]>([]);
+  const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
+  const [couponForm, setCouponForm] = useState({
+    code: "",
+    title: "",
+    ruleType: "FIRST_ORDER",
+    minItems: "2",
+    minOrderRupees: "0",
+    discountType: "PERCENT",
+    discountValue: "10",
+    maxDiscountRupees: "0",
+    expiresAt: "",
+  });
+  const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const [savingCoupon, setSavingCoupon] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [customizations, setCustomizations] = useState<AdminCustomization[]>([]);
   const [selectedEmail, setSelectedEmail] = useState<EmailLog | null>(null);
@@ -177,6 +215,7 @@ export default function AdminPage() {
     gstRate: "5",
     stock: "15",
     imageUrl: "",
+    extraImages: [] as string[],
     description: "",
     showInCatalog: true,
     isClearance: false,
@@ -193,13 +232,18 @@ export default function AdminPage() {
   >([]);
 
   const loadDashboardData = useCallback(async () => {
-    const [prodRes, ordRes, setRes, offRes, custRes] = await Promise.all([
+    const [prodRes, ordRes, setRes, offRes, custRes, coupRes] = await Promise.all([
       fetch("/api/products?all=true", { cache: "no-store" }),
       fetch("/api/admin/orders", { cache: "no-store" }),
       fetch("/api/admin/settings", { cache: "no-store" }),
       fetch("/api/admin/offers", { cache: "no-store" }),
       fetch("/api/customizations", { cache: "no-store" }),
+      fetch("/api/admin/coupons", { cache: "no-store" }),
     ]);
+    if (coupRes.ok) {
+      const cpData = await coupRes.json();
+      setCoupons(cpData.coupons || []);
+    }
     if (prodRes.ok) {
       const pData = await prodRes.json();
       setProducts(pData.products || []);
@@ -439,23 +483,62 @@ export default function AdminPage() {
   }
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const rawFile = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
-    if (!rawFile) return;
+    if (files.length === 0) return;
 
+    const currentTotal =
+      (prodForm.imageUrl ? 1 : 0) + prodForm.extraImages.length;
+    const remainingSlots = Math.max(0, 4 - currentTotal);
+    if (remainingSlots === 0) {
+      setProdMessage("Maximum 4 photos allowed per product. Remove one to upload another.");
+      return;
+    }
+
+    const toUpload = files.slice(0, remainingSlots);
     setUploadingImage(true);
-    setProdMessage("Compressing and uploading photo...");
+    setProdMessage(`Compressing & uploading ${toUpload.length} crisp WebP photo(s)...`);
+
     try {
-      const file = await compressImageIfNeeded(rawFile);
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (res.ok && data.url) {
-        setProdForm((prev) => ({ ...prev, imageUrl: data.url }));
-        setProdMessage("Photo uploaded and ready! Now click Save to Live Store.");
-      } else {
-        setProdMessage(data.error || "Image upload failed.");
+      const uploadedUrls: string[] = [];
+      let totalOrig = 0;
+      let totalComp = 0;
+
+      for (const rawFile of toUpload) {
+        const { file, originalBytes, compressedBytes } =
+          await compressImageHighQuality(rawFile);
+        totalOrig += originalBytes;
+        totalComp += compressedBytes;
+
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          uploadedUrls.push(data.url);
+        } else {
+          setProdMessage(data.error || "Image upload failed.");
+        }
+      }
+
+      if (uploadedUrls.length > 0) {
+        setProdForm((prev) => {
+          const merged = [
+            ...(prev.imageUrl ? [prev.imageUrl] : []),
+            ...prev.extraImages,
+            ...uploadedUrls,
+          ].slice(0, 4);
+          return {
+            ...prev,
+            imageUrl: merged[0] || "",
+            extraImages: merged.slice(1, 4),
+          };
+        });
+        const origKb = Math.round(totalOrig / 1024);
+        const compKb = Math.round(totalComp / 1024);
+        setProdMessage(
+          `Uploaded ${uploadedUrls.length} photo(s) (${origKb} KB -> ${compKb} KB, high-res WebP). Click Save to Live Store.`
+        );
       }
     } catch {
       setProdMessage("Network error during image upload.");
@@ -675,6 +758,7 @@ export default function AdminPage() {
         gstRate: Number(prodForm.gstRate),
         stock: Number(prodForm.stock),
         imageUrl: prodForm.imageUrl,
+        extraImages: prodForm.extraImages.slice(0, 3),
         description: prodForm.description,
         showInCatalog: prodForm.showInCatalog,
         isClearance: prodForm.isClearance,
@@ -719,7 +803,81 @@ export default function AdminPage() {
     }
   }
 
-  function handleNewProduct() {
+  async function handleSaveCoupon(e: React.FormEvent) {
+    e.preventDefault();
+    setCouponMsg(null);
+    setSavingCoupon(true);
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: couponForm.code,
+          title: couponForm.title,
+          ruleType: couponForm.ruleType,
+          minItems:
+            couponForm.ruleType === "MIN_ITEMS"
+              ? Math.max(2, Number(couponForm.minItems) || 2)
+              : 1,
+          minOrderRupees: Number(couponForm.minOrderRupees) || 0,
+          discountType: couponForm.discountType,
+          discountValue: Number(couponForm.discountValue),
+          maxDiscountRupees: Number(couponForm.maxDiscountRupees) || 0,
+          expiresAt: couponForm.expiresAt,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.coupon) {
+        setCouponMsg(`Coupon ${data.coupon.code} saved and active!`);
+        setCoupons((prev) => {
+          const exists = prev.some((c) => c.id === data.coupon.id);
+          return exists
+            ? prev.map((c) => (c.id === data.coupon.id ? data.coupon : c))
+            : [data.coupon, ...prev];
+        });
+        setCouponForm({
+          code: "",
+          title: "",
+          ruleType: "FIRST_ORDER",
+          minItems: "2",
+          minOrderRupees: "0",
+          discountType: "PERCENT",
+          discountValue: "10",
+          maxDiscountRupees: "0",
+          expiresAt: "",
+        });
+      } else {
+        setCouponMsg(data.error || "Failed to save coupon.");
+      }
+    } finally {
+      setSavingCoupon(false);
+    }
+  }
+
+  async function handleToggleCoupon(c: AdminCoupon) {
+    const res = await fetch("/api/admin/coupons", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: c.id, isActive: !c.isActive }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setCoupons((prev) =>
+        prev.map((item) => (item.id === c.id ? data.coupon : item))
+      );
+    }
+  }
+
+  async function handleDeleteCoupon(id: string) {
+    const res = await fetch(`/api/admin/coupons?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setCoupons((prev) => prev.filter((item) => item.id !== id));
+    }
+  }
+
+  async function handleNewProduct() {
     const nextNum = 101 + products.length;
     setProdForm({
       itemCode: `ANV-${nextNum}`,
@@ -736,6 +894,7 @@ export default function AdminPage() {
       gstRate: "5",
       stock: "15",
       imageUrl: "",
+      extraImages: [],
       description: "",
       showInCatalog: true,
       isClearance: false,
@@ -762,6 +921,7 @@ export default function AdminPage() {
       gstRate: String(p.gstRate),
       stock: String(p.stock),
       imageUrl: p.imageUrl,
+      extraImages: parseExtraImages(p.extraImagesJson),
       description: p.description,
       showInCatalog: p.showInCatalog ?? true,
       isClearance: Boolean(p.isClearance),
@@ -973,6 +1133,18 @@ export default function AdminPage() {
           >
             <Sparkles className="h-4 w-4 shrink-0" />
             <span>Offers ({offers.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("coupons")}
+            className={`anvi-interactive inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-xs font-medium sm:w-48 ${
+              tab === "coupons"
+                ? "bg-[var(--bg-dark)] text-[var(--text-on-dark)]"
+                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+            }`}
+          >
+            <Tag className="h-4 w-4 shrink-0" />
+            <span>Coupons ({coupons.length})</span>
           </button>
           <button
             type="button"
@@ -1385,7 +1557,7 @@ export default function AdminPage() {
                 </div>
                 <div className="col-span-2">
                   <label className="mb-1 block font-medium">
-                    Product Photo (Upload Photo or Paste URL)
+                    Product Photos (Up to 4 Photos · Auto-Compressed Crisp WebP)
                   </label>
                   <div className="flex gap-2">
                     <input
@@ -1393,39 +1565,63 @@ export default function AdminPage() {
                       onChange={(e) =>
                         setProdForm({ ...prodForm, imageUrl: e.target.value })
                       }
-                      placeholder="Optional — upload photo, paste URL, or use PDF Upload below"
+                      placeholder="Primary cover image URL — or click Upload (select up to 4)"
                       className="h-10 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono"
                     />
                     <label className="anvi-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--accent-primary)] px-3 text-xs font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white">
                       <Upload className="h-4 w-4" />
-                      <span>{uploadingImage ? "..." : "Upload"}</span>
+                      <span>{uploadingImage ? "..." : "Upload (Max 4)"}</span>
                       <input
                         type="file"
                         accept="image/*"
+                        multiple
                         onChange={handleImageUpload}
                         className="hidden"
                       />
                     </label>
                   </div>
-                  {prodForm.imageUrl && (
-                    <div className="mt-2 flex items-center gap-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2">
-                      <img
-                        src={prodForm.imageUrl}
-                        alt="Preview"
-                        className="h-14 w-12 rounded object-cover object-top"
-                      />
-                      <span className="flex-1 truncate font-mono text-[10px] text-[var(--text-secondary)]">
-                        Photo linked
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setProdForm((prev) => ({ ...prev, imageUrl: "" }))
-                        }
-                        className="text-[11px] font-medium text-[var(--status-danger)] underline"
-                      >
-                        Clear
-                      </button>
+                  {(prodForm.imageUrl || prodForm.extraImages.length > 0) && (
+                    <div className="mt-2.5 grid grid-cols-4 gap-2">
+                      {[
+                        ...(prodForm.imageUrl ? [prodForm.imageUrl] : []),
+                        ...prodForm.extraImages,
+                      ]
+                        .slice(0, 4)
+                        .map((imgUrl, idx) => (
+                          <div
+                            key={`${imgUrl}-${idx}`}
+                            className="relative overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
+                          >
+                            <img
+                              src={imgUrl}
+                              alt={`Product ${idx + 1}`}
+                              className="aspect-[3/4] w-full rounded object-cover object-top"
+                            />
+                            <span className="mt-1 block text-center font-mono text-[9px] text-[var(--text-secondary)]">
+                              {idx === 0 ? "Cover" : `Photo ${idx + 1}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setProdForm((prev) => {
+                                  const all = [
+                                    ...(prev.imageUrl ? [prev.imageUrl] : []),
+                                    ...prev.extraImages,
+                                  ];
+                                  all.splice(idx, 1);
+                                  return {
+                                    ...prev,
+                                    imageUrl: all[0] || "",
+                                    extraImages: all.slice(1, 4),
+                                  };
+                                });
+                              }}
+                              className="mt-0.5 block w-full text-center text-[10px] font-medium text-[var(--status-danger)] underline"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
                     </div>
                   )}
                 </div>
@@ -1666,6 +1862,279 @@ export default function AdminPage() {
                     </button>
                   </div>
                 </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TAB: Coupons & Discounts */}
+        {tab === "coupons" && (
+          <section className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 lg:col-span-5">
+              <h2 className="font-serif text-2xl font-semibold">
+                Create Coupon &amp; Discount Rule
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                Configure unique coupon codes for 1st Order, 2nd Order, Multi-Item
+                (1+1), or All Orders. Server calculates exact discounts at checkout.
+              </p>
+
+              <form onSubmit={handleSaveCoupon} className="mt-5 space-y-3 text-xs">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block font-medium">
+                      Unique Coupon Code
+                    </label>
+                    <input
+                      required
+                      value={couponForm.code}
+                      onChange={(e) =>
+                        setCouponForm({
+                          ...couponForm,
+                          code: e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""),
+                        })
+                      }
+                      placeholder="FIRST10"
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono uppercase"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-medium">
+                      Eligibility Rule
+                    </label>
+                    <select
+                      value={couponForm.ruleType}
+                      onChange={(e) =>
+                        setCouponForm({
+                          ...couponForm,
+                          ruleType: e.target.value,
+                        })
+                      }
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    >
+                      <option value="FIRST_ORDER">1st Order Only</option>
+                      <option value="SECOND_ORDER">2nd Order Only</option>
+                      <option value="MIN_ITEMS">Multi-Item / 1+1 (Min Qty)</option>
+                      <option value="ALL">All Orders</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Offer Title / Label
+                  </label>
+                  <input
+                    required
+                    value={couponForm.title}
+                    onChange={(e) =>
+                      setCouponForm({ ...couponForm, title: e.target.value })
+                    }
+                    placeholder="Welcome 10% Off Your 1st Order"
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block font-medium">
+                      Discount Type
+                    </label>
+                    <select
+                      value={couponForm.discountType}
+                      onChange={(e) =>
+                        setCouponForm({
+                          ...couponForm,
+                          discountType: e.target.value,
+                        })
+                      }
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    >
+                      <option value="PERCENT">Percentage (%)</option>
+                      <option value="FLAT">Flat Amount (₹)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-medium">
+                      {couponForm.discountType === "PERCENT"
+                        ? "Discount (%)"
+                        : "Discount (₹)"}
+                    </label>
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      max={couponForm.discountType === "PERCENT" ? "90" : "500000"}
+                      value={couponForm.discountValue}
+                      onChange={(e) =>
+                        setCouponForm({
+                          ...couponForm,
+                          discountValue: e.target.value,
+                        })
+                      }
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {couponForm.ruleType === "MIN_ITEMS" && (
+                    <div>
+                      <label className="mb-1 block font-medium">
+                        Min Items (e.g. 2 for 1+1)
+                      </label>
+                      <input
+                        type="number"
+                        min="2"
+                        max="50"
+                        value={couponForm.minItems}
+                        onChange={(e) =>
+                          setCouponForm({
+                            ...couponForm,
+                            minItems: e.target.value,
+                          })
+                        }
+                        className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label className="mb-1 block font-medium">
+                      Min Order Value (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={couponForm.minOrderRupees}
+                      onChange={(e) =>
+                        setCouponForm({
+                          ...couponForm,
+                          minOrderRupees: e.target.value,
+                        })
+                      }
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-medium">
+                      Max Discount Cap (₹, 0 = none)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={couponForm.maxDiscountRupees}
+                      onChange={(e) =>
+                        setCouponForm({
+                          ...couponForm,
+                          maxDiscountRupees: e.target.value,
+                        })
+                      }
+                      className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-medium">
+                    Optional Expiry Date
+                  </label>
+                  <input
+                    type="date"
+                    value={couponForm.expiresAt}
+                    onChange={(e) =>
+                      setCouponForm({
+                        ...couponForm,
+                        expiresAt: e.target.value,
+                      })
+                    }
+                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
+                  />
+                </div>
+
+                {couponMsg && (
+                  <p className="rounded-lg bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--accent-primary)]">
+                    {couponMsg}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={savingCoupon}
+                  className="anvi-interactive h-11 w-full rounded-full bg-[var(--bg-dark)] text-xs font-semibold text-white hover:bg-[var(--accent-primary)] disabled:opacity-50"
+                >
+                  {savingCoupon ? "Saving Coupon..." : "Save & Activate Coupon"}
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-3 lg:col-span-7">
+              <h2 className="font-serif text-2xl font-semibold">
+                Active &amp; Saved Coupons ({coupons.length})
+              </h2>
+              {coupons.length === 0 ? (
+                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center text-xs text-[var(--text-secondary)]">
+                  No coupons yet. Create your first 1st-order, 2nd-order, or 1+1
+                  multi-item coupon on the left.
+                </div>
+              ) : (
+                coupons.map((c) => (
+                  <div
+                    key={c.id}
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--accent-primary)]">
+                          {c.code}
+                        </span>
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {c.discountType === "PERCENT"
+                            ? `${c.discountValue}% OFF`
+                            : `${formatINR(c.discountValue)} OFF`}
+                        </span>
+                        <span className="rounded-full border border-[var(--border-hairline)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                          {c.ruleType === "FIRST_ORDER"
+                            ? "1st Order"
+                            : c.ruleType === "SECOND_ORDER"
+                              ? "2nd Order"
+                              : c.ruleType === "MIN_ITEMS"
+                                ? `Min ${c.minItems} Items (1+1)`
+                                : "All Orders"}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[var(--text-secondary)]">
+                        {c.title}
+                        {c.minOrderPaise > 0
+                          ? ` · Min ${formatINR(c.minOrderPaise)}`
+                          : ""}
+                        {c.maxDiscountPaise > 0
+                          ? ` · Cap ${formatINR(c.maxDiscountPaise)}`
+                          : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCoupon(c)}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+                          c.isActive
+                            ? "bg-[var(--status-success)]/15 text-[var(--status-success)]"
+                            : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {c.isActive ? "Active" : "Paused"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCoupon(c.id)}
+                        className="rounded-full p-1.5 text-[var(--text-secondary)] hover:text-[var(--status-danger)]"
+                        title="Delete coupon"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </section>

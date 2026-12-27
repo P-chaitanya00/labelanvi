@@ -6,7 +6,7 @@ export async function ensureProductSubCategoryColumn() {
   if (ensured) return;
   try {
     await prisma.$queryRawUnsafe(
-      `SELECT "subCategory", "blouseType", "stitchingType", "pieceType", "pantAvailable", "pantPricePaise", "isClearance" FROM "Product" LIMIT 1`
+      `SELECT "subCategory", "blouseType", "stitchingType", "pieceType", "pantAvailable", "pantPricePaise", "isClearance", "extraImagesJson" FROM "Product" LIMIT 1`
     );
     ensured = true;
   } catch {
@@ -31,6 +31,9 @@ export async function ensureProductSubCategoryColumn() {
       );
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "isClearance" BOOLEAN NOT NULL DEFAULT false`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "extraImagesJson" TEXT NOT NULL DEFAULT '[]'`
       );
       ensured = true;
     } catch (e) {

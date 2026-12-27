@@ -55,6 +55,7 @@ export interface StoreProduct {
   gstRate: number;
   stock: number;
   imageUrl: string;
+  extraImagesJson?: string | null;
   showInCatalog?: boolean;
   isClearance?: boolean;
 }

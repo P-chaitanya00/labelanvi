@@ -34,6 +34,7 @@ export const CheckoutSchema = z.object({
     .trim()
     .min(3, "Enter a valid PIN / Postal code")
     .max(12, "Enter a valid PIN / Postal code"),
+  couponCode: z.string().trim().max(30).optional().default(""),
   items: z.array(CheckoutItemSchema).min(1, "Cart cannot be empty").max(50),
 }).refine(
   (d) => d.country !== "India" || /^\d{6}$/.test(d.pincode),
@@ -67,6 +68,7 @@ export const ProductUpsertSchema = z.object({
   gstRate: z.number().int().min(0).max(28).default(18),
   stock: z.number().int().min(0).max(100000),
   imageUrl: z.string().trim().optional().default(""),
+  extraImages: z.array(z.string().trim()).max(3).optional().default([]),
   isActive: z.boolean().optional().default(true),
   showInCatalog: z.boolean().optional().default(true),
   isClearance: z.boolean().optional().default(false),

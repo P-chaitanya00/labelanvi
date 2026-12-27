@@ -11,6 +11,8 @@ import {
   Plus,
   Printer,
   ShieldCheck,
+  Tag,
+  X,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -33,6 +35,8 @@ interface ConfirmedOrder {
   state: string;
   pincode: string;
   subtotalPaise: number;
+  discountPaise?: number;
+  couponCode?: string;
   gstPaise: number;
   shippingPaise: number;
   totalPaise: number;
@@ -44,6 +48,17 @@ interface ConfirmedOrder {
     unitPricePaise: number;
     lineTotalPaise: number;
   }[];
+}
+
+interface AvailableCoupon {
+  id: string;
+  code: string;
+  title: string;
+  ruleType: string;
+  minItems: number;
+  minOrderPaise: number;
+  discountType: string;
+  discountValue: number;
 }
 
 interface SavedAddress {
@@ -159,15 +174,90 @@ export default function CheckoutPage() {
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(
     null
   );
+  const [availableCoupons, setAvailableCoupons] = useState<AvailableCoupon[]>(
+    []
+  );
+  const [completedOrderCount, setCompletedOrderCount] = useState<number | null>(
+    null
+  );
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    title: string;
+    discountPaise: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
+  const totalQty = useMemo(
+    () => items.reduce((sum, i) => sum + i.quantity, 0),
+    [items]
+  );
+
+  useEffect(() => {
+    fetch("/api/coupons/validate", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (Array.isArray(d?.coupons)) setAvailableCoupons(d.coupons);
+        if (typeof d?.completedOrders === "number") {
+          setCompletedOrderCount(d.completedOrders);
+        } else {
+          setCompletedOrderCount(null);
+        }
+      })
+      .catch(() => {});
+  }, [user]);
+
+  async function handleApplyCoupon(codeOverride?: string) {
+    const code = (codeOverride ?? couponInput).trim().toUpperCase();
+    if (!code) return;
+    setCouponError(null);
+    setApplyingCoupon(true);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          subtotalPaise,
+          totalQty: Math.max(1, totalQty),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCouponError(data.error || "Coupon cannot be applied.");
+        setAppliedCoupon(null);
+        return;
+      }
+      setCouponInput(data.couponCode);
+      setAppliedCoupon({
+        code: data.couponCode,
+        title: data.title || data.couponCode,
+        discountPaise: data.discountPaise || 0,
+      });
+    } catch {
+      setCouponError("Unable to validate coupon right now.");
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
+
+  const discountPaise = appliedCoupon?.discountPaise || 0;
+  const discountedSubtotalPaise = Math.max(0, subtotalPaise - discountPaise);
 
   const shippingPaise = useMemo(
     () =>
-      subtotalPaise >= config.freeShippingPaise || subtotalPaise === 0
+      discountedSubtotalPaise >= config.freeShippingPaise || subtotalPaise === 0
         ? 0
         : config.standardShippingPaise,
-    [subtotalPaise, config.freeShippingPaise, config.standardShippingPaise]
+    [
+      discountedSubtotalPaise,
+      subtotalPaise,
+      config.freeShippingPaise,
+      config.standardShippingPaise,
+    ]
   );
-  const totalPaise = subtotalPaise + shippingPaise;
+  const totalPaise = discountedSubtotalPaise + shippingPaise;
 
   // Fallback poller: if Razorpay webhook confirms payment while QR/UPI modal is open, show confirmation screen automatically
   useEffect(() => {
@@ -284,6 +374,7 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          couponCode: appliedCoupon?.code || "",
           idempotencyKey,
           items: items.map((i) => ({
             productId: i.productId,
@@ -941,11 +1032,118 @@ export default function CheckoutPage() {
                   ))}
                 </ul>
 
+                {/* Coupons & Offers */}
+                <div className="mt-4 border-t border-[var(--border-hairline)] pt-4">
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                    <Tag className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                    <span>Apply Coupon Code</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) =>
+                        setCouponInput(e.target.value.toUpperCase())
+                      }
+                      placeholder="e.g. FIRST10"
+                      className="h-9 flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 font-mono text-xs uppercase"
+                    />
+                    {appliedCoupon ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setCouponInput("");
+                          setCouponError(null);
+                        }}
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border-strong)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--status-danger)]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={applyingCoupon || !couponInput.trim()}
+                        onClick={() => handleApplyCoupon()}
+                        className="h-9 rounded-lg bg-[var(--accent-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                      >
+                        {applyingCoupon ? "..." : "Apply"}
+                      </button>
+                    )}
+                  </div>
+
+                  {couponError && (
+                    <p className="mt-1.5 text-[11px] font-medium text-[var(--status-danger)]">
+                      {couponError}
+                    </p>
+                  )}
+                  {appliedCoupon && (
+                    <p className="mt-1.5 text-[11px] font-medium text-[var(--status-success)]">
+                      Applied <strong>{appliedCoupon.code}</strong> — saving{" "}
+                      {formatINR(appliedCoupon.discountPaise)}!
+                    </p>
+                  )}
+
+                  {availableCoupons.length > 0 && !appliedCoupon && (
+                    <div className="mt-2.5 space-y-1.5">
+                      <p className="text-[11px] font-medium text-[var(--text-secondary)]">
+                        Available Offers:
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {availableCoupons
+                          .filter((c) => {
+                            if (
+                              completedOrderCount !== null &&
+                              c.ruleType === "FIRST_ORDER" &&
+                              completedOrderCount !== 0
+                            ) {
+                              return false;
+                            }
+                            if (
+                              completedOrderCount !== null &&
+                              c.ruleType === "SECOND_ORDER" &&
+                              completedOrderCount !== 1
+                            ) {
+                              return false;
+                            }
+                            return true;
+                          })
+                          .slice(0, 4)
+                          .map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => handleApplyCoupon(c.code)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[var(--accent-primary)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                            >
+                              <span className="font-mono font-semibold">
+                                {c.code}
+                              </span>
+                              <span>
+                                ·{" "}
+                                {c.discountType === "PERCENT"
+                                  ? `${c.discountValue}% OFF`
+                                  : `${formatINR(c.discountValue)} OFF`}
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="mt-4 space-y-2 border-t border-[var(--border-hairline)] pt-4 text-sm">
                   <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Subtotal (incl. GST)</span>
                     <span>{formatINR(subtotalPaise)}</span>
                   </div>
+                  {discountPaise > 0 && appliedCoupon && (
+                    <div className="flex justify-between font-medium text-[var(--status-success)]">
+                      <span>Coupon ({appliedCoupon.code})</span>
+                      <span>-{formatINR(discountPaise)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-[var(--text-secondary)]">
                     <span>Shipping</span>
                     <span>

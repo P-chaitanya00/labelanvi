@@ -6,7 +6,7 @@ export async function ensureOrderColumns() {
   if (ensured) return;
   try {
     await prisma.$queryRawUnsafe(
-      `SELECT "customerId", "trackingNote", "itemsJson" FROM "Order" LIMIT 1`
+      `SELECT "customerId", "trackingNote", "itemsJson", "discountPaise", "couponCode" FROM "Order" LIMIT 1`
     );
     ensured = true;
   } catch {
@@ -19,6 +19,12 @@ export async function ensureOrderColumns() {
       );
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "itemsJson" TEXT NOT NULL DEFAULT '[]'`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "discountPaise" INTEGER NOT NULL DEFAULT 0`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "Order" ADD COLUMN IF NOT EXISTS "couponCode" TEXT NOT NULL DEFAULT ''`
       );
 
       // Migrate any legacy OrderItem rows into Order.itemsJson before dropping OrderItem

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Heart, Minus, Plus, Ruler, Scissors, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Heart, Minus, Plus, Ruler, Scissors, ShieldCheck, Truck } from "lucide-react";
 import { Navbar } from "./Navbar";
 import { CartDrawer } from "./CartDrawer";
 import { CustomizationModal } from "./CustomizationModal";
@@ -12,6 +12,7 @@ import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
+import { getAllProductImages } from "@/lib/product-images";
 import type { StoreProduct } from "./StorefrontClient";
 
 export function ProductDetailClient({ product }: { product: StoreProduct }) {
@@ -21,6 +22,9 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const [customOpen, setCustomOpen] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [includePant, setIncludePant] = useState(false);
+  const galleryImages = getAllProductImages(product);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const currentImage = galleryImages[activeImageIdx] || product.imageUrl;
   const { addItem, toggleItemPant } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const config = useStoreConfig();
@@ -89,13 +93,65 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
 
         <div className="mt-4 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="mx-auto w-full max-w-xs sm:max-w-sm lg:col-span-5 lg:max-w-none">
-            <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
               <img
-                src={product.imageUrl}
-                alt={product.name}
+                src={currentImage}
+                alt={`${product.name} — view ${activeImageIdx + 1}`}
                 className="aspect-[3/4] max-h-[54vh] w-full object-cover object-top lg:max-h-[62vh]"
               />
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous image"
+                    onClick={() =>
+                      setActiveImageIdx((i) =>
+                        i === 0 ? galleryImages.length - 1 : i - 1
+                      )
+                    }
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-1.5 text-[var(--text-primary)] shadow-sm backdrop-blur hover:bg-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next image"
+                    onClick={() =>
+                      setActiveImageIdx((i) => (i + 1) % galleryImages.length)
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-1.5 text-[var(--text-primary)] shadow-sm backdrop-blur hover:bg-white"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white">
+                    {activeImageIdx + 1} / {galleryImages.length}
+                  </span>
+                </>
+              )}
             </div>
+
+            {galleryImages.length > 1 && (
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {galleryImages.map((imgUrl, idx) => (
+                  <button
+                    key={`${imgUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImageIdx(idx)}
+                    className={`overflow-hidden rounded-lg border-2 transition-all ${
+                      idx === activeImageIdx
+                        ? "border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]"
+                        : "border-[var(--border-hairline)] opacity-75 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      className="aspect-[3/4] w-full object-cover object-top"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col justify-between lg:col-span-7">

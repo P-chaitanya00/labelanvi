@@ -75,6 +75,14 @@ function buildOrderReceiptHtml(
             <span>Subtotal (incl. item prices)</span>
             <span>${formatINR(order.subtotalPaise)}</span>
           </div>
+          ${
+            order.discountPaise > 0
+              ? `<div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#166534;font-weight:600;">
+                  <span>Coupon Discount (${escapeHtml(order.couponCode || "APPLIED")})</span>
+                  <span>-${formatINR(order.discountPaise)}</span>
+                </div>`
+              : ""
+          }
           <div style="display:flex;justify-content:space-between;margin-bottom:6px;color:#6B6863;">
             <span>Estimated GST Included</span>
             <span>${formatINR(order.gstPaise)}</span>
