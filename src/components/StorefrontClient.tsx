@@ -350,6 +350,7 @@ export function StorefrontClient({
         productId: product.id,
         itemCode: product.itemCode,
         name: withPant ? `${product.name} (+ Pant)` : product.name,
+        category: product.category,
         pricePaise: product.pricePaise + pantExtra,
         mrpPaise: product.mrpPaise + pantExtra,
         gstRate: product.gstRate,

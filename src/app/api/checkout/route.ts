@@ -4,12 +4,12 @@ import Razorpay from "razorpay";
 import { prisma } from "@/lib/prisma";
 import { CheckoutSchema } from "@/lib/validation";
 import { generateOrderNumber } from "@/lib/format";
-import { getStoreConfig } from "@/lib/store-config";
 import { getAuthenticatedCustomer } from "@/lib/customer-auth";
 import { saveAddressForCustomer } from "@/lib/ensure-customer-columns";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
 import { parseOrderItems, type OrderLineItem } from "@/lib/order-items";
 import { evaluateCoupon } from "@/lib/coupons";
+import { calculateShippingBreakdown } from "@/lib/shipping";
 
 export async function POST(req: Request) {
   try {
@@ -139,11 +139,19 @@ export async function POST(req: Request) {
         ? Math.round((gstPaise * discountedSubtotalPaise) / subtotalPaise)
         : 0;
 
-    const storeConfig = await getStoreConfig();
-    const shippingPaise =
-      discountedSubtotalPaise >= storeConfig.freeShippingPaise
-        ? 0
-        : storeConfig.standardShippingPaise;
+    const shippingBreakdown = calculateShippingBreakdown({
+      items: input.items.map((reqItem) => {
+        const prod = productMap.get(reqItem.productId);
+        return {
+          category: prod?.category,
+          name: prod?.name,
+        };
+      }),
+      city: input.city,
+      state: input.state,
+      country: input.country,
+    });
+    const shippingPaise = shippingBreakdown.shippingPaise;
     const totalPaise = discountedSubtotalPaise + shippingPaise;
     const orderNumber = generateOrderNumber();
 

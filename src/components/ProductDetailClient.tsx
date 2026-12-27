@@ -46,6 +46,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
         productId: product.id,
         itemCode: product.itemCode,
         name: pantExtraPaise > 0 ? `${product.name} (+ Pant)` : product.name,
+        category: product.category,
         pricePaise: effectiveUnitPrice,
         mrpPaise: product.mrpPaise + pantExtraPaise,
         gstRate: product.gstRate,

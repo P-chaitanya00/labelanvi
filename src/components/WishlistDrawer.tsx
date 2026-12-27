@@ -138,6 +138,7 @@ export function WishlistDrawer() {
                               productId: item.id,
                               itemCode: item.itemCode,
                               name: item.name,
+                              category: item.category,
                               pricePaise: item.pricePaise,
                               mrpPaise: item.mrpPaise,
                               gstRate: item.gstRate,

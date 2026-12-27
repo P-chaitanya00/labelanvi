@@ -6,6 +6,7 @@ export interface CartItem {
   productId: string;
   itemCode: string;
   name: string;
+  category?: string;
   pricePaise: number;
   mrpPaise: number;
   gstRate: number;

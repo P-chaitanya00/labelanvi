@@ -22,6 +22,7 @@ import { useCart } from "@/components/CartProvider";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import { COUNTRIES, getStatesForCountry } from "@/config/countries-states";
 import { formatINR } from "@/lib/format";
+import { calculateShippingBreakdown } from "@/lib/shipping";
 
 interface ConfirmedOrder {
   id: string;
@@ -280,18 +281,17 @@ export default function CheckoutPage() {
   const discountPaise = appliedCoupon?.discountPaise || 0;
   const discountedSubtotalPaise = Math.max(0, subtotalPaise - discountPaise);
 
-  const shippingPaise = useMemo(
+  const shippingBreakdown = useMemo(
     () =>
-      discountedSubtotalPaise >= config.freeShippingPaise || subtotalPaise === 0
-        ? 0
-        : config.standardShippingPaise,
-    [
-      discountedSubtotalPaise,
-      subtotalPaise,
-      config.freeShippingPaise,
-      config.standardShippingPaise,
-    ]
+      calculateShippingBreakdown({
+        items: items.map((i) => ({ category: i.category, name: i.name })),
+        city: form.city,
+        state: form.state,
+        country: form.country,
+      }),
+    [items, form.city, form.state, form.country]
   );
+  const shippingPaise = shippingBreakdown.shippingPaise;
   const totalPaise = discountedSubtotalPaise + shippingPaise;
 
   // Fallback poller: if Razorpay webhook confirms payment while QR/UPI modal is open, show confirmation screen automatically
@@ -1188,9 +1188,16 @@ export default function CheckoutPage() {
                       <span>-{formatINR(discountPaise)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[var(--text-secondary)]">
-                    <span>Shipping</span>
-                    <span>
+                  <div className="flex items-start justify-between gap-2 text-[var(--text-secondary)]">
+                    <div>
+                      <span>Shipping</span>
+                      {shippingBreakdown.ruleSummary && (
+                        <p className="text-[11px] text-[var(--accent-primary)]">
+                          {shippingBreakdown.ruleSummary}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0">
                       {shippingPaise === 0 ? "FREE" : formatINR(shippingPaise)}
                     </span>
                   </div>

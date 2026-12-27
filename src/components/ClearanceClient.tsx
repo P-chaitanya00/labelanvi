@@ -44,6 +44,7 @@ export function ClearanceClient({
         productId: product.id,
         itemCode: product.itemCode,
         name: pantExtraPaise > 0 ? `${product.name} (+ Pant)` : product.name,
+        category: product.category,
         pricePaise: product.pricePaise + pantExtraPaise,
         mrpPaise: product.mrpPaise + pantExtraPaise,
         gstRate: product.gstRate,
