@@ -10,7 +10,6 @@ import { ProductReviewsSection } from "./ProductReviewsSection";
 import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
-import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import { getAllProductImages } from "@/lib/product-images";
 import type { StoreProduct } from "./StorefrontClient";
@@ -27,7 +26,6 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const currentImage = galleryImages[activeImageIdx] || product.imageUrl;
   const { addItem, toggleItemPant } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
-  const config = useStoreConfig();
 
   const isOut = product.stock <= 0;
   const pantExtraPaise =

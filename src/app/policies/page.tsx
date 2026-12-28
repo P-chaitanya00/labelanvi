@@ -5,7 +5,6 @@ import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { BackButton } from "@/components/BackButton";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
-import { formatINR } from "@/lib/format";
 
 export default function PoliciesPage() {
   const config = useStoreConfig();
