@@ -190,7 +190,7 @@ export function StorefrontClient({
     let timer: ReturnType<typeof setTimeout> | null = null;
     const onScroll = () => {
       if (timer) clearTimeout(timer);
-      timer = setTimeout(saveState, 120);
+      timer = setTimeout(saveState, 400);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -902,7 +902,7 @@ export function StorefrontClient({
                   return (
                     <article
                       key={product.id}
-                      className="group flex min-w-0 flex-col"
+                      className="anvi-product-card group flex min-w-0 flex-col"
                     >
                       <div className="relative overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
                         <Link
@@ -950,7 +950,7 @@ export function StorefrontClient({
                               ? `Remove ${product.name} from wishlist`
                               : `Add ${product.name} to wishlist`
                           }
-                          className="anvi-interactive absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/90 text-[var(--text-primary)] shadow-sm backdrop-blur-sm hover:border-[var(--accent-primary)]"
+                          className="anvi-interactive absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/95 text-[var(--text-primary)] shadow-sm hover:border-[var(--accent-primary)]"
                         >
                           <Heart
                             className={`h-4 w-4 ${
@@ -966,7 +966,7 @@ export function StorefrontClient({
                             type="button"
                             disabled={isOut}
                             onClick={() => handleQuickAdd(product)}
-                            className="anvi-interactive flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-dark)]/90 text-xs font-medium text-white backdrop-blur-sm hover:bg-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="anvi-interactive flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--bg-dark)]/95 text-xs font-medium text-white hover:bg-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {isOut ? (
                               <span>Sold Out</span>
@@ -986,7 +986,7 @@ export function StorefrontClient({
                             type="button"
                             onClick={() => setQuickViewProduct(product)}
                             aria-label={`Quick view ${product.name}`}
-                            className="anvi-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/95 text-[var(--text-primary)] backdrop-blur-sm hover:bg-[var(--accent-gold)] hover:text-white"
+                            className="anvi-interactive flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/95 text-[var(--text-primary)] hover:bg-[var(--accent-gold)] hover:text-white"
                           >
                             <Eye className="h-4 w-4" />
                           </button>

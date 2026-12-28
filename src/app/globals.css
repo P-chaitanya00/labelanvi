@@ -36,6 +36,10 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   overflow-x: clip;
@@ -68,6 +72,11 @@ body {
     background-color 180ms ease,
     border-color 180ms ease,
     color 180ms ease;
+}
+
+.anvi-product-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 420px;
 }
 
 @media (prefers-reduced-motion: reduce) {

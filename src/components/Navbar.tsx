@@ -95,7 +95,7 @@ export function Navbar({
                             .getElementById("catalog")
                             ?.scrollIntoView({ behavior: "smooth" });
                         }}
-                        className="anvi-interactive inline-flex h-10 items-center gap-1 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+                        className="anvi-interactive inline-flex h-10 items-center gap-1 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                       >
                         <span>{cat}</span>
                         <ChevronDown className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
@@ -103,7 +103,7 @@ export function Navbar({
                     ) : (
                       <Link
                         href={`/?category=${encodeURIComponent(cat)}#catalog`}
-                        className="anvi-interactive inline-flex h-10 items-center gap-1 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+                        className="anvi-interactive inline-flex h-10 items-center gap-1 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                       >
                         <span>{cat}</span>
                         <ChevronDown className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
@@ -173,7 +173,7 @@ export function Navbar({
                       .getElementById("catalog")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+                  className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
                 </button>
@@ -181,7 +181,7 @@ export function Navbar({
                 <Link
                   key={cat}
                   href={`/?category=${encodeURIComponent(cat)}#catalog`}
-                  className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+                  className="anvi-interactive inline-flex h-10 items-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
                 >
                   {cat}
                 </Link>
@@ -190,7 +190,7 @@ export function Navbar({
             <button
               type="button"
               onClick={() => setCustomModalOpen(true)}
-              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 backdrop-blur-md hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
+              className="anvi-interactive inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/50 bg-white/10 px-4 hover:border-[var(--accent-gold-bright)] hover:bg-white/15 hover:text-[var(--accent-gold-bright)]"
             >
               <Scissors className="h-3.5 w-3.5 text-[var(--accent-gold-bright)]" />
               <span>Customization</span>

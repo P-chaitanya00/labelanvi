@@ -131,7 +131,7 @@ export function ClearanceClient({
               return (
                 <div
                   key={product.id}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-shadow hover:shadow-md"
+                  className="anvi-product-card group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-shadow hover:shadow-md"
                 >
                   <div>
                     <Link
@@ -179,7 +179,7 @@ export function ClearanceClient({
                             ? `Remove ${product.name} from wishlist`
                             : `Add ${product.name} to wishlist`
                         }
-                        className="anvi-interactive absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/90 text-[var(--text-primary)] shadow-sm backdrop-blur-sm"
+                        className="anvi-interactive absolute top-2.5 right-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-white/95 text-[var(--text-primary)] shadow-sm"
                       >
                         <Heart
                           className={`h-4 w-4 ${
