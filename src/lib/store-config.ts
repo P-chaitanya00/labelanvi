@@ -3,11 +3,9 @@ import { prisma } from "./prisma";
 import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
 
 let settingsColumnsEnsured = false;
-let cachedConfig: { data: StoreConfig; expiresAt: number } | null = null;
-const CONFIG_TTL_MS = 30_000;
 
 export function invalidateStoreConfigCache() {
-  cachedConfig = null;
+  // React cache() deduplicates within a single request; every new request reads fresh StoreSettings across all edge isolates.
 }
 
 export async function ensureStoreSettingsColumns() {
@@ -41,10 +39,6 @@ export async function ensureStoreSettingsColumns() {
 export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
   if (!process.env.DATABASE_URL) {
     return DEFAULT_STORE_CONFIG;
-  }
-
-  if (cachedConfig && cachedConfig.expiresAt > Date.now()) {
-    return cachedConfig.data;
   }
 
   try {
@@ -101,7 +95,6 @@ export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
       fabricCareText: row.fabricCareText || DEFAULT_STORE_CONFIG.fabricCareText,
       termsText: row.termsText || DEFAULT_STORE_CONFIG.termsText,
     };
-    cachedConfig = { data: resolved, expiresAt: Date.now() + CONFIG_TTL_MS };
     return resolved;
   } catch {
     return DEFAULT_STORE_CONFIG;

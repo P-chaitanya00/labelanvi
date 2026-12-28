@@ -23,7 +23,14 @@ export async function GET() {
         expiresAt: true,
       },
     });
-    return NextResponse.json({ offer: offer ?? null });
+    return NextResponse.json(
+      { offer: offer ?? null },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
+    );
   } catch (err) {
     console.error("Active offer error:", err);
     return NextResponse.json({ offer: null });

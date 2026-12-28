@@ -66,13 +66,11 @@ export async function GET(req: Request) {
 
     return NextResponse.json(
       { products, exactMatch: false },
-      includeInactive
-        ? undefined
-        : {
-            headers: {
-              "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60",
-            },
-          }
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
     );
   } catch (err) {
     console.error("Database fallback on GET /api/products:", err);
