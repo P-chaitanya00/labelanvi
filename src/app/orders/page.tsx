@@ -44,7 +44,7 @@ interface CustomerOrder {
 const STEPS = ["PAID", "PACKED", "SHIPPED", "DELIVERED"];
 
 export default function CustomerOrdersPage() {
-  const { user, setUser, authLoaded } = useCustomerAuth();
+  const { user, setUser } = useCustomerAuth();
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -128,11 +128,7 @@ export default function CustomerOrdersPage() {
           )}
         </div>
 
-        {!authLoaded ? (
-          <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
-            Checking your session...
-          </div>
-        ) : !user ? (
+        {!user ? (
           <div className="mt-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
             <User className="mx-auto h-10 w-10 text-[var(--accent-primary)]" />
             <h2 className="mt-3 font-serif text-2xl font-semibold">
