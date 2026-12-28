@@ -13,11 +13,13 @@ export async function GET() {
   }
 
   await ensureOrderColumns();
+  const normalizedPhone = user.phone.replace(/\D/g, "").slice(-10);
   const rawOrders = await prisma.order.findMany({
     where: {
       OR: [
         { customerId: user.id },
         { customerPhone: user.phone },
+        ...(normalizedPhone ? [{ customerPhone: normalizedPhone }] : []),
         { customerEmail: user.email.toLowerCase() },
       ],
     },

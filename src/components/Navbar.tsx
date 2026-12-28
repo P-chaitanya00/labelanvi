@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Heart, Menu, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Menu, Package, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useWishlist } from "./WishlistProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
@@ -223,6 +223,15 @@ export function Navbar({
                 </span>
               )}
             </button>
+            <Link
+              href="/orders"
+              aria-label="My Orders"
+              title="My Orders"
+              className="anvi-interactive inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:h-10 sm:w-auto sm:gap-1.5 sm:px-3.5"
+            >
+              <Package className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+              <span className="hidden sm:inline">Orders</span>
+            </Link>
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
@@ -422,6 +431,14 @@ export function Navbar({
                 <Ruler className="h-4 w-4 text-[var(--accent-gold)]" />
                 <span>Blouse Size Chart</span>
               </button>
+              <Link
+                href="/orders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                <Package className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>My Orders</span>
+              </Link>
               <Link
                 href="/track"
                 onClick={() => setMobileMenuOpen(false)}
