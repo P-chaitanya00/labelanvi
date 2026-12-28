@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { X, Plus, Minus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
-import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 
 export function CartDrawer() {
@@ -18,7 +17,6 @@ export function CartDrawer() {
     toggleItemPant,
     removeItem,
   } = useCart();
-  const config = useStoreConfig();
 
   useEffect(() => {
     if (typeof window === "undefined" || !isDrawerOpen) return;
@@ -27,11 +25,6 @@ export function CartDrawer() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [isDrawerOpen, setDrawerOpen]);
-
-  const freeShippingRemaining = Math.max(
-    0,
-    config.freeShippingPaise - subtotalPaise
-  );
 
   return (
     <>
@@ -79,12 +72,6 @@ export function CartDrawer() {
           >
             <X className="h-5 w-5" />
           </button>
-        </div>
-
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-2.5 text-xs text-[var(--text-secondary)]">
-          {freeShippingRemaining === 0
-            ? "Complimentary shipping unlocked on this order."
-            : `Add ${formatINR(freeShippingRemaining)} more for complimentary shipping.`}
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-4">

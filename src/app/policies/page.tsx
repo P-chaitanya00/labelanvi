@@ -36,11 +36,11 @@ export default function PoliciesPage() {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               Orders are processed and dispatched within 1–2 business days after
-              payment confirmation. Complimentary pan-India shipping is provided
-              on orders above {formatINR(config.freeShippingPaise)}; orders below
-              that threshold carry a flat shipping fee of{" "}
-              {formatINR(config.standardShippingPaise)}. Delivery typically takes
-              3–7 business days depending on destination PIN code.
+              payment confirmation. Shipping charges are calculated automatically
+              at checkout based on your delivery zone (Hyderabad, AP &amp;
+              Telangana, Metro cities, or Rest of India) and product category.
+              Delivery typically takes 3–7 business days depending on
+              destination PIN code.
             </p>
           </section>
 

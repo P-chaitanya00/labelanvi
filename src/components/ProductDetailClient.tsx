@@ -378,10 +378,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
             <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
               <div className="flex items-center gap-2.5">
                 <Truck className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span>
-                  Complimentary shipping above{" "}
-                  {formatINR(config.freeShippingPaise)}
-                </span>
+                <span>Pan-India zone-based insured dispatch</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
