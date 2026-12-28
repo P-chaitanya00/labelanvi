@@ -2,9 +2,11 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { confirmPaidOrder } from "@/lib/order-confirm";
+import { ensureOrderColumns } from "@/lib/ensure-order-columns";
 
 export async function POST(req: Request) {
   try {
+    await ensureOrderColumns();
     const rawBody = await req.text();
     const signature = req.headers.get("x-razorpay-signature");
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;

@@ -15,7 +15,11 @@ export async function GET() {
   await ensureOrderColumns();
   const rawOrders = await prisma.order.findMany({
     where: {
-      OR: [{ customerId: user.id }, { customerPhone: user.phone }],
+      OR: [
+        { customerId: user.id },
+        { customerPhone: user.phone },
+        { customerEmail: user.email.toLowerCase() },
+      ],
     },
     orderBy: { createdAt: "desc" },
     select: {

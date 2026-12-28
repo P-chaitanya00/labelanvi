@@ -127,6 +127,8 @@ async function dispatchSingleEmail(params: {
       if (!error && data?.id) {
         status = "SENT_RESEND";
         providerId = data.id;
+      } else if (error) {
+        console.error("Resend API error:", error);
       }
     } catch (err) {
       console.error("Resend dispatch failed, logged locally:", err);

@@ -1,12 +1,15 @@
 import { prisma } from "./prisma";
 import { sendOrderConfirmationEmails } from "./email";
 import { parseOrderItems } from "./order-items";
+import { ensureOrderColumns } from "./ensure-order-columns";
 
 export async function confirmPaidOrder(params: {
   orderId: string;
   razorpayPaymentId: string;
   paymentMethod: "RAZORPAY" | "SIMULATED_TEST";
 }) {
+  await ensureOrderColumns();
+
   // Idempotency check: if already paid with this paymentId, return without duplicating emails or stock decrement
   const existingPaid = await prisma.order.findFirst({
     where: {
@@ -24,7 +27,7 @@ export async function confirmPaidOrder(params: {
     };
   }
 
-  const confirmedOrder = await prisma.$transaction(async (tx) => {
+  const txResult = await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
       where: { id: params.orderId },
     });
@@ -36,7 +39,7 @@ export async function confirmPaidOrder(params: {
     const items = parseOrderItems(order.itemsJson);
 
     if (order.status !== "PENDING") {
-      return { ...order, items };
+      return { order: { ...order, items }, alreadyConfirmed: true };
     }
 
     // Atomic stock decrement for every item in the order
@@ -67,9 +70,11 @@ export async function confirmPaidOrder(params: {
       },
     });
 
-    return { ...updatedOrder, items };
+    return { order: { ...updatedOrder, items }, alreadyConfirmed: false };
   });
 
-  await sendOrderConfirmationEmails(confirmedOrder);
-  return { order: confirmedOrder, alreadyConfirmed: false };
+  if (!txResult.alreadyConfirmed) {
+    await sendOrderConfirmationEmails(txResult.order);
+  }
+  return txResult;
 }

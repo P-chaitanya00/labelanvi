@@ -165,6 +165,7 @@ export default function CheckoutPage() {
   const [verifyingPayment, setVerifyingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [awaitingRzpOrder, setAwaitingRzpOrder] = useState<{
+    orderId: string;
     orderNumber: string;
     contact: string;
   } | null>(null);
@@ -294,40 +295,25 @@ export default function CheckoutPage() {
   const shippingPaise = shippingBreakdown.shippingPaise;
   const totalPaise = discountedSubtotalPaise + shippingPaise;
 
-  // Fallback poller: if Razorpay webhook confirms payment while QR/UPI modal is open, show confirmation screen automatically
+  // Fallback poller: checks DB and queries Razorpay directly every 3s so UPI/QR/mobile payments confirm automatically
   useEffect(() => {
     if (!awaitingRzpOrder || confirmedOrder) return;
     let active = true;
     const timer = setInterval(async () => {
       try {
-        const res = await fetch(
-          `/api/orders/track?orderNumber=${encodeURIComponent(
-            awaitingRzpOrder.orderNumber
-          )}&contact=${encodeURIComponent(awaitingRzpOrder.contact)}`,
-          { cache: "no-store" }
-        );
+        const res = await fetch("/api/checkout/check-payment", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: awaitingRzpOrder.orderId }),
+        });
         if (!res.ok) return;
         const d = await res.json();
-        if (active && d?.order && d.order.status && d.order.status !== "PENDING") {
+        if (active && d?.confirmed && d?.order) {
           setAwaitingRzpOrder(null);
-          setConfirmedOrder({
-            id: d.order.orderNumber,
-            orderNumber: d.order.orderNumber,
-            razorpayPaymentId: null,
-            customerName: form.customerName,
-            customerEmail: form.customerEmail,
-            customerPhone: form.customerPhone,
-            shippingAddress: form.shippingAddress,
-            city: d.order.city,
-            state: d.order.state,
-            pincode: d.order.pincode,
-            subtotalPaise,
-            gstPaise: 0,
-            shippingPaise,
-            totalPaise: d.order.totalPaise,
-            items: Array.isArray(d.order.items) ? d.order.items : [],
-          });
+          setConfirmedOrder(d.order);
           clearCart();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       } catch {
         // ignore transient poll errors
@@ -337,17 +323,7 @@ export default function CheckoutPage() {
       active = false;
       clearInterval(timer);
     };
-  }, [
-    awaitingRzpOrder,
-    confirmedOrder,
-    form.customerName,
-    form.customerEmail,
-    form.customerPhone,
-    form.shippingAddress,
-    subtotalPaise,
-    shippingPaise,
-    clearCart,
-  ]);
+  }, [awaitingRzpOrder, confirmedOrder, clearCart]);
 
   function handleSelectSavedAddress(addr: SavedAddress) {
     setSelectedAddressId(addr.id);
@@ -490,6 +466,7 @@ export default function CheckoutPage() {
                 setAwaitingRzpOrder(null);
                 setConfirmedOrder(verifyData.order);
                 clearCart();
+                window.scrollTo({ top: 0, behavior: "smooth" });
               } else {
                 setError(
                   verifyData.error ||
@@ -511,6 +488,7 @@ export default function CheckoutPage() {
           },
         });
         setAwaitingRzpOrder({
+          orderId: data.order.id,
           orderNumber: data.order.orderNumber,
           contact: form.customerPhone || form.customerEmail,
         });
@@ -787,6 +765,52 @@ export default function CheckoutPage() {
                   <h2 className="text-base font-semibold text-[var(--text-primary)]">
                     Delivery &amp; Receipt Details
                   </h2>
+                  {awaitingRzpOrder && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--bg-subtle)] p-3.5 text-xs">
+                      <div>
+                        <p className="font-semibold text-[var(--accent-primary)]">
+                          Payment initiated for #{awaitingRzpOrder.orderNumber}
+                        </p>
+                        <p className="mt-0.5 text-[var(--text-secondary)]">
+                          Already completed UPI/QR payment? Click confirm to verify immediately.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={verifyingPayment}
+                        onClick={async () => {
+                          setVerifyingPayment(true);
+                          setError(null);
+                          try {
+                            const r = await fetch("/api/checkout/check-payment", {
+                              method: "POST",
+                              credentials: "include",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ orderId: awaitingRzpOrder.orderId }),
+                            });
+                            const d = await r.json();
+                            if (r.ok && d?.confirmed && d?.order) {
+                              setAwaitingRzpOrder(null);
+                              setConfirmedOrder(d.order);
+                              clearCart();
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            } else {
+                              setError(
+                                "Payment not yet captured by Razorpay. Please complete payment or wait a few seconds."
+                              );
+                            }
+                          } catch {
+                            setError("Unable to reach payment server right now.");
+                          } finally {
+                            setVerifyingPayment(false);
+                          }
+                        }}
+                        className="rounded-full bg-[var(--accent-primary)] px-4 py-1.5 text-[11px] font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                      >
+                        {verifyingPayment ? "Checking..." : "I Have Paid — Confirm Order"}
+                      </button>
+                    </div>
+                  )}
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     Your unique Order ID and GST receipt will be sent to this email.
                   </p>
