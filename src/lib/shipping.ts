@@ -102,7 +102,11 @@ function isBlouseItem(item: {
 }
 
 export function calculateShippingBreakdown(params: {
-  items: Array<{ category?: string | null; name?: string | null }>;
+  items: Array<{
+    category?: string | null;
+    name?: string | null;
+    pricePaise?: number;
+  }>;
   city?: string | null;
   state?: string | null;
   country?: string | null;
@@ -121,10 +125,26 @@ export function calculateShippingBreakdown(params: {
     };
   }
 
+  // Products priced under ₹10 (1000 paise) carry zero shipping charges
+  const chargeableItems = params.items.filter(
+    (item) => typeof item.pricePaise !== "number" || item.pricePaise >= 1000
+  );
+
+  if (chargeableItems.length === 0) {
+    return {
+      zone,
+      zoneLabel,
+      shippingPaise: 0,
+      hasSareeTier: false,
+      hasBlouseTier: false,
+      ruleSummary: "Free shipping (items under ₹10)",
+    };
+  }
+
   let hasBlouseTier = false;
   let hasSareeTier = false;
 
-  for (const item of params.items) {
+  for (const item of chargeableItems) {
     if (isBlouseItem(item)) {
       hasBlouseTier = true;
     } else {

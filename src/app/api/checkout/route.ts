@@ -140,11 +140,12 @@ export async function POST(req: Request) {
         : 0;
 
     const shippingBreakdown = calculateShippingBreakdown({
-      items: input.items.map((reqItem) => {
-        const prod = productMap.get(reqItem.productId);
+      items: orderItemsData.map((oi) => {
+        const prod = productMap.get(oi.productId);
         return {
           category: prod?.category,
           name: prod?.name,
+          pricePaise: oi.unitPricePaise,
         };
       }),
       city: input.city,

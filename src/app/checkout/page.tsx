@@ -285,7 +285,11 @@ export default function CheckoutPage() {
   const shippingBreakdown = useMemo(
     () =>
       calculateShippingBreakdown({
-        items: items.map((i) => ({ category: i.category, name: i.name })),
+        items: items.map((i) => ({
+          category: i.category,
+          name: i.name,
+          pricePaise: i.pricePaise,
+        })),
         city: form.city,
         state: form.state,
         country: form.country,
