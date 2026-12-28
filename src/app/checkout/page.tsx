@@ -630,16 +630,22 @@ export default function CheckoutPage() {
                 <span>Print / Save GST Invoice</span>
               </button>
               <Link
-                href="/"
+                href="/orders"
                 className="anvi-interactive rounded-full bg-[var(--bg-dark)] px-6 py-3 text-xs font-medium text-[var(--text-on-dark)] hover:bg-[var(--accent-primary)]"
               >
-                Continue Shopping
+                View My Orders
               </Link>
               <Link
                 href="/track"
                 className="anvi-interactive rounded-full border border-[var(--border-strong)] px-6 py-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
                 Track Order
+              </Link>
+              <Link
+                href="/"
+                className="anvi-interactive rounded-full border border-[var(--border-strong)] px-6 py-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              >
+                Continue Shopping
               </Link>
             </div>
           </div>

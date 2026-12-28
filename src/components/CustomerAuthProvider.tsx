@@ -97,20 +97,19 @@ export function CustomerAuthProvider({
         // ignore
       }
 
-      // New tab opened with no tab session: ensure no stale cookie auto-logs in
-      fetch("/api/auth/me", { cache: "no-store" })
+      // Restore valid server cookie session if present (e.g. new tab or mobile UPI redirect)
+      fetch("/api/auth/me", { cache: "no-store", credentials: "include" })
         .then((r) => r.json())
         .then((d) => {
           if (d?.user) {
-            // Clear stale cookie from a previously closed tab
-            void fetch("/api/auth/me", { method: "POST", cache: "no-store" });
+            setUser(d.user);
           }
         })
         .catch(() => {});
     });
 
     return () => cancelAnimationFrame(id);
-  }, [logout]);
+  }, [logout, setUser]);
 
   // Track scrolling & user activity; auto-logout after 45 minutes of inactivity
   useEffect(() => {
