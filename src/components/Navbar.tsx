@@ -80,7 +80,7 @@ export function Navbar({
 
           <nav
             aria-label="Primary categories"
-            className="hidden items-center gap-3 text-xs font-medium tracking-wide text-white uppercase lg:flex xl:gap-4 xl:text-sm"
+            className="hidden items-center gap-3 text-xs font-medium tracking-wide text-white lg:flex xl:gap-4 xl:text-sm"
           >
             {navCategories.map((cat) => {
               const subs = getSubCategoriesForCategory(cat);
