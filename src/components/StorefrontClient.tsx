@@ -28,6 +28,7 @@ import {
   type CustomizationTargetProduct,
 } from "./CustomizationModal";
 import { SizeChartModal } from "./SizeChartModal";
+import { SearchOverlay } from "./SearchOverlay";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
@@ -85,6 +86,7 @@ export function StorefrontClient({
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("FEATURED");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [heroSearchOpen, setHeroSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const [exactMatchNotice, setExactMatchNotice] = useState<string | null>(null);
   const { isWishlisted, toggleWishlist } = useWishlist();
@@ -511,6 +513,10 @@ export function StorefrontClient({
         open={sizeChartOpen}
         onClose={() => setSizeChartOpen(false)}
       />
+      <SearchOverlay
+        open={heroSearchOpen}
+        onClose={() => setHeroSearchOpen(false)}
+      />
       <Navbar
         onSelectCategory={(cat, sub) => {
           setActiveCategory(cat);
@@ -598,42 +604,30 @@ export function StorefrontClient({
                   {config.heroSubtitle}
                 </p>
 
-                {/* Compact Unique Product Code Search */}
-                <form
-                  onSubmit={(e) => handleSearch(e)}
-                  className="hero-reveal mt-5 flex max-w-lg items-center gap-2"
-                >
-                  <div className="relative flex-1">
+                {/* Compact Unique Product Code Search — opens instant SearchOverlay */}
+                <div className="hero-reveal mt-5 flex max-w-lg items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setHeroSearchOpen(true)}
+                    className="relative flex h-10 flex-1 items-center rounded-full border border-[var(--border-strong)] bg-white pr-3 pl-10 text-left text-xs text-[var(--text-secondary)] hover:border-[var(--accent-primary)] sm:text-sm"
+                  >
                     <Barcode
                       className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--accent-gold)]"
                       aria-hidden="true"
                     />
-                    <input
-                      ref={searchInputRef}
-                      type="text"
-                      value={query}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setQuery(val);
-                        if (!val.trim()) {
-                          setProducts(initialProducts);
-                          setExactMatchNotice(null);
-                        }
-                      }}
-                      placeholder="Search code (ANV-101) or style..."
-                      aria-label="Search by unique product code or style"
-                      className="h-10 w-full rounded-full border border-[var(--border-strong)] bg-white pr-3 pl-10 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm"
-                    />
-                  </div>
+                    <span className="truncate">
+                      Search code (ANV-101) or style...
+                    </span>
+                  </button>
                   <button
-                    type="submit"
-                    disabled={searching}
-                    className="anvi-interactive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                    type="button"
+                    onClick={() => setHeroSearchOpen(true)}
+                    className="anvi-interactive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)]"
                   >
                     <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{searching ? "..." : "Find"}</span>
+                    <span>Find</span>
                   </button>
-                </form>
+                </div>
 
                 {/* Quick Collection Jumps (Desktop only; on mobile these live inside the 3-line menu) */}
                 <div className="hero-reveal mt-5 hidden lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
