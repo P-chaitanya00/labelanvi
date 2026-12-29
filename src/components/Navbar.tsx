@@ -2,31 +2,30 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Heart, Menu, Package, Ruler, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Menu, Package, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useWishlist } from "./WishlistProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
 import { CustomerAuthModal } from "./CustomerAuthModal";
 import { CustomizationModal } from "./CustomizationModal";
-import { SizeChartModal } from "./SizeChartModal";
 import { WishlistDrawer } from "./WishlistDrawer";
 import { SearchOverlay } from "./SearchOverlay";
 import { getSubCategoriesForCategory } from "@/config/saree-subcategories";
 
 export function Navbar({
-  onFocusSearch,
+  onFocusSearch: _onFocusSearch,
   onSelectCategory,
 }: {
   onFocusSearch?: () => void;
   onSelectCategory?: (category: string, subCategory?: string) => void;
 }) {
+  void _onFocusSearch;
   const { wishlistCount, setDrawerOpen: setWishlistOpen } = useWishlist();
   const { user: customerUser, setUser: setCustomerUser } = useCustomerAuth();
   const config = useStoreConfig();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
-  const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [expandedMobileCat, setExpandedMobileCat] = useState<string | null>(
     null
@@ -421,17 +420,6 @@ export function Navbar({
                 <Scissors className="h-4 w-4 text-[var(--accent-gold)]" />
                 <span>Customization</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setSizeChartOpen(true);
-                }}
-                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-              >
-                <Ruler className="h-4 w-4 text-[var(--accent-gold)]" />
-                <span>Blouse Size Chart</span>
-              </button>
               <Link
                 href="/orders"
                 onClick={() => setMobileMenuOpen(false)}
@@ -478,10 +466,6 @@ export function Navbar({
       <CustomizationModal
         open={customModalOpen}
         onClose={() => setCustomModalOpen(false)}
-      />
-      <SizeChartModal
-        open={sizeChartOpen}
-        onClose={() => setSizeChartOpen(false)}
       />
       <SearchOverlay
         open={searchOpen}

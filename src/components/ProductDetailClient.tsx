@@ -192,9 +192,6 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                   </>
                 )}
               </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Inclusive of {product.gstRate}% GST · Verified billbook pricing
-              </p>
 
               <p className="mt-6 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {product.description}
@@ -278,14 +275,16 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSizeChartOpen(true)}
-                  className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
-                >
-                  <Ruler className="h-3.5 w-3.5" />
-                  <span>Blouse Size Chart</span>
-                </button>
+                {product.category === "Sarees" && (
+                  <button
+                    type="button"
+                    onClick={() => setSizeChartOpen(true)}
+                    className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
+                  >
+                    <Ruler className="h-3.5 w-3.5" />
+                    <span>Blouse Size Chart</span>
+                  </button>
+                )}
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-4">

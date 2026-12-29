@@ -1244,7 +1244,6 @@ export function StorefrontClient({
                   )}
                 </div>
                 <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
-                  Inclusive of {quickViewProduct.gstRate}% GST &middot;{" "}
                   {quickViewProduct.stock > 0
                     ? `${quickViewProduct.stock} in stock`
                     : "Out of stock"}
@@ -1415,13 +1414,6 @@ export function StorefrontClient({
               <Link href="/track" className="hover:text-[var(--accent-gold-bright)]">
                 Track Order
               </Link>
-              <button
-                type="button"
-                onClick={() => setSizeChartOpen(true)}
-                className="text-left hover:text-[var(--accent-gold-bright)]"
-              >
-                Blouse Size Chart
-              </button>
               <Link href="/checkout" className="hover:text-[var(--accent-gold-bright)]">
                 Checkout
               </Link>

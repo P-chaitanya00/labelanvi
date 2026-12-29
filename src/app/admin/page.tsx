@@ -1607,7 +1607,7 @@ export default function AdminPage() {
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
                   />
                 </div>
-                <div>
+                <div className="col-span-2">
                   <label className="mb-1 block font-medium">Stock</label>
                   <input
                     required
@@ -1615,18 +1615,6 @@ export default function AdminPage() {
                     value={prodForm.stock}
                     onChange={(e) =>
                       setProdForm({ ...prodForm, stock: e.target.value })
-                    }
-                    className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block font-medium">GST (%)</label>
-                  <input
-                    required
-                    type="number"
-                    value={prodForm.gstRate}
-                    onChange={(e) =>
-                      setProdForm({ ...prodForm, gstRate: e.target.value })
                     }
                     className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3"
                   />
