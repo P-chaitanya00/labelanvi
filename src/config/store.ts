@@ -48,12 +48,12 @@ export interface StoreConfig {
 export const DEFAULT_STORE_CONFIG: StoreConfig = {
   storeName: process.env.STORE_NAME || "Label Anvi",
   brandFont: "jakarta",
-  tagline: "Indian Ethnic Wear & Direct Billbook Code Lookup.",
+  tagline: "Handwoven Indian Ethnic Wear & Luxury Sarees.",
   announcementText: "",
   heroTitle: "Timeless Weaves,",
   heroHighlight: "Crafted for You.",
   heroSubtitle:
-    "Handwoven Banarasi silks, Chanderi drapes, and festive ensembles — or enter any unique billbook code for instant availability and verified GST dispatch.",
+    "Handwoven Banarasi silks, Chanderi drapes, and festive ensembles — curated with timeless Indian craftsmanship and pan-India insured dispatch.",
   heroImageUrl: "/products/anv-101.jpg",
   heroItemCode: "ANV-101",
   heroItemLabel: "Kadhwa Silk Saree — Crimson",
@@ -74,7 +74,7 @@ export const DEFAULT_STORE_CONFIG: StoreConfig = {
   supportPhone: "9949178565",
   gstin: "",
   aboutUsText:
-    "Label Anvi celebrates timeless Indian craftsmanship — bringing together handwoven Kanchi pattu, Banarasi, Chanderi, Ikkath, and heritage ethnic ensembles curated for modern wardrobes. Every piece is quality-checked and backed by direct billbook verification and pan-India insured dispatch.",
+    "Label Anvi celebrates timeless Indian craftsmanship — bringing together handwoven Kanchi pattu, Banarasi, Chanderi, Ikkath, and heritage ethnic ensembles curated for modern wardrobes. Every piece is quality-checked and backed by pan-India insured dispatch.",
   fabricCareText:
     "• Pure Silk & Zari Weaves (Kanchi, Banaras, Katan, Mulberry): Dry clean only. Store folded in breathable muslin/cotton cloth away from direct sunlight and moisture.\n• Handloom Cotton, Kota & Chanderi: Gentle cold hand wash separately with mild detergent, or dry clean for zari borders. Dry in shade.\n• Ironing: Steam or iron on low heat from the reverse side using a protective cotton cloth over zari work.",
   termsText:

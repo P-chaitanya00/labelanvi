@@ -269,7 +269,7 @@ export function StorefrontClient({
       setActiveCategory("All");
       if (data.exactMatch && data.products[0]) {
         setExactMatchNotice(
-          `Direct billbook match for code ${data.products[0].itemCode}`
+          `Exact match for code ${data.products[0].itemCode}`
         );
       } else {
         setExactMatchNotice(null);
@@ -1425,7 +1425,7 @@ export function StorefrontClient({
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
               <span className="inline-flex items-center gap-2 text-[11px] text-white/85">
                 <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />
-                <span>Direct Billbook Availability</span>
+                <span>Authentic Handwoven Craft</span>
               </span>
               <span className="inline-flex items-center gap-2 text-[11px] text-white/85">
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-bright)]" />

@@ -98,7 +98,7 @@ export function SearchOverlay({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sarees, blouses, jewellery, or billbook code (e.g. ANV-101)..."
+                placeholder="Search sarees, blouses, jewellery, or item code (e.g. ANV-101)..."
                 aria-label="Search products"
                 className="h-11 w-full rounded-full border-2 border-[var(--accent-primary)] bg-white pr-10 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
               />
