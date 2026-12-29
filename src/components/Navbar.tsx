@@ -10,6 +10,7 @@ import { CustomerAuthModal } from "./CustomerAuthModal";
 import { CustomizationModal } from "./CustomizationModal";
 import { SizeChartModal } from "./SizeChartModal";
 import { WishlistDrawer } from "./WishlistDrawer";
+import { SearchOverlay } from "./SearchOverlay";
 import { getSubCategoriesForCategory } from "@/config/saree-subcategories";
 
 export function Navbar({
@@ -26,6 +27,7 @@ export function Navbar({
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [customModalOpen, setCustomModalOpen] = useState(false);
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [expandedMobileCat, setExpandedMobileCat] = useState<string | null>(
     null
   );
@@ -198,17 +200,16 @@ export function Navbar({
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-            {onFocusSearch && (
-              <button
-                type="button"
-                onClick={onFocusSearch}
-                aria-label="Search by code"
-                className="anvi-interactive inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:h-10 sm:w-auto sm:gap-2 sm:px-4"
-              >
-                <Search className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
-                <span className="hidden sm:inline">Search Code</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search products"
+              title="Search"
+              className="anvi-interactive inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-gold)]/50 bg-white/10 text-sm font-medium text-white hover:border-[var(--accent-gold-bright)] hover:bg-white/15 sm:h-10 sm:w-auto sm:gap-2 sm:px-4"
+            >
+              <Search className="h-4 w-4 shrink-0 text-[var(--accent-gold-bright)]" aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+            </button>
             <button
               type="button"
               onClick={() => setWishlistOpen(true)}
@@ -481,6 +482,10 @@ export function Navbar({
       <SizeChartModal
         open={sizeChartOpen}
         onClose={() => setSizeChartOpen(false)}
+      />
+      <SearchOverlay
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
       />
       <WishlistDrawer />
     </header>
