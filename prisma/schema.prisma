@@ -24,9 +24,10 @@ model Product {
   pricePaise  Int
   gstRate     Int         @default(18)
   stock         Int         @default(0)
-  imageUrl      String
-  extraImagesJson String    @default("[]")
-  isActive      Boolean     @default(true)
+  imageUrl          String
+  extraImagesJson   String      @default("[]")
+  shippingRatesJson String      @default("")
+  isActive          Boolean     @default(true)
   showInCatalog Boolean     @default(true)
   isClearance   Boolean     @default(false)
   createdAt     DateTime    @default(now())
@@ -115,6 +116,10 @@ model StoreSettings {
   aboutUsText           String   @default("")
   fabricCareText        String   @default("")
   termsText             String   @default("")
+  shippingDescription   String   @default("")
+  deliveryDescription   String   @default("")
+  returnsDescription    String   @default("")
+  shippingRatesJson     String   @default("")
   updatedAt             DateTime @updatedAt
 }
 

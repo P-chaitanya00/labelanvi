@@ -56,6 +56,7 @@ export interface StoreProduct {
   stock: number;
   imageUrl: string;
   extraImagesJson?: string | null;
+  shippingRatesJson?: string;
   showInCatalog?: boolean;
   isClearance?: boolean;
 }
@@ -359,6 +360,7 @@ export function StorefrontClient({
         includePant: withPant,
         basePricePaise: product.pricePaise,
         pantPricePaise: product.pantPricePaise || 0,
+        shippingRatesJson: product.shippingRatesJson || "",
       },
       1
     );
@@ -527,32 +529,17 @@ export function StorefrontClient({
       />
       <CartDrawer />
 
-      {/* Gold & White Luxury Hero — fits cleanly within 1280x800 */}
-      <section
-        ref={heroRef}
-        className="border-b border-[var(--border-hairline)] bg-[var(--bg-banner)] text-[var(--text-primary)]"
-      >
-        <div className="mx-auto grid w-full grid-cols-1 items-center gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-10">
-          <div className="lg:col-span-7">
-            <h1 className="hero-reveal font-serif text-3xl leading-[1.08] font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[58px]">
-              {config.heroTitle}{" "}
-              <span className="italic text-[var(--accent-gold)]">
-                {config.heroHighlight}
-              </span>
-            </h1>
-
-            <p className="hero-reveal mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              {config.heroSubtitle}
-            </p>
-
-            {/* Unique Product Code Search */}
+      {/* Search-first mode when typing/searching; full Hero + Categories when cleared */}
+      {query.trim().length > 0 ? (
+        <section className="border-b border-[var(--border-hairline)] bg-[var(--bg-banner)] px-4 py-3 sm:px-6 lg:px-10">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2">
             <form
               onSubmit={(e) => handleSearch(e)}
-              className="hero-reveal mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="flex flex-1 items-center gap-2"
             >
               <div className="relative flex-1">
                 <Barcode
-                  className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[var(--accent-gold)]"
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--accent-gold)]"
                   aria-hidden="true"
                 />
                 <input
@@ -567,53 +554,107 @@ export function StorefrontClient({
                       setExactMatchNotice(null);
                     }
                   }}
-                  placeholder="Enter unique code (e.g. ANV-101) or saree style..."
+                  placeholder="Search code (e.g. ANV-101) or style..."
                   aria-label="Search by unique product code or style"
-                  className="h-12 w-full rounded-full border border-[var(--border-strong)] bg-white pr-4 pl-11 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                  className="h-10 w-full rounded-full border border-[var(--border-strong)] bg-white pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={searching}
-                className="anvi-interactive inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-7 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                className="anvi-interactive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
               >
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{searching ? "Searching..." : "Find Style"}</span>
+                <span>{searching ? "..." : "Find"}</span>
               </button>
             </form>
-
-            {query && (
-              <div className="mt-3">
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="text-xs text-[var(--text-primary)] underline underline-offset-4 hover:text-[var(--accent-gold)]"
-                >
-                  Clear search
-                </button>
-              </div>
-            )}
-
-            {/* Quick Collection Jumps (Desktop only; on mobile these live inside the 3-line menu) */}
-            <div className="hero-reveal mt-6 hidden lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
-              {config.navCategories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory(cat);
-                    document
-                      .getElementById("catalog")
-                      ?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="anvi-interactive inline-flex w-full items-center justify-between gap-2 rounded-full border border-[var(--border-strong)] bg-white px-4 py-2.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-primary)] sm:w-auto sm:justify-center sm:py-2"
-                >
-                  <span>Explore {cat}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="inline-flex h-10 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white px-4 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>Clear</span>
+            </button>
           </div>
+        </section>
+      ) : (
+        <>
+          {/* Gold & White Luxury Hero */}
+          <section
+            ref={heroRef}
+            className="border-b border-[var(--border-hairline)] bg-[var(--bg-banner)] text-[var(--text-primary)]"
+          >
+            <div className="mx-auto grid w-full grid-cols-1 items-center gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-10">
+              <div className="lg:col-span-7">
+                <h1 className="hero-reveal font-serif text-3xl leading-[1.08] font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[58px]">
+                  {config.heroTitle}{" "}
+                  <span className="italic text-[var(--accent-gold)]">
+                    {config.heroHighlight}
+                  </span>
+                </h1>
+
+                <p className="hero-reveal mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                  {config.heroSubtitle}
+                </p>
+
+                {/* Compact Unique Product Code Search */}
+                <form
+                  onSubmit={(e) => handleSearch(e)}
+                  className="hero-reveal mt-5 flex max-w-lg items-center gap-2"
+                >
+                  <div className="relative flex-1">
+                    <Barcode
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--accent-gold)]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={query}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setQuery(val);
+                        if (!val.trim()) {
+                          setProducts(initialProducts);
+                          setExactMatchNotice(null);
+                        }
+                      }}
+                      placeholder="Search code (ANV-101) or style..."
+                      aria-label="Search by unique product code or style"
+                      className="h-10 w-full rounded-full border border-[var(--border-strong)] bg-white pr-3 pl-10 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] sm:text-sm"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={searching}
+                    className="anvi-interactive inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                  >
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{searching ? "..." : "Find"}</span>
+                  </button>
+                </form>
+
+                {/* Quick Collection Jumps (Desktop only; on mobile these live inside the 3-line menu) */}
+                <div className="hero-reveal mt-5 hidden lg:flex lg:flex-wrap lg:items-center lg:gap-2.5">
+                  {config.navCategories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat);
+                        document
+                          .getElementById("catalog")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className="anvi-interactive inline-flex w-full items-center justify-between gap-2 rounded-full border border-[var(--border-strong)] bg-white px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-primary)] sm:w-auto sm:justify-center"
+                    >
+                      <span>Explore {cat}</span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
+                    </button>
+                  ))}
+                </div>
+              </div>
 
           <div className="hero-reveal lg:col-span-5">
             {(() => {
@@ -742,10 +783,12 @@ export function StorefrontClient({
                   <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4" />
                 </span>
               </div>
-            </button>
-          ))}
-        </div>
-      </section>
+              </button>
+            ))}
+          </div>
+        </section>
+        </>
+      )}
 
       {/* Libas-Style Full-Screen Faceted Collection Layout */}
       <main id="catalog" className="w-full px-4 py-8 sm:px-6 lg:px-10">

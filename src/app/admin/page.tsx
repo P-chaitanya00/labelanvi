@@ -22,6 +22,11 @@ import {
 import { compressImageHighQuality } from "@/lib/image-compress";
 import { parseExtraImages } from "@/lib/product-images";
 import { COURIER_OPTIONS } from "@/lib/couriers";
+import { parseProductShippingOverride } from "@/lib/shipping";
+import {
+  DEFAULT_CATEGORY_SHIPPING_RATES,
+  type CategoryShippingRatesMap,
+} from "@/config/store";
 import { formatINR } from "@/lib/format";
 import { useStoreConfig } from "@/components/StoreConfigProvider";
 import type { StoreProduct } from "@/components/StorefrontClient";
@@ -189,6 +194,10 @@ export default function AdminPage() {
     aboutUsText: activeConfig.aboutUsText,
     fabricCareText: activeConfig.fabricCareText,
     termsText: activeConfig.termsText,
+    shippingDescription: activeConfig.shippingDescription,
+    deliveryDescription: activeConfig.deliveryDescription,
+    returnsDescription: activeConfig.returnsDescription,
+    shippingRates: activeConfig.shippingRates || DEFAULT_CATEGORY_SHIPPING_RATES,
   });
   const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -219,6 +228,10 @@ export default function AdminPage() {
     stock: "15",
     imageUrl: "",
     extraImages: [] as string[],
+    shipHyd: "",
+    shipApTs: "",
+    shipMetro: "",
+    shipNonMetro: "",
     description: "",
     showInCatalog: true,
     isClearance: false,
@@ -294,13 +307,23 @@ export default function AdminPage() {
           aboutUsText: c.aboutUsText || activeConfig.aboutUsText,
           fabricCareText: c.fabricCareText || activeConfig.fabricCareText,
           termsText: c.termsText || activeConfig.termsText,
+          shippingDescription:
+            c.shippingDescription || activeConfig.shippingDescription,
+          deliveryDescription:
+            c.deliveryDescription || activeConfig.deliveryDescription,
+          returnsDescription:
+            c.returnsDescription || activeConfig.returnsDescription,
+          shippingRates: c.shippingRates || DEFAULT_CATEGORY_SHIPPING_RATES,
         });
       }
     }
   }, [
     activeConfig.aboutUsText,
     activeConfig.brandFont,
+    activeConfig.deliveryDescription,
     activeConfig.fabricCareText,
+    activeConfig.returnsDescription,
+    activeConfig.shippingDescription,
     activeConfig.termsText,
   ]);
 
@@ -316,6 +339,7 @@ export default function AdminPage() {
           ...settingsForm,
           freeShippingRupees: Number(settingsForm.freeShippingRupees),
           standardShippingRupees: Number(settingsForm.standardShippingRupees),
+          shippingRatesJson: JSON.stringify(settingsForm.shippingRates),
         }),
       });
       const data = await res.json();
@@ -734,6 +758,14 @@ export default function AdminPage() {
   async function handleSaveProduct(e: React.FormEvent) {
     e.preventDefault();
     setProdMessage(null);
+    const overrideObj: Record<string, number> = {};
+    if (prodForm.shipHyd.trim() !== "") overrideObj.HYD = Number(prodForm.shipHyd);
+    if (prodForm.shipApTs.trim() !== "") overrideObj.AP_TS = Number(prodForm.shipApTs);
+    if (prodForm.shipMetro.trim() !== "") overrideObj.METRO = Number(prodForm.shipMetro);
+    if (prodForm.shipNonMetro.trim() !== "") overrideObj.NON_METRO = Number(prodForm.shipNonMetro);
+    const shippingRatesJson =
+      Object.keys(overrideObj).length > 0 ? JSON.stringify(overrideObj) : "";
+
     const res = await fetch("/api/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -769,6 +801,7 @@ export default function AdminPage() {
         stock: Number(prodForm.stock),
         imageUrl: prodForm.imageUrl,
         extraImages: prodForm.extraImages.slice(0, 3),
+        shippingRatesJson,
         description: prodForm.description,
         showInCatalog: prodForm.showInCatalog,
         isClearance: prodForm.isClearance,
@@ -917,6 +950,10 @@ export default function AdminPage() {
       stock: "15",
       imageUrl: "",
       extraImages: [],
+      shipHyd: "",
+      shipApTs: "",
+      shipMetro: "",
+      shipNonMetro: "",
       description: "",
       showInCatalog: true,
       isClearance: false,
@@ -925,6 +962,7 @@ export default function AdminPage() {
   }
 
   function handleLoadProductForEdit(p: StoreProduct) {
+    const shipOverride = parseProductShippingOverride(p.shippingRatesJson);
     setProdForm({
       itemCode: p.itemCode,
       name: p.name,
@@ -944,6 +982,20 @@ export default function AdminPage() {
       stock: String(p.stock),
       imageUrl: p.imageUrl,
       extraImages: parseExtraImages(p.extraImagesJson),
+      shipHyd:
+        typeof shipOverride?.HYD === "number" ? String(shipOverride.HYD) : "",
+      shipApTs:
+        typeof shipOverride?.AP_TS === "number"
+          ? String(shipOverride.AP_TS)
+          : "",
+      shipMetro:
+        typeof shipOverride?.METRO === "number"
+          ? String(shipOverride.METRO)
+          : "",
+      shipNonMetro:
+        typeof shipOverride?.NON_METRO === "number"
+          ? String(shipOverride.NON_METRO)
+          : "",
       description: p.description,
       showInCatalog: p.showInCatalog ?? true,
       isClearance: Boolean(p.isClearance),
@@ -1379,6 +1431,8 @@ export default function AdminPage() {
                     {Array.from(
                       new Set([
                         ...activeConfig.navCategories,
+                        "New Arrivals",
+                        "Jewellery",
                         prodForm.category,
                       ])
                     )
@@ -1658,6 +1712,59 @@ export default function AdminPage() {
                     }
                     className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
                   />
+                </div>
+                <div className="col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3">
+                  <p className="font-medium text-[var(--text-primary)]">
+                    Custom Product Shipping Charges (₹) — Optional
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                    Leave blank to automatically use the Category&apos;s shipping charges.
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Hyd ₹"
+                      value={prodForm.shipHyd}
+                      onChange={(e) =>
+                        setProdForm({ ...prodForm, shipHyd: e.target.value })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="AP/TS ₹"
+                      value={prodForm.shipApTs}
+                      onChange={(e) =>
+                        setProdForm({ ...prodForm, shipApTs: e.target.value })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Metros ₹"
+                      value={prodForm.shipMetro}
+                      onChange={(e) =>
+                        setProdForm({ ...prodForm, shipMetro: e.target.value })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Non-Metros ₹"
+                      value={prodForm.shipNonMetro}
+                      onChange={(e) =>
+                        setProdForm({
+                          ...prodForm,
+                          shipNonMetro: e.target.value,
+                        })
+                      }
+                      className="h-9 rounded-lg border border-[var(--border-strong)] bg-white px-2.5 text-xs"
+                    />
+                  </div>
                 </div>
                 <div className="col-span-2 space-y-2">
                   <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
@@ -3150,6 +3257,112 @@ export default function AdminPage() {
                     }
                     className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
                   />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Shipping Description (Live on Product &amp; Policy Pages)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={settingsForm.shippingDescription}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        shippingDescription: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Delivery Description (Live on Product &amp; Policy Pages)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={settingsForm.deliveryDescription}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        deliveryDescription: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block font-medium">
+                    Returns Description (Live on Product &amp; Policy Pages)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={settingsForm.returnsDescription}
+                    onChange={(e) =>
+                      setSettingsForm({
+                        ...settingsForm,
+                        returnsDescription: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3"
+                  />
+                </div>
+                <div className="sm:col-span-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4">
+                  <p className="font-semibold text-[var(--text-primary)]">
+                    Category Shipping Charges (₹)
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                    Applies to all products in each category unless a product has its own custom shipping override.
+                  </p>
+                  <div className="mt-3 space-y-2.5">
+                    {Object.keys(DEFAULT_CATEGORY_SHIPPING_RATES).map((cat) => {
+                      const rates =
+                        (settingsForm.shippingRates as CategoryShippingRatesMap)?.[cat] ||
+                        DEFAULT_CATEGORY_SHIPPING_RATES[cat];
+                      return (
+                        <div
+                          key={cat}
+                          className="grid grid-cols-1 items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-white p-2.5 sm:grid-cols-12"
+                        >
+                          <span className="text-xs font-semibold text-[var(--text-primary)] sm:col-span-4">
+                            {cat}
+                          </span>
+                          {(
+                            [
+                              ["HYD", "Hyd ₹"],
+                              ["AP_TS", "AP/TS ₹"],
+                              ["METRO", "Metros ₹"],
+                              ["NON_METRO", "Non-Metros ₹"],
+                            ] as const
+                          ).map(([zoneKey, label]) => (
+                            <div key={zoneKey} className="sm:col-span-2">
+                              <label className="mb-0.5 block text-[10px] text-[var(--text-secondary)]">
+                                {label}
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={rates[zoneKey]}
+                                onChange={(e) => {
+                                  const num = Math.max(0, Number(e.target.value) || 0);
+                                  setSettingsForm((prev) => ({
+                                    ...prev,
+                                    shippingRates: {
+                                      ...prev.shippingRates,
+                                      [cat]: {
+                                        ...rates,
+                                        [zoneKey]: num,
+                                      },
+                                    },
+                                  }));
+                                }}
+                                className="h-8 w-full rounded border border-[var(--border-strong)] px-2 text-xs"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </form>

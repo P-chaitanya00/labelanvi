@@ -10,6 +10,7 @@ import { ProductReviewsSection } from "./ProductReviewsSection";
 import { SizeChartModal } from "./SizeChartModal";
 import { useCart } from "./CartProvider";
 import { useWishlist } from "./WishlistProvider";
+import { useStoreConfig } from "./StoreConfigProvider";
 import { formatINR } from "@/lib/format";
 import { getAllProductImages } from "@/lib/product-images";
 import type { StoreProduct } from "./StorefrontClient";
@@ -26,6 +27,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
   const currentImage = galleryImages[activeImageIdx] || product.imageUrl;
   const { addItem, toggleItemPant } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const config = useStoreConfig();
 
   const isOut = product.stock <= 0;
   const pantExtraPaise =
@@ -53,6 +55,7 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
         includePant: pantExtraPaise > 0,
         basePricePaise: product.pricePaise,
         pantPricePaise: product.pantPricePaise || 0,
+        shippingRatesJson: product.shippingRatesJson || "",
       },
       qty
     );
@@ -373,14 +376,30 @@ export function ProductDetailClient({ product }: { product: StoreProduct }) {
               </button>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
-              <div className="flex items-center gap-2.5">
-                <Truck className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span>Pan-India zone-based insured dispatch</span>
+            <div className="mt-8 space-y-3 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)]">
+              <div className="flex items-start gap-2.5">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <div>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    Shipping:{" "}
+                  </span>
+                  <span>{config.shippingDescription}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
-                <span>Instant email invoice &amp; order ID</span>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                <div>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    Delivery:{" "}
+                  </span>
+                  <span>{config.deliveryDescription}</span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-3 leading-relaxed">
+                <span className="font-semibold text-[var(--text-primary)]">
+                  Returns &amp; Exchange:{" "}
+                </span>
+                <span>{config.returnsDescription}</span>
               </div>
             </div>
           </div>

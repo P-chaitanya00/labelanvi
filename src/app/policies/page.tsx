@@ -31,15 +31,13 @@ export default function PoliciesPage() {
             className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6"
           >
             <h2 className="font-serif text-xl font-semibold">
-              1. Shipping Policy
+              1. Shipping &amp; Delivery Policy
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Orders are processed and dispatched within 1–2 business days after
-              payment confirmation. Shipping charges are calculated automatically
-              at checkout based on your delivery zone (Hyderabad, AP &amp;
-              Telangana, Metro cities, or Rest of India) and product category.
-              Delivery typically takes 3–7 business days depending on
-              destination PIN code.
+              {config.shippingDescription}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {config.deliveryDescription}
             </p>
           </section>
 
@@ -51,11 +49,7 @@ export default function PoliciesPage() {
               2. Cancellation, Return &amp; Refund Policy
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Orders may be cancelled prior to dispatch by contacting us with
-              your unique Order ID. Returns or exchanges are accepted within 7
-              days of delivery for unused items in original packaging with tags
-              intact. Approved refunds are credited back to the original payment
-              method within 5–7 business days.
+              {config.returnsDescription}
             </p>
           </section>
 

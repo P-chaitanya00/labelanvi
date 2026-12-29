@@ -1,6 +1,11 @@
 import { cache } from "react";
 import { prisma } from "./prisma";
-import { DEFAULT_STORE_CONFIG, type StoreConfig } from "@/config/store";
+import {
+  DEFAULT_CATEGORY_SHIPPING_RATES,
+  DEFAULT_STORE_CONFIG,
+  type CategoryShippingRatesMap,
+  type StoreConfig,
+} from "@/config/store";
 
 let settingsColumnsEnsured = false;
 
@@ -12,7 +17,7 @@ export async function ensureStoreSettingsColumns() {
   if (settingsColumnsEnsured) return;
   try {
     await prisma.$queryRawUnsafe(
-      `SELECT "brandFont", "aboutUsText", "fabricCareText", "termsText" FROM "StoreSettings" LIMIT 1`
+      `SELECT "brandFont", "aboutUsText", "fabricCareText", "termsText", "shippingDescription", "deliveryDescription", "returnsDescription", "shippingRatesJson" FROM "StoreSettings" LIMIT 1`
     );
     settingsColumnsEnsured = true;
   } catch {
@@ -29,10 +34,51 @@ export async function ensureStoreSettingsColumns() {
       await prisma.$executeRawUnsafe(
         `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "termsText" TEXT NOT NULL DEFAULT ''`
       );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "shippingDescription" TEXT NOT NULL DEFAULT ''`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "deliveryDescription" TEXT NOT NULL DEFAULT ''`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "returnsDescription" TEXT NOT NULL DEFAULT ''`
+      );
+      await prisma.$executeRawUnsafe(
+        `ALTER TABLE "StoreSettings" ADD COLUMN IF NOT EXISTS "shippingRatesJson" TEXT NOT NULL DEFAULT ''`
+      );
       settingsColumnsEnsured = true;
     } catch (e) {
       console.warn("ensureStoreSettingsColumns warning:", e);
     }
+  }
+}
+
+function parseShippingRatesJson(raw?: string | null): CategoryShippingRatesMap {
+  if (!raw || !raw.trim()) return DEFAULT_CATEGORY_SHIPPING_RATES;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, Record<string, unknown>>;
+    const merged: CategoryShippingRatesMap = { ...DEFAULT_CATEGORY_SHIPPING_RATES };
+    for (const [cat, vals] of Object.entries(parsed)) {
+      if (vals && typeof vals === "object") {
+        const def = DEFAULT_CATEGORY_SHIPPING_RATES[cat] || {
+          HYD: 80,
+          AP_TS: 100,
+          METRO: 120,
+          NON_METRO: 140,
+        };
+        merged[cat] = {
+          HYD: Number.isFinite(Number(vals.HYD)) ? Number(vals.HYD) : def.HYD,
+          AP_TS: Number.isFinite(Number(vals.AP_TS)) ? Number(vals.AP_TS) : def.AP_TS,
+          METRO: Number.isFinite(Number(vals.METRO)) ? Number(vals.METRO) : def.METRO,
+          NON_METRO: Number.isFinite(Number(vals.NON_METRO))
+            ? Number(vals.NON_METRO)
+            : def.NON_METRO,
+        };
+      }
+    }
+    return merged;
+  } catch {
+    return DEFAULT_CATEGORY_SHIPPING_RATES;
   }
 }
 
@@ -50,10 +96,17 @@ export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
       return DEFAULT_STORE_CONFIG;
     }
 
-    const navCategories = row.navCategories
+    const rawCats = row.navCategories
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
+    const navCategories = Array.from(
+      new Set([
+        ...(rawCats.length > 0 ? rawCats : DEFAULT_STORE_CONFIG.navCategories),
+        "New Arrivals",
+        "Jewellery",
+      ])
+    );
 
     const sampleCodes = row.sampleCodes
       .split(",")
@@ -94,6 +147,13 @@ export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
       aboutUsText: row.aboutUsText || DEFAULT_STORE_CONFIG.aboutUsText,
       fabricCareText: row.fabricCareText || DEFAULT_STORE_CONFIG.fabricCareText,
       termsText: row.termsText || DEFAULT_STORE_CONFIG.termsText,
+      shippingDescription:
+        row.shippingDescription || DEFAULT_STORE_CONFIG.shippingDescription,
+      deliveryDescription:
+        row.deliveryDescription || DEFAULT_STORE_CONFIG.deliveryDescription,
+      returnsDescription:
+        row.returnsDescription || DEFAULT_STORE_CONFIG.returnsDescription,
+      shippingRates: parseShippingRatesJson(row.shippingRatesJson),
     };
     return resolved;
   } catch {

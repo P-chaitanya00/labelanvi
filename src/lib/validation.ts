@@ -69,6 +69,7 @@ export const ProductUpsertSchema = z.object({
   stock: z.number().int().min(0).max(100000),
   imageUrl: z.string().trim().optional().default(""),
   extraImages: z.array(z.string().trim()).max(3).optional().default([]),
+  shippingRatesJson: z.string().trim().max(500).optional().default(""),
   isActive: z.boolean().optional().default(true),
   showInCatalog: z.boolean().optional().default(true),
   isClearance: z.boolean().optional().default(false),

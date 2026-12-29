@@ -289,12 +289,14 @@ export default function CheckoutPage() {
           category: i.category,
           name: i.name,
           pricePaise: i.pricePaise,
+          shippingRatesJson: i.shippingRatesJson,
         })),
         city: form.city,
         state: form.state,
         country: form.country,
+        categoryRates: config.shippingRates,
       }),
-    [items, form.city, form.state, form.country]
+    [items, form.city, form.state, form.country, config.shippingRates]
   );
   const shippingPaise = shippingBreakdown.shippingPaise;
   const totalPaise = discountedSubtotalPaise + shippingPaise;

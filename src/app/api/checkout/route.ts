@@ -4,6 +4,7 @@ import Razorpay from "razorpay";
 import { prisma } from "@/lib/prisma";
 import { CheckoutSchema } from "@/lib/validation";
 import { generateOrderNumber } from "@/lib/format";
+import { getStoreConfig } from "@/lib/store-config";
 import { getAuthenticatedCustomer } from "@/lib/customer-auth";
 import { saveAddressForCustomer } from "@/lib/ensure-customer-columns";
 import { ensureOrderColumns } from "@/lib/ensure-order-columns";
@@ -139,6 +140,7 @@ export async function POST(req: Request) {
         ? Math.round((gstPaise * discountedSubtotalPaise) / subtotalPaise)
         : 0;
 
+    const storeConfig = await getStoreConfig();
     const shippingBreakdown = calculateShippingBreakdown({
       items: orderItemsData.map((oi) => {
         const prod = productMap.get(oi.productId);
@@ -146,11 +148,13 @@ export async function POST(req: Request) {
           category: prod?.category,
           name: prod?.name,
           pricePaise: oi.unitPricePaise,
+          shippingRatesJson: prod?.shippingRatesJson,
         };
       }),
       city: input.city,
       state: input.state,
       country: input.country,
+      categoryRates: storeConfig.shippingRates,
     });
     const shippingPaise = shippingBreakdown.shippingPaise;
     const totalPaise = discountedSubtotalPaise + shippingPaise;

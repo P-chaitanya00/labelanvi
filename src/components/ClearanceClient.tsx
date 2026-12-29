@@ -53,6 +53,7 @@ export function ClearanceClient({
         includePant: pantExtraPaise > 0,
         basePricePaise: product.pricePaise,
         pantPricePaise: product.pantPricePaise || 0,
+        shippingRatesJson: product.shippingRatesJson || "",
       },
       1
     );

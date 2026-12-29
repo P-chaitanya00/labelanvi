@@ -33,6 +33,10 @@ const SettingsSchema = z.object({
   aboutUsText: z.string().trim().max(4000).optional().default(""),
   fabricCareText: z.string().trim().max(4000).optional().default(""),
   termsText: z.string().trim().max(6000).optional().default(""),
+  shippingDescription: z.string().trim().max(2000).optional().default(""),
+  deliveryDescription: z.string().trim().max(2000).optional().default(""),
+  returnsDescription: z.string().trim().max(2000).optional().default(""),
+  shippingRatesJson: z.string().trim().max(4000).optional().default(""),
 });
 
 export async function GET() {
@@ -83,6 +87,10 @@ export async function PUT(req: Request) {
         aboutUsText: d.aboutUsText,
         fabricCareText: d.fabricCareText,
         termsText: d.termsText,
+        shippingDescription: d.shippingDescription,
+        deliveryDescription: d.deliveryDescription,
+        returnsDescription: d.returnsDescription,
+        shippingRatesJson: d.shippingRatesJson,
       },
       create: {
         id: "default",
@@ -109,6 +117,10 @@ export async function PUT(req: Request) {
         aboutUsText: d.aboutUsText,
         fabricCareText: d.fabricCareText,
         termsText: d.termsText,
+        shippingDescription: d.shippingDescription,
+        deliveryDescription: d.deliveryDescription,
+        returnsDescription: d.returnsDescription,
+        shippingRatesJson: d.shippingRatesJson,
       },
     });
 

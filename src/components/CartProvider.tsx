@@ -16,6 +16,7 @@ export interface CartItem {
   includePant?: boolean;
   basePricePaise?: number;
   pantPricePaise?: number;
+  shippingRatesJson?: string;
 }
 
 interface CartContextValue {
