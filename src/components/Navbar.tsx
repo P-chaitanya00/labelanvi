@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Heart, Menu, Package, Scissors, Search, ShieldCheck, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Heart, Menu, Package, Scissors, Search, ShoppingBag, Truck, User, UserCheck, X } from "lucide-react";
 import { useWishlist } from "./WishlistProvider";
 import { useCustomerAuth } from "./CustomerAuthProvider";
 import { useStoreConfig } from "./StoreConfigProvider";
@@ -443,14 +443,6 @@ export function Navbar({
               >
                 <ShoppingBag className="h-4 w-4 text-[var(--accent-gold)]" />
                 <span>Checkout</span>
-              </Link>
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="inline-flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-              >
-                <ShieldCheck className="h-4 w-4" />
-                <span>Atelier Admin</span>
               </Link>
             </nav>
           </aside>
